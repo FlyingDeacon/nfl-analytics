@@ -1,0 +1,298 @@
+"""Grade the frozen 2026 big board against what 2026 actually produced.
+
+Three sources are joined here and nothing is recomputed:
+
+  1. data/snapshots/big_board_2026_preseason_<scoring>.csv — the PREDICTION.
+     Read from the frozen snapshot rather than rebuilt, because the live board
+     is no longer the board that was published: a dozen commits have repriced
+     players since (Jacobs, Gibbs, the SEA/TB backfields), and once 2026 games
+     are in weekly.csv a rebuild is answering a different question anyway. See
+     scripts/freeze_big_board.py. Grading a projection against a copy of itself
+     that has been quietly edited with hindsight is the one failure mode this
+     whole file exists to avoid.
+
+  2. data/raw/weekly.csv, season 2026 — the OUTCOME.
+
+  3. data/raw/player_notes_2026.csv — the human CONTEXT, hand-maintained.
+     Why a player missed or beat his projection is not in the box score. An
+     injury, a suspension and a committee that collapsed into one back all look
+     identical here — a low points total — and only the first two are excuses.
+     The model cannot learn from the gap without knowing which it was, so the
+     reason is typed by a person and kept in git where it can be reviewed.
+
+WHY TWO VERDICTS PER PLAYER
+
+Total points is what a season actually cost a roster, so it cannot be dropped.
+But it scores availability, not forecasting: Justin Jefferson projected 43rd
+and finished 326th on one game played, which says nothing at all about whether
+the projection was good. Points per game is the fair read on the projection,
+and is noise on a two-game sample. So both are reported, always, next to games
+played — the three together are what make an injury legible as an injury
+instead of as a modelling error.
+
+K AND DEF ARE NOT GRADED
+
+weekly.csv carries no kicking columns at all, so every kicker sums to exactly
+0.0 fantasy points over a full season of games. That is a gap in the source,
+not a kicker who never scored, and reporting it as a 218-place miss would be
+simply false. Team defenses are not in weekly.csv in any form. Both positions
+are dropped, and the page says so rather than showing a silent 0.
+"""
+from __future__ import annotations
+
+import pandas as pd
+
+from utils.nfl_data_core import get_base_dir, normalize_name
+
+SEASON = 2026
+
+# Snapshot filenames use underscores where the scoring label has spaces.
+SCORING_FILE = {
+    "PPR": "big_board_2026_preseason_PPR.csv",
+    "Half PPR": "big_board_2026_preseason_Half_PPR.csv",
+    "Standard": "big_board_2026_preseason_Standard.csv",
+}
+
+# Which weekly.csv column each scoring format grades against. Half PPR has no
+# column of its own and is derived; see _actual_points.
+SCORING_COL = {
+    "PPR": "fantasy_points_ppr",
+    "Half PPR": None,
+    "Standard": "fantasy_points",
+}
+
+# Positions the source data cannot grade — see module docstring.
+UNGRADED_POS = ("K", "DEF")
+
+NOTES_FILE = "player_notes_2026.csv"
+
+# Free text, but these are the ones the page gives a colour and groups by. A
+# status outside this set still displays; it just renders neutral.
+STATUSES = ("injured", "suspended", "benched", "usage", "role", "rookie", "other")
+
+
+def notes_path():
+    return get_base_dir() / "data" / "raw" / NOTES_FILE
+
+
+def snapshot_path(scoring: str = "PPR"):
+    return (get_base_dir() / "data" / "snapshots"
+            / SCORING_FILE.get(scoring, SCORING_FILE["PPR"]))
+
+
+def load_notes() -> pd.DataFrame:
+    """The hand-written context file, or an empty frame shaped like it.
+
+    A missing file is normal — it means nobody has written a note yet — so this
+    returns the empty frame rather than raising, and the page renders without
+    the Note column populated.
+    """
+    cols = ["player", "status", "note"]
+    path = notes_path()
+    if not path.exists():
+        return pd.DataFrame(columns=cols + ["_key"])
+    df = pd.read_csv(path)
+    for c in cols:
+        if c not in df.columns:
+            df[c] = ""
+    df = df[cols].fillna("")
+    df["status"] = df["status"].astype(str).str.strip().str.lower()
+    df["note"] = df["note"].astype(str).str.strip()
+    # Match on the normalized name so "Marvin Harrison Jr." in the notes file
+    # reaches "Marvin Harrison" on the board without the author having to know
+    # which spelling the snapshot happened to freeze.
+    df["_key"] = df["player"].map(normalize_name)
+    return df.drop_duplicates("_key", keep="last")
+
+
+def _actual_points(weekly: pd.DataFrame, scoring: str) -> pd.Series:
+    """Per-week fantasy points in the requested scoring format.
+
+    Half PPR is the exact midpoint of Standard and PPR — half-PPR awards 0.5
+    per reception, which is the mean of 0 and 1 — so it is computed rather than
+    looked up, matching how the projection page derives the same column.
+    """
+    col = SCORING_COL.get(scoring)
+    if col is not None:
+        return pd.to_numeric(weekly[col], errors="coerce").fillna(0.0)
+    std = pd.to_numeric(weekly["fantasy_points"], errors="coerce").fillna(0.0)
+    ppr = pd.to_numeric(weekly["fantasy_points_ppr"], errors="coerce").fillna(0.0)
+    return (std + ppr) / 2.0
+
+
+def actual_season(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
+    """Per-player 2026 regular-season totals: points, games, PPG."""
+    df = weekly[(weekly["season"] == SEASON)].copy()
+    if "season_type" in df.columns:
+        df = df[df["season_type"] == "REG"]
+
+    name_col = next((c for c in ("player_display_name", "player_name", "name")
+                     if c in df.columns), None)
+    if name_col is None or df.empty:
+        return pd.DataFrame(columns=["_key", "actual_pts", "games", "actual_ppg"])
+
+    df["_pts"] = _actual_points(df, scoring)
+    df["_key"] = df[name_col].map(normalize_name)
+
+    out = (df.groupby("_key", as_index=False)
+             .agg(actual_pts=("_pts", "sum"), games=("week", "nunique")))
+    out["actual_ppg"] = (out["actual_pts"] / out["games"].where(out["games"] > 0)).round(2)
+    out["actual_pts"] = out["actual_pts"].round(1)
+    return out
+
+
+def team_games_played(schedule: pd.DataFrame) -> int:
+    """Most games any team has finished in 2026.
+
+    This is the denominator the Games column is read against: "1 of 11" is the
+    sentence that makes an injury obvious, and "1" on its own is not.
+    """
+    g = schedule[(schedule["season"] == SEASON)]
+    if "game_type" in g.columns:
+        g = g[g["game_type"] == "REG"]
+    done = g[pd.to_numeric(g["home_score"], errors="coerce").notna()]
+    if done.empty:
+        return 0
+    counts = pd.concat([done["home_team"], done["away_team"]]).value_counts()
+    return int(counts.max())
+
+
+def report_card(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
+    """Frozen board joined to actual 2026 production and the notes file.
+
+    Ranks are computed WITHIN the frozen board's own universe, not across every
+    player who took a snap in 2026. That keeps the two rank columns comparable:
+    projected rank 1-433 against actual rank 1-433 over the same 433 names. An
+    actual rank drawn from the whole league would be measuring a different
+    population and the delta would not mean anything.
+
+    Returns one row per graded board player, with:
+        proj_rank/actual_rank, rank_delta  (negative = outperformed the board)
+        ppg_rank, ppg_rank_delta           same, with availability held out
+        predicted_pts                      full-season projection, as published
+        actual_pts                          banked so far, NOT full season
+        pace_pts, pts_delta                actual rate projected to full season
+        pred_ppg/actual_ppg, ppg_delta
+        games, played (False for a board player with no 2026 snaps)
+        status, note                        from the notes file
+    """
+    path = snapshot_path(scoring)
+    if not path.exists():
+        return pd.DataFrame()
+
+    board = pd.read_csv(path)
+    board = board[~board["pos"].isin(UNGRADED_POS)].copy()
+    board["_key"] = board["player"].map(normalize_name)
+    # injury_risk is frozen with display padding ("      Yes      ").
+    board["injury_risk"] = board["injury_risk"].fillna("").astype(str).str.strip()
+
+    out = board.merge(actual_season(weekly, scoring), on="_key", how="left")
+
+    # A board player with no 2026 rows did not score zero — he did not play.
+    # Distinguishing the two matters: zero is a result, absence is not, and
+    # only one of them belongs in a points-per-game average.
+    out["played"] = out["games"].notna() & (out["games"] > 0)
+    out["games"] = out["games"].fillna(0).astype(int)
+    out["actual_pts"] = out["actual_pts"].fillna(0.0)
+    out.loc[~out["played"], "actual_ppg"] = pd.NA
+
+    out["proj_rank"] = out["predicted_pts"].rank(ascending=False, method="min").astype(int)
+    out["actual_rank"] = out["actual_pts"].rank(ascending=False, method="min").astype(int)
+    # Negative = finished higher than projected. Signed this way so the column
+    # reads like a golf score, which is how the eye wants to scan it.
+    out["rank_delta"] = out["actual_rank"] - out["proj_rank"]
+
+    # A second ordering with availability held out. actual_rank is banked
+    # points, so it ranks a hurt star below a healthy backup — true, and the
+    # thing a roster felt, but it is not the board's ordering being tested.
+    out["ppg_rank"] = (pd.to_numeric(out["actual_ppg"], errors="coerce")
+                       .rank(ascending=False, method="min"))
+    out["ppg_rank_delta"] = out["ppg_rank"] - out["proj_rank"]
+
+    # predicted_pts is a FULL-SEASON projection; actual_pts is only the games
+    # played so far. Subtracting them would hand every player on earth a large
+    # negative miss a third of the way through a season and call it model
+    # error. So the points comparison is made on a full-season PACE instead —
+    # what this rate of scoring projects to over the games the board expected
+    # him to play — and the banked total is kept beside it, unmodified, because
+    # that is the number that actually won or lost a matchup.
+    out["pace_pts"] = (pd.to_numeric(out["actual_ppg"], errors="coerce")
+                       * pd.to_numeric(out["proj_games"], errors="coerce")).round(1)
+    out["pts_delta"] = (out["pace_pts"] - out["predicted_pts"]).round(1)
+    out["ppg_delta"] = (pd.to_numeric(out["actual_ppg"], errors="coerce")
+                        - pd.to_numeric(out["pred_ppg"], errors="coerce")).round(2)
+
+    notes = load_notes()
+    out = out.merge(notes[["_key", "status", "note"]], on="_key", how="left")
+    out["status"] = out["status"].fillna("")
+    out["note"] = out["note"].fillna("")
+
+    return out.sort_values("proj_rank").reset_index(drop=True)
+
+
+# A board player is "notable" for note-writing purposes if he was projected
+# inside this many picks. Variance at pick 350 is noise and nobody drafted him;
+# scoping the worklist is what keeps it a worklist rather than 177 rows.
+NOTABLE_RANK = 100
+NOTABLE_DELTA = 25
+
+
+def needs_note(card: pd.DataFrame) -> pd.DataFrame:
+    """Draftable players whose result moved a lot and nobody has explained yet.
+
+    This is the page's to-do list: every row here is a gap between the board
+    and reality that the model cannot learn from until someone says why.
+    """
+    if card.empty:
+        return card
+    return card[(card["proj_rank"] <= NOTABLE_RANK)
+                & (card["rank_delta"].abs() >= NOTABLE_DELTA)
+                & (card["note"] == "")].sort_values("proj_rank")
+
+
+def accuracy_summary(card: pd.DataFrame, min_games: int = 4) -> dict:
+    """Headline accuracy of the frozen board, in-season to date.
+
+    Reported on two populations on purpose:
+
+      * rank/points figures over every graded player, which includes the men
+        who got hurt — that is the board's real-world result.
+      * the PPG correlation over players with at least `min_games`, which is
+        the board's forecasting result with availability held out.
+
+    A board graded a third of the way through a season is not yet a verdict,
+    and a projection of a 17-game total is not comparable to 11 games of
+    production, so the points-level figures here are deliberately limited to
+    correlations and hit rates rather than MAE against a full-season total.
+    """
+    if card.empty:
+        return {}
+
+    played = card[card["games"] >= min_games]
+    top24 = card.nsmallest(24, "proj_rank")
+
+    def _rho(frame: pd.DataFrame, a: str, b: str) -> float | None:
+        if len(frame) < 3:
+            return None
+        x = pd.to_numeric(frame[a], errors="coerce")
+        y = pd.to_numeric(frame[b], errors="coerce")
+        ok = x.notna() & y.notna()
+        if ok.sum() < 3:
+            return None
+        return round(float(x[ok].rank().corr(y[ok].rank(), method="pearson")), 3)
+
+    return {
+        "n": int(len(card)),
+        "n_played": int(len(played)),
+        "min_games": min_games,
+        # Ordering of the board as published, against the finish it produced.
+        "rho_total": _rho(card, "predicted_pts", "actual_pts"),
+        # Ordering with availability held out — the forecasting question.
+        "rho_ppg": _rho(played, "pred_ppg", "actual_ppg"),
+        # Of the 24 players the board put in its first two rounds, how many are
+        # actually returning top-24 production.
+        "top24_hit": round(float((top24["actual_rank"] <= 24).mean()), 3),
+        "missing": int((~card["played"]).sum()),
+        "noted": int((card["note"] != "").sum()),
+        "unexplained": int(len(needs_note(card))),
+    }

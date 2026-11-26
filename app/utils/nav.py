@@ -124,6 +124,7 @@ def render_sidebar_nav(current_page: str = ""):
     st.sidebar.page_link("pages/5_Fantasy.py",         label="Fantasy Football", icon="🏆")
     st.sidebar.page_link("pages/11_Player_Comparison.py", label="Player Comparison", icon="⚔️")
     st.sidebar.page_link("pages/8_Draft_Simulator.py", label="Draft Simulator",  icon="🏈")
+    st.sidebar.page_link("pages/14_Board_Report_Card.py", label="Board Report Card", icon="📋")
     st.sidebar.page_link("pages/10_Fantasy_Football_League.py", label="My League", icon="👑")
 
     st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
