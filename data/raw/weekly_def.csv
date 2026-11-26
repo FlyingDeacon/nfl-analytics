@@ -14,7 +14,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030062,Darius Slay,CB,PIT,1,5,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,CIN,1,0,3,1,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,1,1,0,0,0,0.0,1,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,1,1,0,1,0,0.0,0,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,1,1,0,1,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,1,0,1,0,0,0.0,0,0,0,0,0
 00-0031360,Kyle Van Noy,MLB,BAL,1,1,2,0,0,0.0,1,0,0,0,0
 00-0031411,DeMarcus Lawrence,LB,SEA,1,1,4,2,0,0.0,1,0,0,0,0
@@ -27,10 +27,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031898,Alex Singleton,LB,DEN,1,1,4,0,0,0.0,0,0,1,0,0
 00-0031933,Leonard Williams,DE,SEA,1,3,4,1,0,0.0,1,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,1,0,1,0,0,0.0,0,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,1,0,0,0,0,0.0,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,1,0,0,0,0,0.0,1,0,0,0,0
 00-0032065,Bradley Pinion,P,ATL,1,1,0,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,1,0,0,0,0,0.0,0,0,1,0,0
-00-0032164,Arik Armstead,DE,JAX,1,0,1,0,0,0.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,1,0,1,0,0,0.0,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,1,0,3,0,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,1,2,3,0,0,0.0,2,0,0,0,0
 00-0032388,Deion Jones,LB,TB,1,0,1,0,0,0.0,0,0,0,0,0
@@ -60,7 +60,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,1,3,2,1,0,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,1,0,3,0,0,0.0,1,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,1,2,2,0,1,1.0,1,0,1,0,0
-00-0033523,Jonathan Allen,DE,MIN,1,1,2,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,1,1,2,0,0,0.0,0,0,0,0,0
 00-0033526,Samaje Perine,RB,CIN,1,0,2,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,1,2,4,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,1,1,0,0,0,0.0,0,0,1,0,0
@@ -71,8 +71,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033783,Ahkello Witherspoon,CB,LAR,1,2,0,0,0,0.0,0,0,1,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,1,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,1,1,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,1,5,0,4,0,2.0,3,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,1,2,2,1,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,1,5,0,4,0,2.0,3,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,1,2,2,1,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,1,2,0,0,0,0.0,1,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,1,1,2,0,0,0.0,0,0,2,0,0
 00-0033875,Haason Reddick,OLB,TB,1,1,2,1,0,1.0,1,0,0,0,0
@@ -111,7 +111,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,1,0,1,0,0,0.0,1,0,0,0,0
 00-0034384,D.J. Reed,CB,DET,1,3,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,1,0,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,1,5,5,0,1,0.0,0,1,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,1,5,5,0,1,0.0,0,1,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,1,2,2,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,1,0,0,0,0,0.0,0,0,1,0,0
 00-0034473,Dennis Gardeck,LB,JAX,1,2,0,0,0,0.0,0,0,0,0,0
@@ -132,7 +132,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,1,5,3,0,0,0.0,0,0,1,0,0
 00-0034790,Derwin James,FS,LAC,1,5,2,1,0,0.0,2,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,1,0,1,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,1,3,4,1,0,1.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,1,3,4,1,0,1.0,1,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,1,0,1,0,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,1,1,3,0,0,0.0,0,0,0,0,0
 00-0034815,Fred Warner,MLB,SF,1,4,4,1,0,0.0,0,0,0,0,0
@@ -239,7 +239,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,1,5,3,0,0,0.0,1,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,1,0,0,1,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,1,5,3,1,0,1.0,3,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,1,0,0,0,0,0.0,0,0,1,0,0
+00-0036335,DJ Wonnum,DE,CAR,1,0,0,0,0,0.0,0,0,1,0,0
 00-0036337,James Lynch,DT,TEN,1,1,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,1,3,2,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,1,3,2,0,0,0.0,0,0,0,0,0
@@ -319,7 +319,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036995,Baron Browning,LB,ARI,1,1,3,1,0,1.0,1,0,0,0,0
 00-0036996,Greg Newsome II,CB,CLE,1,3,0,0,0,0.0,0,0,2,0,0
 00-0036998,Jevon Holland,SAF,NYG,1,3,5,0,0,0.0,0,0,1,0,0
-00-0037001,Quinn Meinerz,C,DEN,1,0,1,0,0,0.0,0,0,0,0,0
+00-0037001,Quinn Meinerz,G,DEN,1,0,1,0,0,0.0,0,0,0,0,0
 00-0037003,Chazz Surratt,LB,SEA,1,0,1,0,0,0.0,0,0,0,0,0
 00-0037007,Patrick Jones II,LB,CAR,1,1,0,0,0,0.0,0,0,0,0,0
 00-0037051,Elijah Garcia,DE,NYG,1,1,0,0,0,0.0,0,0,0,0,0
@@ -382,7 +382,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037616,Nick Cross,SAF,IND,1,4,2,1,0,1.0,1,0,0,0,0
 00-0037633,Jacob Hummel,LB,BAL,1,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,1,0,3,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,1,3,2,1,0,0.0,1,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,1,3,2,1,0,0.0,1,0,0,0,0
 00-0037667,Kerby Joseph,SAF,DET,1,1,0,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,1,4,4,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,1,2,2,0,0,0.0,0,0,0,0,0
@@ -436,7 +436,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038600,Owen Pappoe,LB,ARI,1,0,1,0,0,0.0,0,0,0,0,0
 00-0038623,Dante Stills,DT,ARI,1,2,1,0,0,0.0,0,0,0,0,0
 00-0038625,Dee Winters,LB,SF,1,4,1,2,0,0.0,0,0,0,0,0
-00-0038646,Alex Austin,CB,NE,1,2,2,1,0,0.0,0,0,1,0,0
+00-0038646,Alex Austin,DB,NE,1,2,2,1,0,0.0,0,0,1,0,0
 00-0038653,Cory Durden,DT,NE,1,0,1,0,0,0.0,0,0,0,0,0
 00-0038685,Chris Brooks,RB,GB,1,0,3,0,0,0.0,0,0,0,0,0
 00-0038705,Emari Demercado,RB,ARI,1,1,0,0,0,0.0,0,0,0,0,0
@@ -522,7 +522,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039686,Colson Yankoff,TE,WAS,1,1,1,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,1,1,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,1,0,2,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,1,1,2,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,1,1,2,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,1,0,2,1,0,0.0,0,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,1,3,2,1,0,0.0,1,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,1,1,3,1,0,1.0,1,0,0,0,0
@@ -548,7 +548,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039834,Kamren Kinchens,SAF,LAR,1,2,2,0,0,0.0,0,0,1,0,0
 00-0039838,Calen Bullock,SAF,HOU,1,2,0,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,1,3,2,0,0,0.0,0,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,1,7,4,0,0,0.0,0,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,1,7,4,0,0,0.0,0,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,1,7,4,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,1,1,2,0,0,0.0,1,0,0,0,0
 00-0039858,Cedric Gray,LB,TEN,1,5,3,0,0,0.0,0,0,0,0,0
@@ -648,7 +648,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030615,James Winchester,LS,KC,2,1,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,CIN,2,0,1,0,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,2,1,0,1,0,1.0,1,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,2,1,0,0,0,1.0,0,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,2,1,0,0,0,1.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,2,0,0,0,0,0.0,0,0,1,0,0
 00-0031357,C.J. Goodwin,CB,DAL,2,1,2,0,0,0.0,0,0,0,0,0
 00-0031360,Kyle Van Noy,MLB,BAL,2,1,0,0,0,0.0,1,0,0,0,0
@@ -661,9 +661,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031608,Quandre Diggs,S,TEN,2,1,0,0,0,0.0,0,0,0,0,0
 00-0031898,Alex Singleton,LB,DEN,2,4,5,0,0,0.0,0,0,0,0,0
 00-0031933,Leonard Williams,DE,SEA,2,2,2,0,0,0.5,2,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,2,0,1,0,0,0.0,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,2,0,1,0,0,0.0,1,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,2,0,2,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,2,1,1,1,0,1.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,2,1,1,1,0,1.0,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,2,6,0,2,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,2,3,0,1,0,1.0,1,0,0,0,0
 00-0032388,Deion Jones,LB,TB,2,2,0,0,0,0.0,0,0,0,0,0
@@ -693,7 +693,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,2,1,4,0,1,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,2,0,3,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,2,2,2,1,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,2,3,4,0,0,0.0,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,2,3,4,0,0,0.0,1,0,0,0,0
 00-0033526,Samaje Perine,RB,CIN,2,0,1,0,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,2,1,1,1,0,0.0,0,0,0,0,0
 00-0033547,Zach Cunningham,ILB,DET,2,2,2,0,0,0.0,0,0,0,0,0
@@ -706,8 +706,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033783,Ahkello Witherspoon,CB,LAR,2,1,0,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,2,1,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,2,1,0,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,2,1,3,2,0,1.5,2,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,2,2,4,0,0,0.0,1,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,2,1,3,2,0,1.5,2,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,2,2,4,0,0,0.0,1,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,2,3,1,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,2,5,1,0,0,0.0,0,0,1,0,0
 00-0033875,Haason Reddick,OLB,TB,2,1,1,0,0,0.0,1,0,0,0,0
@@ -751,7 +751,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034384,D.J. Reed,CB,DET,2,5,0,0,0,0.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,2,0,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,2,1,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,2,3,4,2,0,1.0,1,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,2,3,4,2,0,1.0,1,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,2,3,2,0,0,0.0,0,0,1,0,0
 00-0034465,Jeremy Reaves,DB,WAS,2,2,2,0,0,0.0,0,0,0,0,0
 00-0034485,Jonathan Owens,SAF,CHI,2,2,1,0,0,0.0,0,0,0,0,0
@@ -771,7 +771,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,2,4,4,0,0,0.0,0,0,0,0,0
 00-0034790,Derwin James,FS,LAC,2,3,4,0,0,0.0,0,0,2,0,0
 00-0034797,Jerome Baker,OLB,CLE,2,0,2,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,2,0,2,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,2,0,2,0,0,0.0,0,0,0,0,0
 00-0034801,Josh Woods,LB,ATL,2,1,2,0,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,2,0,1,0,0,0.0,1,0,0,0,0
 00-0034815,Fred Warner,MLB,SF,2,6,4,1,1,0.0,0,0,1,0,0
@@ -868,11 +868,11 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036302,Jaylinn Hawkins,SAF,NE,2,5,2,0,0,0.0,0,0,0,0,0
 00-0036306,Daniel Thomas,SAF,DET,2,1,0,0,0,0.0,0,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,2,3,3,1,0,0.0,1,0,0,0,0
-00-0036325,Robert Hunt,OT,CAR,2,1,0,0,0,0.0,0,0,0,0,0
+00-0036325,Robert Hunt,G,CAR,2,1,0,0,0,0.0,0,0,0,0,0
 00-0036331,Devin Duvernay,WR,CHI,2,1,0,0,0,0.0,0,0,0,0,0
 00-0036332,Josiah Deguara,TE,ARI,2,1,0,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,2,1,0,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,2,1,3,1,0,0.0,1,1,1,0,0
+00-0036335,DJ Wonnum,DE,CAR,2,1,3,1,0,0.0,1,1,1,0,0
 00-0036337,James Lynch,DT,TEN,2,0,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,2,0,3,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,2,3,0,0,0,0.0,0,0,1,0,0
@@ -1007,7 +1007,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037526,Marcelino McCrary-Ball,LB,NYJ,2,2,3,0,0,0.0,0,0,0,0,0
 00-0037527,Segun Olubi,LB,IND,2,0,1,0,0,0.0,0,0,0,0,0
 00-0037549,Darrell Baker Jr.,CB,TEN,2,0,2,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,2,0,3,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,2,0,3,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,2,4,4,0,0,0.0,0,0,0,0,0
 00-0037596,Jack Gibbens,LB,NE,2,2,0,0,0,0.0,0,0,0,0,0
 00-0037602,Sam Okuayinonu,DT,SF,2,0,1,0,0,0.0,0,0,0,0,0
@@ -1016,7 +1016,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037617,Hassan Haskins,RB,LAC,2,2,0,0,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,BUF,2,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,2,2,2,0,0,0.0,0,0,1,0,0
-00-0037665,Sam Williams,LB,DAL,2,0,1,0,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,2,0,1,0,0,0.0,0,0,0,0,0
 00-0037667,Kerby Joseph,SAF,DET,2,2,1,0,0,0.0,0,1,1,0,0
 00-0037743,Daxton Hill,DB,CIN,2,9,0,1,0,0.0,0,1,1,0,0
 00-0037752,Tycen Anderson,SAF,CIN,2,1,1,0,0,0.0,0,0,0,0,0
@@ -1084,7 +1084,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038623,Dante Stills,DT,ARI,2,0,2,0,0,0.0,0,0,1,0,0
 00-0038625,Dee Winters,LB,SF,2,6,2,0,0,0.0,0,0,0,0,0
 00-0038628,DeMarcco Hellams,SAF,ATL,2,1,1,0,0,0.0,0,0,0,0,0
-00-0038646,Alex Austin,CB,NE,2,3,0,0,0,0.0,0,0,0,0,0
+00-0038646,Alex Austin,DB,NE,2,3,0,0,0,0.0,0,0,0,0,0
 00-0038653,Cory Durden,DT,NE,2,0,1,0,0,0.0,0,0,0,0,0
 00-0038678,Jordan Mims,RB,TEN,2,1,0,0,0,0.0,0,0,0,0,0
 00-0038711,Mohamoud Diabate,LB,CLE,2,0,1,0,0,0.0,0,0,0,0,0
@@ -1137,7 +1137,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039151,Emmanuel Forbes,CB,LAR,2,3,0,0,0,0.0,0,0,1,0,0
 00-0039232,Nate Wiggins,CB,BAL,2,2,1,1,0,0.0,0,1,3,0,0
 00-0039234,T.J. Tampa,CB,BAL,2,1,1,0,0,0.0,0,0,1,0,0
-00-0039241,Beau Brade,SAF,NYG,2,0,1,0,0,0.0,0,0,0,0,0
+00-0039241,Beau Brade,DB,NYG,2,0,1,0,0,0.0,0,0,0,0,0
 00-0039284,Braiden McGregor,DE,NYJ,2,2,2,0,0,0.0,0,0,0,0,0
 00-0039289,Leonard Taylor III,DT,NYJ,2,0,1,0,0,0.0,0,0,1,0,0
 00-0039309,Byron Murphy II,DT,SEA,2,2,3,1,0,1.5,3,0,0,0,0
@@ -1194,7 +1194,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039836,Brennan Jackson,LB,LV,2,0,1,0,0,0.0,0,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,2,3,0,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,2,5,2,0,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,2,4,2,2,0,1.0,1,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,2,4,2,2,0,1.0,1,0,0,0,0
 00-0039850,Edgerrin Cooper,LB,GB,2,7,3,0,0,0.5,2,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,2,1,1,0,0,0.0,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,2,1,0,0,0,0.0,0,0,0,0,0
@@ -1314,7 +1314,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030294,Tony Jefferson,S,LAC,3,4,1,0,0,0.0,0,0,1,0,0
 00-0030615,James Winchester,LS,KC,3,1,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,CIN,3,2,0,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,3,1,0,1,0,0.0,0,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,3,1,0,1,0,0.0,0,0,0,0,0
 00-0031177,Brent Urban,DE,BAL,3,0,1,0,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,3,0,1,1,0,0.0,0,0,0,0,0
 00-0031381,Davante Adams,WR,LAR,3,1,0,0,0,0.0,0,0,0,0,0
@@ -1326,9 +1326,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031740,Neville Hewitt,LB,NYG,3,2,0,0,0,0.0,0,0,0,0,0
 00-0031898,Alex Singleton,LB,DEN,3,4,8,0,0,0.0,1,0,0,0,0
 00-0031933,Leonard Williams,DE,SEA,3,2,2,0,0,0.5,2,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,3,0,0,0,0,0.0,0,0,1,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,3,0,0,0,0,0.0,0,0,1,0,0
 00-0032146,Bud Dupree,OLB,LAC,3,1,0,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,3,0,1,0,0,0.5,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,3,0,1,0,0,0.5,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,3,3,2,0,0,0.0,1,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,3,0,2,0,0,0.0,2,0,0,0,0
 00-0032388,Deion Jones,LB,TB,3,1,0,0,0,0.0,0,0,0,0,0
@@ -1359,7 +1359,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,3,4,2,0,1,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,3,4,1,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,3,2,0,0,0,0.0,0,1,1,1,0
-00-0033523,Jonathan Allen,DE,MIN,3,1,2,0,0,0.0,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,3,1,2,0,0,0.0,1,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,3,2,0,1,0,0.0,1,0,0,0,0
 00-0033547,Zach Cunningham,ILB,DET,3,2,0,1,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,3,2,1,0,0,0.0,0,0,0,0,0
@@ -1368,8 +1368,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033579,Xavier Woods,FS,TEN,3,5,1,0,0,0.0,0,0,1,0,0
 00-0033595,Pat O'Connor,DE,DET,3,0,1,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,3,0,1,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,3,2,4,1,0,0.5,1,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,3,0,1,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,3,2,4,1,0,0.5,1,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,3,0,1,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,3,0,2,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,3,2,1,0,0,0.0,0,0,1,0,0
 00-0033875,Haason Reddick,OLB,TB,3,2,1,1,0,0.0,0,0,0,0,0
@@ -1413,7 +1413,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034391,Siran Neal,DB,SF,3,0,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,3,1,0,1,0,0.0,0,0,1,0,0
 00-0034407,Ray-Ray McCloud,WR,ATL,3,1,0,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,3,5,1,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,3,5,1,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,3,4,2,0,0,0.0,0,0,1,0,0
 00-0034465,Jeremy Reaves,DB,WAS,3,2,2,0,0,0.0,1,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,3,3,1,1,0,0.0,0,0,1,0,0
@@ -1434,7 +1434,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034792,Cornell Armstrong,DB,MIA,3,1,0,0,0,0.0,0,0,0,0,0
 00-0034796,Lamar Jackson,QB,BAL,3,1,0,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,3,1,0,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,3,1,2,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,3,1,2,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,3,2,1,1,0,1.0,2,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,3,3,1,0,0,0.0,0,0,0,0,0
 00-0034815,Fred Warner,MLB,SF,3,5,6,0,0,0.0,0,0,2,0,0
@@ -1533,7 +1533,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036306,Daniel Thomas,SAF,DET,3,0,1,0,0,0.0,0,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,3,6,4,1,0,0.0,0,0,2,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,3,3,1,0,0,0.0,0,0,1,0,0
-00-0036335,D.J. Wonnum,LB,CAR,3,1,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,3,1,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,3,1,0,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,3,2,1,0,0,1.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,3,3,1,0,0,0.0,0,1,1,0,0
@@ -1618,7 +1618,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037051,Elijah Garcia,DE,NYG,3,0,2,0,0,0.0,0,0,0,0,0
 00-0037073,Jordan Davis,DT,PHI,3,3,1,1,0,1.0,1,0,0,0,0
 00-0037074,Quay Walker,LB,GB,3,6,8,0,0,0.0,1,0,1,0,0
-00-0037076,Sean Rhyan,OT,GB,3,1,0,0,0,0.0,0,0,0,0,0
+00-0037076,Sean Rhyan,C,GB,3,1,0,0,0,0.0,0,0,0,0,0
 00-0037079,Riq Woolen,CB,SEA,3,5,1,0,0,0.0,0,0,0,0,0
 00-0037082,Dominique Robinson,DE,CHI,3,3,1,1,0,1.0,1,0,0,0,0
 00-0037083,Kingsley Enagbare,LB,GB,3,0,0,0,0,0.0,1,0,0,0,0
@@ -1657,7 +1657,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037311,Ko Kieft,TE,TB,3,0,2,0,0,0.0,0,0,0,0,0
 00-0037315,Cameron Goode,LB,MIA,3,0,1,0,0,0.0,0,0,0,0,0
 00-0037321,Chase Lucas,CB,SF,3,1,0,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,3,2,0,1,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,3,2,0,1,0,0.0,0,0,0,0,0
 00-0037380,Kaden Davis,WR,CLE,3,0,1,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,3,4,1,0,1,0.0,0,0,0,0,0
 00-0037395,Dallis Flowers,CB,CHI,3,1,0,0,0,0.0,0,0,0,0,0
@@ -1667,7 +1667,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037526,Marcelino McCrary-Ball,LB,NYJ,3,2,5,0,0,0.0,0,0,0,0,0
 00-0037527,Segun Olubi,LB,IND,3,1,0,0,0,0.0,0,0,0,0,0
 00-0037549,Darrell Baker Jr.,CB,TEN,3,0,2,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,3,3,0,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,3,3,0,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,3,1,2,0,0,0.0,0,0,0,0,0
 00-0037596,Jack Gibbens,LB,NE,3,1,0,1,0,0.0,0,0,0,0,0
 00-0037602,Sam Okuayinonu,DT,SF,3,2,5,0,0,0.0,0,0,0,0,0
@@ -1675,10 +1675,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037616,Nick Cross,SAF,IND,3,4,2,1,0,0.0,0,0,0,0,0
 00-0037617,Hassan Haskins,RB,LAC,3,0,1,0,0,0.0,0,0,0,0,0
 00-0037633,Jacob Hummel,LB,BAL,3,0,1,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,3,2,0,0,0,0.0,1,0,1,0,0
+00-0037665,Sam Williams,DE,DAL,3,2,0,0,0,0.0,1,0,1,0,0
 00-0037667,Kerby Joseph,SAF,DET,3,3,0,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,3,2,0,0,0,0.0,0,0,0,0,0
-00-0037745,Velus Jones Jr.,WR,NO,3,1,0,0,0,0.0,0,0,0,0,0
+00-0037745,Velus Jones Jr.,RB,NO,3,1,0,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,3,0,1,0,0,0.0,0,0,0,0,0
 00-0037756,Travis Jones,DT,BAL,3,1,0,0,0,0.0,0,0,0,0,0
 00-0037758,Cordale Flott,CB,NYG,3,2,1,0,0,0.0,0,0,0,0,0
@@ -1719,7 +1719,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038488,Brady Russell,RB,SEA,3,2,0,0,0,0.0,0,0,0,0,0
 00-0038504,Trenton Simpson,LB,BAL,3,0,1,0,0,0.0,0,0,0,0,0
 00-0038505,Tavius Robinson,LB,BAL,3,0,3,0,0,0.0,1,0,0,0,0
-00-0038535,DJ Johnson,DE,CAR,3,1,0,0,0,0.0,0,0,0,0,0
+00-0038535,DJ Johnson,LB,CAR,3,1,0,0,0,0.0,0,0,0,0,0
 00-0038541,Tyree Wilson,DE,LV,3,2,0,0,0,0.0,0,0,0,0,0
 00-0038544,Quentin Johnston,WR,LAC,3,1,0,0,0,0.0,0,0,0,0,0
 00-0038546,Myles Murphy,DE,CIN,3,1,3,0,0,0.5,1,0,0,0,0
@@ -1783,7 +1783,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039021,Roschon Johnson,RB,CHI,3,2,0,0,0,0.0,0,0,0,0,0
 00-0039031,Adetomiwa Adebawore,DT,IND,3,2,0,0,0,0.0,0,0,0,0,0
 00-0039047,Derick Hall,LB,SEA,3,1,1,0,0,0.0,0,0,0,0,0
-00-0039048,Matthew Bergeron,OL,ATL,3,1,0,0,0,0.0,0,0,0,0,0
+00-0039048,Matthew Bergeron,G,ATL,3,1,0,0,0,0.0,0,0,0,0,0
 00-0039049,SirVocea Dennis,LB,TB,3,2,1,0,0,0.0,1,0,1,0,0
 00-0039051,Josh Hayes,DB,TB,3,1,1,0,0,0.0,0,0,0,0,0
 00-0039066,Michael Mayer,TE,LV,3,2,0,0,0,0.0,0,0,0,0,0
@@ -1844,7 +1844,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039681,Tyler Owens,DB,WAS,3,1,0,0,0,0.0,0,0,0,0,0
 00-0039686,Colson Yankoff,TE,WAS,3,1,0,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,3,0,1,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,3,1,1,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,3,1,1,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,3,0,2,0,0,0.0,2,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,3,4,3,0,0,0.0,0,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,3,0,2,0,0,0.0,0,0,0,0,0
@@ -1867,7 +1867,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039836,Brennan Jackson,LB,LV,3,2,0,0,0,0.0,0,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,3,2,1,0,0,0.0,0,0,1,0,0
 00-0039841,Cooper DeJean,CB,PHI,3,5,4,1,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,3,4,3,0,0,0.0,0,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,3,4,3,0,0,0.0,0,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,3,2,2,0,0,0.0,0,0,1,0,0
 00-0039852,Jared Verse,DE,LAR,3,3,2,2,1,1.0,1,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,3,1,0,0,0,0.0,0,0,0,0,0
@@ -1936,7 +1936,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040362,Keonta Jenkins,LB,BUF,3,1,1,0,0,0.0,0,0,0,0,0
 00-0040369,Howard Cross III,DT,CIN,3,1,0,0,0,0.0,0,0,0,0,0
 00-0040379,William Wagner,LS,CIN,3,0,1,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,3,1,1,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,3,1,1,0,0,0.0,0,0,0,0,0
 00-0040460,Marlowe Wax,LB,LAC,3,0,2,0,0,0.0,0,0,0,0,0
 00-0040496,Chaz Chambliss,LB,MIN,3,3,1,1,0,1.0,1,0,0,0,0
 00-0040501,Austin Keys,LB,MIN,3,1,0,1,0,1.0,1,0,0,0,0
@@ -1962,7 +1962,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040699,Will Campbell,OT,NE,3,1,0,0,0,0.0,0,0,0,0,0
 00-0040708,Jihaad Campbell,LB,PHI,3,5,3,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,3,2,0,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,3,1,1,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,3,1,1,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,3,2,2,0,0,0.0,0,0,0,0,0
 00-0040718,Travis Hunter,CB,JAX,3,3,2,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,3,2,2,0,0,0.0,0,0,0,0,0
@@ -1990,7 +1990,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030279,Keenan Allen,WR,LAC,4,1,0,0,0,0.0,0,0,0,0,0
 00-0030294,Tony Jefferson,S,LAC,4,2,3,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,CIN,4,0,3,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,4,1,2,0,0,1.0,1,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,4,1,2,0,0,1.0,1,0,0,0,0
 00-0031136,Chris Boswell,K,PIT,4,1,0,0,0,0.0,0,0,0,0,0
 00-0031177,Brent Urban,DE,BAL,4,0,1,0,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,4,0,2,1,0,0.0,1,0,0,0,0
@@ -2007,10 +2007,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031740,Neville Hewitt,LB,NYG,4,0,1,0,0,0.0,0,0,0,0,0
 00-0031898,Alex Singleton,LB,DEN,4,6,5,0,0,0.0,1,0,0,0,0
 00-0031933,Leonard Williams,DE,SEA,4,3,1,1,0,1.5,1,0,1,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,4,1,1,0,0,0.0,0,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,4,1,1,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,4,2,1,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,4,2,0,1,1,1.0,0,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,4,2,0,1,0,0.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,4,2,0,1,1,1.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,4,2,0,1,0,0.0,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,4,4,4,2,0,0.0,1,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,4,0,2,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,4,1,0,0,0,0.0,0,0,0,0,0
@@ -2041,7 +2041,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,4,5,4,1,0,0.0,0,0,0,0,0
 00-0033347,Josh Tupou,DT,BAL,4,0,3,0,0,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,4,1,1,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,4,3,2,1,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,4,3,2,1,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,4,0,2,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,4,2,2,0,0,0.0,0,0,1,0,0
 00-0033551,Rasul Douglas,CB,MIA,4,2,1,1,0,1.0,1,0,2,0,0
@@ -2051,7 +2051,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033757,Robert Tonyan,TE,KC,4,1,0,0,0,0.0,0,0,0,0,0
 00-0033787,Jake Elliott,K,PHI,4,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,4,0,1,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,4,2,0,1,0,0.0,2,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,4,2,0,1,0,0.0,2,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,4,4,0,1,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,4,3,2,1,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,4,3,1,1,0,0.0,0,0,1,0,0
@@ -2091,7 +2091,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,4,2,0,1,1,1.0,1,0,0,0,0
 00-0034384,D.J. Reed,CB,DET,4,3,1,0,0,0.0,0,1,3,0,0
 00-0034397,Tim Settle,DT,HOU,4,1,0,0,0,0.0,0,0,1,0,0
-00-0034413,Foye Oluokun,LB,JAX,4,2,5,0,1,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,4,2,5,0,1,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,4,1,6,0,0,0.0,1,0,1,0,0
 00-0034465,Jeremy Reaves,DB,WAS,4,4,4,0,0,0.0,0,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,4,3,0,0,1,0.0,0,0,0,0,0
@@ -2112,7 +2112,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034790,Derwin James,FS,LAC,4,4,4,0,0,0.5,1,0,0,0,0
 00-0034792,Cornell Armstrong,DB,MIA,4,0,1,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,4,1,4,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,4,4,1,1,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,4,4,1,1,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,4,1,1,1,0,1.0,1,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,4,2,1,0,0,0.0,1,0,0,0,0
 00-0034815,Fred Warner,MLB,SF,4,5,3,0,1,0.0,0,0,0,0,0
@@ -2142,7 +2142,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0035236,Byron Murphy,CB,MIN,4,3,2,0,0,0.0,0,0,0,0,0
 00-0035248,Zach Allen,DE,DEN,4,0,2,0,0,0.0,0,0,0,0,0
 00-0035254,Anthony Nelson,LB,TB,4,2,0,0,1,0.0,0,0,0,0,0
-00-0035258,Hjalte Froholdt,G,ARI,4,2,0,0,1,0.0,0,0,0,0,0
+00-0035258,Hjalte Froholdt,C,ARI,4,2,0,0,1,0.0,0,0,0,0,0
 00-0035262,Drue Tranquill,LB,KC,4,4,3,0,0,0.0,0,0,0,0,0
 00-0035277,Mike Jackson,CB,CAR,4,3,1,0,0,0.0,0,0,1,0,0
 00-0035279,Charles Omenihu,DE,KC,4,1,0,0,0,0.0,0,0,0,0,0
@@ -2338,7 +2338,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037313,Montaric Brown,CB,JAX,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037321,Chase Lucas,CB,SF,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037323,Rodney Thomas,SAF,IND,4,0,1,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,4,0,1,0,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,4,0,1,0,0,0.0,0,0,0,0,0
 00-0037348,Tanner Conner,TE,MIA,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,4,1,3,0,0,0.0,0,0,0,0,0
 00-0037447,Tomon Fox,LB,NYG,4,1,0,0,0,0.0,0,0,0,0,0
@@ -2347,7 +2347,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037512,Isaiah Pola-Mao,SAF,LV,4,1,3,0,0,0.0,0,0,0,0,0
 00-0037527,Segun Olubi,LB,IND,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037561,Markquese Bell,SAF,DAL,4,1,0,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,4,1,2,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,4,1,2,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,4,3,3,0,0,0.0,0,0,1,0,0
 00-0037593,Tre Avery,CB,CLE,4,1,1,0,0,0.0,0,0,0,0,0
 00-0037594,Julius Chestnut,RB,TEN,4,1,1,0,0,0.0,0,0,0,0,0
@@ -2357,10 +2357,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037616,Nick Cross,SAF,IND,4,5,8,0,0,0.5,1,0,0,0,0
 00-0037617,Hassan Haskins,RB,LAC,4,1,1,0,0,0.0,0,0,0,0,0
 00-0037633,Jacob Hummel,LB,BAL,4,2,3,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,4,1,0,0,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037667,Kerby Joseph,SAF,DET,4,1,2,0,0,0.0,0,1,1,0,0
 00-0037743,Daxton Hill,DB,CIN,4,5,4,0,0,0.0,0,0,1,0,0
-00-0037745,Velus Jones Jr.,WR,NO,4,0,2,0,0,0.0,0,0,0,0,0
+00-0037745,Velus Jones Jr.,RB,NO,4,0,2,0,0,0.0,0,0,0,0,0
 00-0037753,Cam Taylor-Britt,CB,CIN,4,1,0,0,0,0.0,0,0,0,0,0
 00-0037758,Cordale Flott,CB,NYG,4,5,0,0,0,0.0,0,0,0,0,0
 00-0037799,Dondrea Tillman,LB,DEN,4,1,0,0,0,0.0,0,0,0,0,0
@@ -2386,7 +2386,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,4,0,2,0,0,0.0,1,0,1,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,4,1,3,0,0,0.0,1,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,4,0,0,0,0,0.0,0,1,1,0,0
-00-0038142,David Ojabo,LB,BAL,4,1,1,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,4,1,1,0,0,0.0,0,0,0,0,0
 00-0038359,Xavier Smith,WR,LAR,4,0,1,0,0,0.0,0,0,0,0,0
 00-0038360,Alex Ward,LS,LAR,4,0,1,0,0,0.0,0,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,4,4,2,0,0,0.0,0,0,0,0,0
@@ -2400,7 +2400,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038493,Claudin Cherelus,LB,CAR,4,0,1,0,0,0.0,0,0,0,0,0
 00-0038504,Trenton Simpson,LB,BAL,4,3,2,0,0,0.0,0,0,0,0,0
 00-0038505,Tavius Robinson,LB,BAL,4,1,2,1,0,1.0,1,0,1,0,0
-00-0038535,DJ Johnson,DE,CAR,4,1,0,0,0,0.0,0,0,0,0,0
+00-0038535,DJ Johnson,LB,CAR,4,1,0,0,0,0.0,0,0,0,0,0
 00-0038541,Tyree Wilson,DE,LV,4,1,0,1,0,1.0,1,0,0,0,0
 00-0038545,Mazi Smith,DT,DAL,4,0,1,0,0,0.0,0,0,0,0,0
 00-0038546,Myles Murphy,DE,CIN,4,2,1,0,0,0.0,0,0,0,0,0
@@ -2425,7 +2425,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038625,Dee Winters,LB,SF,4,9,1,1,0,0.0,0,0,1,0,0
 00-0038628,DeMarcco Hellams,SAF,ATL,4,0,1,0,0,0.0,0,0,0,0,0
 00-0038643,Brayden Willis,TE,SF,4,2,0,0,0,0.0,0,0,0,0,0
-00-0038646,Alex Austin,CB,NE,4,1,0,0,0,0.0,0,0,0,0,0
+00-0038646,Alex Austin,DB,NE,4,1,0,0,0,0.0,0,0,0,0,0
 00-0038653,Cory Durden,DT,NE,4,1,1,1,0,0.0,0,0,0,0,0
 00-0038660,Trevor Nowaske,LB,DET,4,0,1,0,0,0.0,1,0,0,0,0
 00-0038694,Brandon Pili,DT,SEA,4,0,1,0,0,0.0,0,0,0,0,0
@@ -2514,7 +2514,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039692,Dell Pettus,SAF,NE,4,2,2,0,1,0.0,0,0,0,0,0
 00-0039718,Bo Richter,LB,MIN,4,1,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,4,0,1,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,4,0,0,0,0,0.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,4,0,0,0,0,0.0,1,0,0,0,0
 00-0039735,Jackson Powers-Johnson,C,LV,4,2,0,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,4,1,1,1,1,0.0,0,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,4,8,5,2,0,0.0,1,0,0,0,0
@@ -2539,7 +2539,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039834,Kamren Kinchens,SAF,LAR,4,2,1,0,0,0.0,0,0,1,0,0
 00-0039835,Justin Eboigbe,DT,LAC,4,2,0,1,0,1.0,1,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,4,8,1,0,0,0.0,0,0,3,0,0
-00-0039846,Tykee Smith,DB,TB,4,5,4,0,0,0.0,0,0,2,0,0
+00-0039846,Tykee Smith,SAF,TB,4,5,4,0,0,0.0,0,0,2,0,0
 00-0039850,Edgerrin Cooper,LB,GB,4,5,2,0,0,0.0,0,0,1,0,0
 00-0039852,Jared Verse,DE,LAR,4,4,1,1,1,1.0,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,4,1,1,2,0,1.0,1,0,0,0,0
@@ -2640,7 +2640,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040731,Trey Amos,CB,WAS,4,2,2,0,0,0.0,0,0,0,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,4,6,4,0,0,0.0,0,1,1,0,0
 00-0040741,Shemar Turner,DT,CHI,4,2,0,1,0,0.0,0,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,4,0,1,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,4,0,1,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,4,2,1,1,0,0.0,0,0,0,0,0
 00-0040747,Benjamin Morrison,CB,TB,4,3,0,0,0,0.0,0,0,1,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,4,3,2,1,0,0.0,0,0,0,0,0
@@ -2656,7 +2656,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030279,Keenan Allen,WR,LAC,5,1,0,0,0,0.0,0,0,0,0,0
 00-0030294,Tony Jefferson,S,LAC,5,1,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,CIN,5,0,2,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,5,0,2,0,0,0.0,1,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,5,0,2,0,0,0.0,1,0,0,0,0
 00-0031177,Brent Urban,DE,BAL,5,1,4,1,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,5,0,1,0,0,0.0,0,0,0,0,0
 00-0031357,C.J. Goodwin,CB,DAL,5,1,0,0,0,0.0,0,0,0,0,0
@@ -2671,10 +2671,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031933,Leonard Williams,DE,SEA,5,1,3,0,0,0.0,0,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,5,1,0,0,0,0.0,0,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,5,1,4,0,0,0.0,1,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,5,1,0,1,0,1.0,5,0,1,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,5,1,0,1,0,1.0,5,0,1,0,0
 00-0032104,Ameer Abdullah,RB,IND,5,1,0,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,5,1,1,0,0,0.0,0,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,5,1,1,1,0,1.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,5,1,1,0,0,0.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,5,1,1,1,0,1.0,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,5,3,3,1,0,1.0,2,0,0,0,0
 00-0032388,Deion Jones,LB,TB,5,0,2,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,5,1,1,0,0,0.0,1,0,0,0,0
@@ -2700,7 +2700,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033303,Harrison Butker,K,KC,5,0,1,0,0,0.0,0,0,0,0,0
 00-0033336,Eric Wilson,LB,MIN,5,4,5,0,0,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,5,3,0,0,0,0.0,1,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,5,1,1,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,5,1,1,0,0,0.0,0,0,0,0,0
 00-0033526,Samaje Perine,RB,CIN,5,1,0,0,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,5,1,0,0,0,0.0,0,0,1,0,0
 00-0033551,Rasul Douglas,CB,MIA,5,4,0,0,0,0.0,0,0,0,0,0
@@ -2708,8 +2708,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033579,Xavier Woods,FS,TEN,5,0,2,0,0,0.0,0,0,0,0,0
 00-0033595,Pat O'Connor,DE,DET,5,1,0,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,5,1,1,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,5,3,0,0,0,0.0,0,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,5,1,0,1,0,0.0,0,0,1,0,0
+00-0033868,Myles Garrett,LB,CLE,5,3,0,0,0,0.0,0,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,5,1,0,1,0,0.0,0,0,1,0,0
 00-0033872,Jamal Adams,LB,LV,5,0,1,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,5,0,2,0,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,5,0,1,0,0,0.0,1,0,0,0,0
@@ -2746,7 +2746,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,5,3,1,2,0,2.0,2,0,1,0,0
 00-0034391,Siran Neal,DB,SF,5,1,0,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,5,0,2,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,5,7,7,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,5,7,7,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,5,3,3,1,0,1.0,1,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,5,5,2,0,0,0.0,0,0,1,0,0
 00-0034473,Dennis Gardeck,LB,JAX,5,1,1,0,0,0.0,1,0,0,0,0
@@ -2763,7 +2763,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,5,6,3,0,0,0.0,0,1,1,0,0
 00-0034790,Derwin James,FS,LAC,5,2,1,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,5,1,0,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,5,3,2,0,0,0.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,5,3,2,0,0,0.0,1,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,5,3,2,2,0,1.0,1,0,0,0,0
 00-0034815,Fred Warner,MLB,SF,5,7,5,0,0,0.0,0,0,0,0,0
 00-0034825,Arden Key,DE,TEN,5,0,2,0,0,0.5,1,0,0,0,0
@@ -2843,7 +2843,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036302,Jaylinn Hawkins,SAF,NE,5,2,1,0,0,0.5,1,0,0,0,0
 00-0036307,Kindle Vildor,CB,TB,5,4,1,0,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,5,3,2,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,5,0,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,5,0,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,5,1,0,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,5,6,4,3,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,5,4,0,0,0,0.0,0,0,1,0,0
@@ -2960,7 +2960,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037316,Mark Robinson,LB,NYJ,5,1,0,0,0,0.0,0,0,0,0,0
 00-0037321,Chase Lucas,CB,SF,5,0,1,0,0,0.0,0,0,0,0,0
 00-0037323,Rodney Thomas,SAF,IND,5,2,1,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,5,0,3,0,0,0.5,1,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,5,0,3,0,0,0.5,1,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,5,3,1,1,0,1.0,1,0,1,0,0
 00-0037457,Jake Hansen,LB,HOU,5,1,0,0,0,0.0,0,0,0,0,0
 00-0037461,Tristin McCollum,DB,LV,5,1,0,0,0,0.0,0,0,0,0,0
@@ -2968,7 +2968,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037524,Tay Martin,WR,WAS,5,1,0,0,0,0.0,0,0,0,0,0
 00-0037527,Segun Olubi,LB,IND,5,2,0,0,0,0.0,0,0,0,0,0
 00-0037561,Markquese Bell,SAF,DAL,5,0,1,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,5,5,5,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,5,5,5,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,5,8,6,1,0,0.0,0,0,3,0,0
 00-0037593,Tre Avery,CB,CLE,5,0,2,0,0,0.0,0,0,0,0,0
 00-0037596,Jack Gibbens,LB,NE,5,3,3,0,0,0.0,0,0,0,0,0
@@ -2976,7 +2976,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037611,Kayvon Thibodeaux,LB,NYG,5,1,0,1,0,0.0,0,0,0,0,0
 00-0037616,Nick Cross,SAF,IND,5,3,5,1,0,0.0,0,0,1,0,0
 00-0037617,Hassan Haskins,RB,LAC,5,0,1,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,5,2,0,1,0,1.0,1,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,5,2,0,1,0,1.0,1,0,0,0,0
 00-0037667,Kerby Joseph,SAF,DET,5,3,1,0,0,0.0,0,1,2,0,0
 00-0037743,Daxton Hill,DB,CIN,5,2,3,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,5,1,0,0,0,0.0,0,0,0,0,0
@@ -3005,7 +3005,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038127,Logan Hall,DE,TB,5,0,4,0,0,0.0,0,0,1,0,0
 00-0038133,Boye Mafe,DE,SEA,5,1,2,1,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,5,6,1,1,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,5,0,0,0,0,0.0,1,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,5,0,0,0,0,0.0,1,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,5,2,1,0,0,0.0,0,0,0,0,0
 00-0038386,Jalen Carter,DT,PHI,5,1,3,0,0,0.0,1,0,0,0,0
 00-0038412,Moro Ojomo,DT,PHI,5,2,2,0,0,0.0,0,0,0,0,0
@@ -3119,7 +3119,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039686,Colson Yankoff,TE,WAS,5,0,1,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,5,0,1,0,0,0.0,0,0,0,0,0
 00-0039718,Bo Richter,LB,MIN,5,0,3,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,5,1,2,0,0,0.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,5,1,2,0,0,0.0,1,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,5,0,1,0,0,0.0,1,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,5,3,2,0,0,0.0,0,0,0,0,0
 00-0039763,Joe Andreessen,LB,BUF,5,1,1,0,0,0.0,0,0,0,0,0
@@ -3137,7 +3137,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039835,Justin Eboigbe,DT,LAC,5,3,1,1,0,1.0,1,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,5,2,0,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,5,4,1,1,0,0.0,0,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,5,2,4,0,0,0.0,0,0,2,0,0
+00-0039846,Tykee Smith,SAF,TB,5,2,4,0,0,0.0,0,0,2,0,0
 00-0039852,Jared Verse,DE,LAR,5,3,2,1,0,0.0,5,0,0,0,0
 00-0039858,Cedric Gray,LB,TEN,5,5,6,1,0,0.0,0,0,0,0,0
 00-0039860,Kool-Aid McKinstry,CB,NO,5,3,1,0,0,0.0,0,2,3,0,0
@@ -3225,7 +3225,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040731,Trey Amos,CB,WAS,5,1,1,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,5,4,1,1,0,0.0,0,0,0,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,5,3,4,1,0,0.0,0,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,5,0,1,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,5,0,1,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,5,1,3,1,0,0.0,0,0,0,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,5,4,2,0,0,0.0,0,0,0,0,0
 00-0040751,Will Johnson,CB,ARI,5,3,0,0,0,0.0,0,0,1,0,0
@@ -3257,9 +3257,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031933,Leonard Williams,DE,SEA,6,2,2,0,0,0.5,2,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,6,0,2,0,0,0.0,0,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,6,0,4,0,0,0.0,0,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,6,1,0,0,0,0.0,0,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,6,1,0,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,6,2,1,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,6,1,3,1,0,1.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,6,1,3,1,0,1.0,1,0,0,0,0
 00-0032228,Joe Cardona,LS,MIA,6,0,1,0,0,0.0,0,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,6,2,1,0,0,0.0,3,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,6,0,3,0,0,0.0,0,0,0,0,0
@@ -3295,8 +3295,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033579,Xavier Woods,FS,TEN,6,3,3,0,0,0.0,0,0,0,0,0
 00-0033595,Pat O'Connor,DE,DET,6,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,6,3,4,1,1,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,6,0,2,0,0,0.0,0,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,6,0,2,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,6,0,2,0,0,0.0,0,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,6,0,2,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,6,2,2,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,6,1,0,0,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,6,2,1,0,0,0.5,1,0,0,0,0
@@ -3332,7 +3332,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034376,Taron Johnson,CB,BUF,6,3,2,0,0,0.0,0,0,1,0,0
 00-0034381,Josh Sweat,LB,ARI,6,1,0,0,0,0.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,6,1,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,6,6,3,1,0,0.0,1,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,6,6,3,1,0,0.0,1,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,6,6,3,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,6,3,2,1,0,1.0,1,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,6,0,3,1,0,0.0,0,0,0,0,0
@@ -3349,7 +3349,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,6,5,0,0,0,0.0,0,0,2,0,0
 00-0034790,Derwin James,FS,LAC,6,1,4,0,0,0.0,0,1,1,0,0
 00-0034797,Jerome Baker,OLB,CLE,6,1,0,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,6,1,0,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,6,1,0,0,0,0.0,0,0,0,0,0
 00-0034801,Josh Woods,LB,ATL,6,0,1,0,0,0.0,0,0,0,0,0
 00-0034803,Joe Noteboom,OT,BAL,6,1,0,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,6,1,1,0,0,1.0,2,0,0,0,0
@@ -3441,7 +3441,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,6,1,8,0,0,0.0,0,0,1,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,6,3,2,0,1,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,6,1,2,0,0,0.5,2,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,6,2,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,6,2,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,6,1,0,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,6,4,1,1,0,0.0,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,6,4,1,0,0,0.0,0,0,0,0,0
@@ -3577,7 +3577,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037512,Isaiah Pola-Mao,SAF,LV,6,2,1,0,0,0.0,0,0,0,0,0
 00-0037549,Darrell Baker Jr.,CB,TEN,6,1,0,0,0,0.0,0,0,0,0,0
 00-0037561,Markquese Bell,SAF,DAL,6,1,1,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,6,1,2,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,6,1,2,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,6,8,9,0,0,0.0,1,0,0,0,0
 00-0037593,Tre Avery,CB,CLE,6,0,1,0,0,0.0,0,0,0,0,0
 00-0037594,Julius Chestnut,RB,TEN,6,1,0,0,0,0.0,0,0,0,0,0
@@ -3587,7 +3587,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037661,Ja'Marcus Ingram,CB,BUF,6,1,0,0,0,0.0,0,0,0,0,0
 00-0037662,C.J. Brewer,DT,TB,6,0,2,0,0,0.5,1,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,6,4,1,1,0,1.0,1,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,6,4,0,0,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,6,4,0,0,0,0.0,0,0,0,0,0
 00-0037667,Kerby Joseph,SAF,DET,6,4,0,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,6,5,4,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,6,0,2,0,0,0.0,0,0,0,0,0
@@ -3738,7 +3738,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039686,Colson Yankoff,TE,WAS,6,0,1,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,6,0,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,6,1,1,0,0,1.0,1,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,6,0,1,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,6,0,1,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,6,1,5,0,0,0.0,1,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,6,4,3,1,0,0.0,0,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,6,3,3,0,0,0.0,0,0,0,0,0
@@ -3759,7 +3759,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039834,Kamren Kinchens,SAF,LAR,6,3,2,0,0,0.0,0,0,0,0,0
 00-0039835,Justin Eboigbe,DT,LAC,6,5,1,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,6,0,2,0,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,6,5,1,0,0,0.0,0,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,6,5,1,0,0,0.0,0,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,6,4,7,1,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,6,3,3,2,1,1.0,4,0,0,0,0
 00-0039858,Cedric Gray,LB,TEN,6,3,9,0,0,0.0,0,0,2,0,0
@@ -3807,7 +3807,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040168,Que Robinson,LB,DEN,6,1,1,0,0,0.0,0,0,0,0,0
 00-0040171,Joshua Farmer,DT,NE,6,1,1,0,0,0.0,0,0,0,0,0
 00-0040175,Jordan Phillips,DT,MIA,6,0,2,0,0,0.0,0,0,0,0,0
-00-0040180,Jalen Rivers,OT,CIN,6,0,1,0,0,0.0,0,0,0,0,0
+00-0040180,Jalen Rivers,G,CIN,6,0,1,0,0,0.0,0,0,0,0,0
 00-0040182,Dante Trader Jr.,SAF,MIA,6,1,1,0,0,0.0,0,0,0,0,0
 00-0040183,Elijah Roberts,DE,TB,6,0,1,0,0,0.5,1,0,0,0,0
 00-0040185,Marques Sigle,SAF,SF,6,4,0,1,0,0.0,0,0,0,0,0
@@ -3846,7 +3846,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040688,Malaki Starks,SAF,BAL,6,4,1,0,0,0.0,0,0,0,0,0
 00-0040708,Jihaad Campbell,LB,PHI,6,4,3,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,6,3,1,4,0,0.0,0,0,1,0,0
-00-0040711,CJ West,DT,SF,6,1,1,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,6,1,1,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,6,3,3,0,0,0.0,0,0,0,0,0
 00-0040718,Travis Hunter,CB,JAX,6,2,0,0,0,0.0,0,0,0,0,0
 00-0040721,Alfred Collins,DT,SF,6,0,1,0,0,0.0,0,0,0,0,0
@@ -3885,10 +3885,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031933,Leonard Williams,DE,SEA,7,0,2,1,0,0.0,2,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,7,1,1,0,0,0.0,0,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,7,0,0,0,0,0.0,0,0,1,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,7,1,0,1,0,0.0,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,7,1,0,1,0,0.0,1,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,7,2,1,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,7,1,0,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,7,2,2,0,0,0.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,7,2,2,0,0,0.0,1,0,0,0,0
 00-0032228,Joe Cardona,LS,MIA,7,1,0,0,0,0.0,0,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,7,4,1,2,0,2.0,4,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,7,0,1,0,0,0.0,0,0,0,0,0
@@ -3922,15 +3922,15 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,7,1,5,1,0,1.5,1,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,7,4,4,0,0,0.0,0,0,1,0,0
 00-0033503,Arthur Maulet,CB,DET,7,5,0,0,0,0.0,0,1,1,0,0
-00-0033523,Jonathan Allen,DE,MIN,7,3,1,0,0,0.5,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,7,3,1,0,0,0.5,1,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,7,0,1,0,0,0.0,1,0,0,0,0
 00-0033547,Zach Cunningham,ILB,DET,7,1,0,0,0,0.0,0,0,0,0,0
 00-0033579,Xavier Woods,FS,TEN,7,1,3,0,0,1.0,0,0,0,0,0
 00-0033595,Pat O'Connor,DE,DET,7,1,0,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,7,0,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,7,0,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,7,2,0,2,0,1.0,2,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,7,1,0,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,7,2,0,2,0,1.0,2,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,7,1,0,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,7,2,1,1,0,1.0,1,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,7,3,1,0,0,0.0,0,0,1,0,0
 00-0033875,Haason Reddick,OLB,TB,7,0,0,0,0,0.0,1,0,0,0,0
@@ -3964,7 +3964,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034387,Bilal Nichols,DT,ARI,7,0,1,0,0,0.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,7,0,2,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,7,0,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,7,1,1,0,0,0.0,0,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,7,1,1,0,0,0.0,0,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,7,2,3,0,0,0.0,2,0,1,0,0
 00-0034465,Jeremy Reaves,DB,WAS,7,2,2,0,0,0.0,0,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,7,1,0,0,0,0.0,0,0,0,0,0
@@ -3982,7 +3982,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034790,Derwin James,FS,LAC,7,3,4,0,0,0.0,2,0,0,0,0
 00-0034791,Nick Chubb,RB,HOU,7,1,0,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,7,1,3,1,1,1.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,7,2,1,0,0,0.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,7,2,1,0,0,0.0,1,0,0,0,0
 00-0034801,Josh Woods,LB,ATL,7,2,0,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,7,2,1,1,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,7,3,1,1,0,0.0,0,0,0,0,0
@@ -4076,7 +4076,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,7,1,3,0,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,7,6,1,1,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,7,1,2,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,7,2,0,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,7,2,0,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,7,2,1,1,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,7,3,5,1,0,0.5,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,7,8,2,0,0,0.0,0,0,1,0,0
@@ -4327,7 +4327,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039151,Emmanuel Forbes,CB,LAR,7,4,0,0,0,0.0,0,0,0,0,0
 00-0039167,Joey Porter Jr.,CB,PIT,7,5,0,0,0,0.0,0,0,2,0,0
 00-0039178,Austin Ajiake,LB,IND,7,2,1,0,0,0.0,0,0,0,0,0
-00-0039241,Beau Brade,SAF,NYG,7,1,0,0,0,0.0,0,0,0,0,0
+00-0039241,Beau Brade,DB,NYG,7,1,0,0,0,0.0,0,0,0,0,0
 00-0039284,Braiden McGregor,DE,NYJ,7,0,1,0,0,0.0,1,0,1,0,0
 00-0039288,Jackson Sirmon,LB,NYJ,7,1,0,0,0,0.0,0,0,0,0,0
 00-0039309,Byron Murphy II,DT,SEA,7,2,3,1,0,0.0,0,0,0,0,0
@@ -4370,7 +4370,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039681,Tyler Owens,DB,WAS,7,1,0,0,0,0.0,0,0,0,0,0
 00-0039686,Colson Yankoff,TE,WAS,7,1,0,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,7,1,2,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,7,1,0,0,0,0.0,0,0,1,0,0
+00-0039734,Braden Fiske,DE,LAR,7,1,0,0,0,0.0,0,0,1,0,0
 00-0039740,Jalyx Hunt,LB,PHI,7,0,1,0,0,0.0,2,1,1,1,0
 00-0039741,Payton Wilson,LB,PIT,7,3,3,0,0,0.0,0,0,0,0,0
 00-0039772,Josh Wallace,CB,LAR,7,2,0,0,0,0.0,0,0,0,0,0
@@ -4388,7 +4388,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039834,Kamren Kinchens,SAF,LAR,7,4,1,0,0,0.0,0,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,7,3,1,0,0,0.0,0,1,1,0,0
 00-0039841,Cooper DeJean,CB,PHI,7,7,1,1,0,0.0,0,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,7,7,5,2,0,1.0,1,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,7,7,5,2,0,1.0,1,0,0,0,0
 00-0039850,Edgerrin Cooper,LB,GB,7,3,2,0,0,0.0,0,0,1,0,0
 00-0039852,Jared Verse,DE,LAR,7,1,1,1,0,1.0,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,7,1,1,0,0,0.0,0,0,0,0,0
@@ -4473,7 +4473,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040731,Trey Amos,CB,WAS,7,3,0,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,7,0,2,0,0,0.0,0,0,2,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,7,2,2,0,0,0.0,1,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,7,0,0,0,0,0.0,2,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,7,0,0,0,0,0.0,2,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,7,1,1,1,0,1.5,3,0,0,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,7,1,2,0,0,0.0,0,1,1,0,0
 00-0040751,Will Johnson,CB,ARI,7,1,2,0,0,0.0,0,0,0,0,0
@@ -4507,7 +4507,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031740,Neville Hewitt,LB,NYG,8,1,1,0,0,0.0,0,0,0,0,0
 00-0031898,Alex Singleton,LB,DEN,8,2,9,0,1,0.0,0,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,8,2,1,1,0,1.0,1,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,8,1,0,0,0,0.0,0,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,8,1,0,0,0,0.0,0,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,8,2,0,0,0,0.0,0,0,1,0,0
 00-0032104,Ameer Abdullah,RB,IND,8,1,0,0,0,0.0,0,0,0,0,0
 00-0032228,Joe Cardona,LS,MIA,8,0,1,0,0,0.0,0,0,0,0,0
@@ -4535,15 +4535,15 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033297,D.J. Jones,DT,DEN,8,1,1,0,0,0.0,0,0,0,0,0
 00-0033336,Eric Wilson,LB,MIN,8,6,4,1,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,8,4,1,0,0,0.5,1,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,8,1,3,2,0,1.0,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,8,1,3,2,0,1.0,1,0,0,0,0
 00-0033526,Samaje Perine,RB,CIN,8,0,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,8,1,1,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,8,3,0,0,0,0.0,0,0,1,0,0
 00-0033579,Xavier Woods,FS,TEN,8,3,1,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,8,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,8,2,3,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,8,6,0,5,1,5.0,5,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,8,0,1,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,8,6,0,5,1,5.0,5,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,8,0,1,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,8,0,0,0,0,0.0,0,1,1,0,0
 00-0033876,Derek Barnett,DE,HOU,8,2,0,1,0,1.0,2,0,0,0,0
 00-0033884,Tre'Davious White,CB,BUF,8,1,0,0,0,0.0,0,0,0,0,0
@@ -4581,7 +4581,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034782,Harrison Phillips,DT,NYJ,8,1,1,1,0,0.0,0,0,0,0,0
 00-0034789,Minkah Fitzpatrick,FS,MIA,8,3,0,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,8,0,2,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,8,1,5,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,8,1,5,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,8,1,1,1,0,1.0,1,0,0,0,0
 00-0034828,Harold Landry III,LB,NE,8,0,2,0,0,0.0,0,0,0,0,0
 00-0034832,Bradley Chubb,OLB,MIA,8,0,2,0,0,0.0,0,0,0,0,0
@@ -4667,10 +4667,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036321,Chase Young,DE,NO,8,1,3,1,1,1.5,2,0,1,0,0
 00-0036323,Patrick Queen,LB,PIT,8,1,2,0,0,0.0,1,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,8,2,1,0,0,0.0,1,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,8,1,2,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,8,1,2,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,8,0,1,0,0,0.0,1,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,8,0,1,0,0,0.0,0,0,0,0,0
-00-0036347,Blake Brandel,OT,MIN,8,0,1,0,0,0.0,0,0,0,0,0
+00-0036347,Blake Brandel,C,MIN,8,0,1,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,8,3,3,0,0,0.0,1,1,1,0,0
 00-0036362,Willie Gay Jr.,LB,MIA,8,3,2,0,0,0.0,0,0,0,0,0
 00-0036366,Neville Gallimore,DT,IND,8,2,0,1,0,1.0,1,0,0,0,0
@@ -4778,7 +4778,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037315,Cameron Goode,LB,MIA,8,0,1,0,0,0.0,0,0,0,0,0
 00-0037323,Rodney Thomas,SAF,IND,8,1,2,0,0,0.0,0,0,0,0,0
 00-0037348,Tanner Conner,TE,MIA,8,0,1,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,8,0,1,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,8,0,1,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,8,0,0,0,0,0.0,0,0,2,0,0
 00-0037457,Jake Hansen,LB,HOU,8,0,1,0,0,0.0,0,0,0,0,0
 00-0037468,Raheem Layne,SAF,NYG,8,1,0,0,0,0.0,0,0,0,0,0
@@ -4794,7 +4794,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037633,Jacob Hummel,LB,BAL,8,0,0,1,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,BUF,8,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,8,3,0,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,8,1,0,1,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,8,1,0,1,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,8,5,0,0,0,0.0,0,0,0,0,0
 00-0037753,Cam Taylor-Britt,CB,CIN,8,1,3,0,0,0.0,1,0,2,0,0
 00-0037756,Travis Jones,DT,BAL,8,0,1,0,0,0.0,0,0,0,0,0
@@ -4821,7 +4821,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038125,Roger McCreary,CB,TEN,8,3,0,1,0,1.0,1,0,0,0,0
 00-0038127,Logan Hall,DE,TB,8,0,1,0,0,0.5,1,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,8,4,1,0,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,8,1,2,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,8,1,2,0,0,0.0,0,0,0,0,0
 00-0038386,Jalen Carter,DT,PHI,8,2,0,1,0,1.0,1,0,0,0,0
 00-0038387,Colby Wooden,DE,GB,8,2,1,1,0,0.0,0,0,0,0,0
 00-0038390,Noah Sewell,LB,CHI,8,3,2,0,0,0.0,0,0,0,0,0
@@ -4847,12 +4847,12 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038585,Cameron Mitchell,DB,IND,8,2,0,1,0,0.0,0,0,0,0,0
 00-0038588,Jordan Howden,SAF,NO,8,2,0,0,0,0.0,0,0,0,0,0
 00-0038599,Henry To'oTo'o,LB,HOU,8,1,3,0,0,0.0,0,0,1,0,0
-00-0038603,Robert Beal Jr.,DE,SF,8,2,3,0,0,0.0,0,0,0,0,0
+00-0038603,Rob Beal Jr.,DE,SF,8,2,3,0,0,0.0,0,0,0,0,0
 00-0038605,JL Skinner,SAF,DEN,8,0,1,0,0,0.0,0,0,0,0,0
 00-0038611,Chris Rodriguez Jr.,RB,WAS,8,1,0,0,0,0.0,0,0,0,0,0
 00-0038625,Dee Winters,LB,SF,8,7,4,0,0,0.0,0,0,0,0,0
 00-0038642,D.J. Ivey,CB,CIN,8,1,1,0,0,0.0,0,0,0,0,0
-00-0038646,Alex Austin,CB,NE,8,1,0,0,0,0.0,0,0,0,0,0
+00-0038646,Alex Austin,DB,NE,8,1,0,0,0,0.0,0,0,0,0,0
 00-0038653,Cory Durden,DT,NE,8,0,1,0,0,0.0,0,0,0,0,0
 00-0038684,Ethan Bonner,CB,MIA,8,0,3,0,0,0.0,0,0,0,0,0
 00-0038703,Kendell Brooks,SAF,TEN,8,0,1,0,0,0.0,0,0,0,0,0
@@ -4874,7 +4874,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039002,Sydney Brown,SAF,PHI,8,1,0,0,0,0.0,0,0,0,0,0
 00-0039009,Dylan Horton,DE,HOU,8,1,0,0,0,0.0,0,0,0,0,0
 00-0039031,Adetomiwa Adebawore,DT,IND,8,1,0,1,0,1.0,1,0,0,0,0
-00-0039048,Matthew Bergeron,OL,ATL,8,0,1,0,0,0.0,0,0,0,0,0
+00-0039048,Matthew Bergeron,G,ATL,8,0,1,0,0,0.0,0,0,0,0,0
 00-0039049,SirVocea Dennis,LB,TB,8,4,3,1,0,1.0,1,0,0,0,0
 00-0039051,Josh Hayes,DB,TB,8,1,1,0,0,0.0,0,0,0,0,0
 00-0039054,Marte Mapu,LB,NE,8,0,3,0,0,0.0,0,0,0,0,0
@@ -4941,7 +4941,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039835,Justin Eboigbe,DT,LAC,8,2,1,2,0,2.0,3,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,8,2,1,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,8,1,5,1,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,8,4,4,0,0,0.0,0,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,8,4,4,0,0,0.0,0,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,8,4,1,0,1,0.0,0,0,0,0,0
 00-0039858,Cedric Gray,LB,TEN,8,4,1,1,0,0.0,0,0,0,0,0
 00-0039859,Brandon Dorlus,DE,ATL,8,1,1,2,0,0.0,0,0,0,0,0
@@ -5030,7 +5030,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040725,Donovan Ezeiruaku,LB,DAL,8,0,1,0,0,0.0,1,0,0,0,0
 00-0040731,Trey Amos,CB,WAS,8,0,2,0,0,0.0,0,0,1,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,8,6,6,0,0,0.0,0,0,1,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,8,0,0,0,0,0.0,1,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,8,0,0,0,0,0.0,1,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,8,1,3,0,0,0.5,1,0,0,0,0
 00-0040747,Benjamin Morrison,CB,TB,8,2,1,0,0,0.0,0,0,1,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,8,1,1,0,0,0.0,0,0,0,0,0
@@ -5061,9 +5061,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031933,Leonard Williams,DE,SEA,9,3,2,1,0,1.0,1,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,9,0,0,0,0,0.0,1,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,9,2,4,1,0,1.0,1,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,9,2,0,1,0,1.0,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,9,2,0,1,0,1.0,1,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,9,5,2,0,0,0.0,0,0,1,0,0
-00-0032164,Arik Armstead,DE,JAX,9,1,0,1,0,0.0,0,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,9,1,0,1,0,0.0,0,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,9,2,2,1,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,9,0,1,0,0,0.5,1,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,9,1,2,1,0,0.0,0,0,0,0,0
@@ -5093,7 +5093,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033381,Adam Butler,DT,LV,9,3,1,2,0,0.0,1,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,9,1,2,0,1,0.0,0,0,1,0,0
 00-0033503,Arthur Maulet,CB,DET,9,2,0,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,9,1,1,0,0,0.0,3,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,9,1,1,0,0,0.0,3,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,9,0,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,9,1,0,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,9,2,3,1,0,0.0,0,0,0,0,0
@@ -5101,7 +5101,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033595,Pat O'Connor,DE,DET,9,0,1,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,9,0,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,9,0,7,0,0,0.0,0,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,9,0,1,0,0,0.0,0,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,9,0,1,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,9,1,0,0,0,0.0,0,0,0,0,0
 00-0033874,Marshon Lattimore,CB,WAS,9,0,2,0,0,0.0,0,0,1,0,0
 00-0033876,Derek Barnett,DE,HOU,9,1,0,1,0,0.0,0,0,0,0,0
@@ -5128,7 +5128,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034361,Justin Reid,S,NO,9,7,6,0,0,0.0,0,0,1,0,0
 00-0034381,Josh Sweat,LB,ARI,9,2,0,2,0,2.0,5,0,1,0,0
 00-0034391,Siran Neal,DB,SF,9,0,2,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,9,4,6,1,0,0.0,0,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,9,4,6,1,0,0.0,0,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,9,4,2,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,9,3,5,1,0,0.0,0,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,9,3,2,0,0,0.0,1,0,0,0,0
@@ -5145,7 +5145,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034780,Isaac Yiadom,CB,NO,9,1,1,0,0,0.0,0,0,0,0,0
 00-0034789,Minkah Fitzpatrick,FS,MIA,9,3,2,0,0,0.0,0,0,0,0,0
 00-0034790,Derwin James,FS,LAC,9,5,3,0,0,0.0,1,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,9,3,1,1,0,1.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,9,3,1,1,0,1.0,1,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,9,1,1,0,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,9,2,1,1,0,1.0,1,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,9,1,0,0,0,0.0,0,0,0,0,0
@@ -5230,7 +5230,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036321,Chase Young,DE,NO,9,2,0,1,0,1.0,1,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,9,0,5,0,1,0.0,0,0,1,0,0
 00-0036333,Alex Highsmith,LB,PIT,9,3,1,3,1,2.0,1,0,1,0,0
-00-0036335,D.J. Wonnum,LB,CAR,9,1,0,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,9,1,0,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,9,2,1,0,0,0.0,1,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,9,2,1,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,9,1,4,0,0,0.0,0,0,0,0,0
@@ -5336,8 +5336,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037301,Theo Jackson,DB,MIN,9,0,2,0,0,0.0,0,0,0,0,0
 00-0037310,James Houston,LB,DAL,9,1,1,0,0,0.0,0,0,0,0,0
 00-0037313,Montaric Brown,CB,JAX,9,4,1,0,0,0.0,0,1,1,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,9,0,2,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,9,1,0,0,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,9,0,2,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,9,1,0,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,9,2,0,0,0,0.0,0,0,1,0,0
 00-0037457,Jake Hansen,LB,HOU,9,2,1,0,0,0.0,0,0,0,0,0
 00-0037461,Tristin McCollum,DB,LV,9,2,1,1,0,0.0,0,0,1,0,0
@@ -5346,7 +5346,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037545,Rashid Shaheed,WR,NO,9,1,0,0,0,0.0,0,0,0,0,0
 00-0037549,Darrell Baker Jr.,CB,TEN,9,2,2,0,0,0.0,0,0,1,0,0
 00-0037561,Markquese Bell,SAF,DAL,9,2,5,0,0,0.0,0,0,0,0,0
-00-0037578,Juanyeh Thomas,SAF,DAL,9,4,0,0,0,0.0,0,0,0,0,0
+00-0037578,Juanyeh Thomas,DB,DAL,9,4,0,0,0,0.0,0,0,0,0,0
 00-0037587,Nate Landman,LB,LAR,9,0,5,0,1,0.0,0,0,0,0,0
 00-0037594,Julius Chestnut,RB,TEN,9,0,1,0,0,0.0,0,0,0,0,0
 00-0037596,Jack Gibbens,LB,NE,9,0,1,0,0,0.0,0,0,1,0,0
@@ -5381,7 +5381,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,9,1,3,0,0,0.0,0,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,9,2,4,0,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,9,0,4,0,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,9,0,1,0,0,0.5,1,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,9,0,1,0,0,0.5,1,0,0,0,0
 00-0038359,Xavier Smith,WR,LAR,9,0,1,0,0,0.0,0,0,0,0,0
 00-0038390,Noah Sewell,LB,CHI,9,2,0,0,0,0.0,0,0,0,0,0
 00-0038398,Karl Brooks,DT,GB,9,0,5,0,0,0.0,0,0,0,0,0
@@ -5412,7 +5412,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038597,Chase Brown,RB,CIN,9,1,0,0,0,0.0,0,0,0,0,0
 00-0038599,Henry To'oTo'o,LB,HOU,9,2,5,1,0,0.0,0,0,0,0,0
 00-0038600,Owen Pappoe,LB,ARI,9,0,1,0,0,0.0,0,0,0,0,0
-00-0038603,Robert Beal Jr.,DE,SF,9,0,1,0,0,0.0,0,0,0,0,0
+00-0038603,Rob Beal Jr.,DE,SF,9,0,1,0,0,0.0,0,0,0,0,0
 00-0038605,JL Skinner,SAF,DEN,9,1,0,0,0,0.0,0,0,0,0,0
 00-0038613,Jerrick Reed II,SAF,SEA,9,0,2,0,0,0.0,0,0,0,0,0
 00-0038623,Dante Stills,DT,ARI,9,1,0,0,0,0.0,0,0,0,0,0
@@ -5504,9 +5504,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039681,Tyler Owens,DB,WAS,9,1,1,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,9,0,0,0,0,0.0,0,0,1,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,9,1,2,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,9,1,2,1,0,1.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,9,1,2,1,0,1.0,1,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,9,9,4,0,0,0.0,0,1,2,0,0
-00-0039744,Tanor Bortolini,G,IND,9,1,0,0,0,0.0,0,0,0,0,0
+00-0039744,Tanor Bortolini,C,IND,9,1,0,0,0,0.0,0,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,9,0,1,0,0,0.0,0,0,1,0,0
 00-0039752,Cedric Johnson,DE,CIN,9,0,1,0,0,0.0,1,0,0,0,0
 00-0039757,Terrell Jennings,RB,NE,9,0,2,0,0,0.0,0,0,0,0,0
@@ -5617,7 +5617,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040731,Trey Amos,CB,WAS,9,4,3,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,9,4,1,1,0,0.0,0,0,0,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,9,2,4,0,0,0.0,0,0,1,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,9,0,2,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,9,0,2,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,9,2,3,0,0,0.0,1,0,0,0,0
 00-0040751,Will Johnson,CB,ARI,9,4,1,0,1,0.0,0,0,1,0,0
 00-0040756,Shemar Stewart,DE,CIN,9,1,2,0,0,0.0,1,0,0,0,0
@@ -5635,7 +5635,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030114,Jordan Poyer,FS,BUF,10,3,5,0,0,0.0,0,0,0,0,0
 00-0030561,Lane Johnson,OT,PHI,10,1,0,0,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,10,1,2,1,1,1.0,1,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,10,0,1,0,0,0.0,1,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,10,0,1,0,0,0.0,1,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,10,0,0,0,0,0.0,0,0,1,0,0
 00-0031270,Shelby Harris,DE,CLE,10,0,1,0,0,0.0,0,0,1,0,0
 00-0031360,Kyle Van Noy,MLB,BAL,10,2,0,0,0,0.0,0,0,1,0,0
@@ -5650,8 +5650,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031957,Rakeem Nunez-Roches,DT,NYG,10,0,1,0,0,0.0,0,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,10,2,1,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,10,1,0,1,0,1.0,1,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,10,1,1,1,0,1.0,1,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,10,0,1,0,0,0.0,0,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,10,1,1,1,0,1.0,1,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,10,0,1,0,0,0.0,0,0,0,0,0
 00-0032388,Deion Jones,LB,TB,10,2,0,0,0,0.0,0,0,0,0,0
 00-0032398,Chris Moore,WR,WAS,10,1,0,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,10,0,1,0,0,0.0,0,0,0,0,0
@@ -5682,7 +5682,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033381,Adam Butler,DT,LV,10,2,0,1,0,1.0,1,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,10,2,0,0,0,0.0,0,0,0,0,0
 00-0033503,Arthur Maulet,CB,DET,10,2,1,0,0,0.0,0,0,1,0,0
-00-0033523,Jonathan Allen,DE,MIN,10,4,0,2,0,1.0,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,10,4,0,2,0,1.0,1,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,10,3,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,10,0,0,0,0,0.0,1,0,1,0,0
 00-0033571,Matt Milano,OLB,BUF,10,1,3,0,0,0.0,0,0,0,0,0
@@ -5690,7 +5690,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033697,Michael Davis,CB,NO,10,0,1,0,0,0.0,0,0,0,0,0
 00-0033702,Younghoe Koo,K,NYG,10,0,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,10,0,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,10,1,1,2,0,1.0,1,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,10,1,1,2,0,1.0,1,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,10,2,1,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,10,1,1,0,0,0.0,0,0,0,0,0
 00-0033878,Adoree' Jackson,CB,PHI,10,3,0,0,0,0.0,0,0,1,0,0
@@ -5718,7 +5718,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,10,1,0,1,1,1.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,10,1,0,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,10,1,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,10,1,8,0,0,0.0,0,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,10,1,8,0,0,0.0,0,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,10,6,4,2,0,1.0,1,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,10,4,3,0,0,0.0,0,0,1,0,0
 00-0034473,Dennis Gardeck,LB,JAX,10,5,2,1,0,0.0,0,0,0,0,0
@@ -5752,7 +5752,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034973,Maxx Crosby,DE,LV,10,2,3,0,0,0.0,0,0,0,0,0
 00-0034982,Dre Greenlaw,LB,DEN,10,2,3,1,1,0.0,0,0,1,0,0
 00-0034987,E.J. Speed,LB,HOU,10,3,3,1,0,0.0,0,0,0,0,0
-00-0035000,Quinton Bell,LB,MIA,10,0,1,0,0,0.0,0,0,0,0,0
+00-0035000,Quinton Bell,DE,MIA,10,0,1,0,0,0.0,0,0,0,0,0
 00-0035020,Demetrius Flannigan-Fowles,LB,NYG,10,4,2,1,0,0.0,1,0,0,0,0
 00-0035021,Ashton Dulin,WR,IND,10,1,0,0,0,0.0,0,0,0,0,0
 00-0035026,Kevin Givens,DT,SF,10,1,0,0,0,0.0,0,0,0,0,0
@@ -5831,7 +5831,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036322,Justin Jefferson,WR,MIN,10,1,0,0,0,0.0,0,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,10,2,10,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,10,2,0,2,0,2.0,3,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,10,2,4,1,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,10,2,4,1,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,10,2,1,0,0,0.0,1,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,10,3,4,0,0,0.0,0,0,0,0,0
 00-0036359,Damon Arnette,CB,HOU,10,1,0,0,0,0.0,0,0,0,0,0
@@ -5968,7 +5968,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,10,1,1,1,0,1.0,1,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,10,1,4,0,0,0.0,0,0,1,0,0
 00-0038136,Coby Bryant,CB,SEA,10,1,5,0,0,0.0,0,0,1,0,0
-00-0038142,David Ojabo,LB,BAL,10,0,1,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,10,0,1,0,0,0.0,0,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,10,0,1,0,0,0.0,0,2,2,0,0
 00-0038386,Jalen Carter,DT,PHI,10,2,1,0,0,0.0,0,0,2,0,0
 00-0038387,Colby Wooden,DE,GB,10,3,2,1,0,0.0,0,0,0,0,0
@@ -5997,7 +5997,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038591,Mike Morris,DE,SEA,10,0,2,0,0,0.0,0,0,0,0,0
 00-0038596,Antonio Johnson,SAF,JAX,10,3,3,1,0,1.0,0,0,1,0,0
 00-0038599,Henry To'oTo'o,LB,HOU,10,2,2,1,0,0.5,1,0,1,0,0
-00-0038603,Robert Beal Jr.,DE,SF,10,0,4,0,0,0.0,0,0,0,0,0
+00-0038603,Rob Beal Jr.,DE,SF,10,0,4,0,0,0.0,0,0,0,0,0
 00-0038605,JL Skinner,SAF,DEN,10,1,0,0,0,0.0,0,0,0,0,0
 00-0038623,Dante Stills,DT,ARI,10,3,0,1,0,0.0,0,0,0,0,0
 00-0038625,Dee Winters,LB,SF,10,4,3,1,0,0.0,2,0,0,0,0
@@ -6086,7 +6086,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039660,Thomas Harper,SAF,DET,10,6,0,0,0,0.0,0,0,0,0,0
 00-0039681,Tyler Owens,DB,WAS,10,2,0,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,10,1,0,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,10,0,1,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,10,0,1,0,0,0.0,0,0,0,0,0
 00-0039739,Roman Wilson,WR,PIT,10,1,0,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,10,5,0,2,0,1.0,1,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,10,4,3,0,0,0.0,0,0,0,0,0
@@ -6107,7 +6107,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,10,4,2,0,0,0.0,0,0,1,0,0
 00-0039840,Austin Booker,DE,CHI,10,3,1,0,0,0.0,3,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,10,4,1,0,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,10,4,4,1,0,0.0,1,1,1,0,0
+00-0039846,Tykee Smith,SAF,TB,10,4,4,1,0,0.0,1,1,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,10,2,4,0,1,0.0,0,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,10,2,2,0,0,0.0,0,0,0,0,0
 00-0039859,Brandon Dorlus,DE,ATL,10,1,1,1,0,1.0,1,0,0,0,0
@@ -6170,7 +6170,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040318,Ale Kaho,LB,WAS,10,2,0,0,0,0.0,0,0,0,0,0
 00-0040342,Danny Striggow,DE,JAX,10,1,0,0,0,0.0,1,0,0,0,0
 00-0040384,Elijah Simmons,DL,TB,10,1,1,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,10,1,0,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,10,1,0,0,0,0.0,0,0,0,0,0
 00-0040408,Ja'Markis Weston,LB,NYJ,10,0,1,0,0,0.0,0,0,0,0,0
 00-0040471,Nikko Reed,DB,LAC,10,0,0,0,0,0.0,0,0,1,0,0
 00-0040492,Tyler Batty,LB,MIN,10,1,0,0,0,0.0,0,0,0,0,0
@@ -6195,13 +6195,13 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040708,Jihaad Campbell,LB,PHI,10,2,3,0,0,0.0,0,0,0,0,0
 00-0040709,Maxwell Hairston,CB,BUF,10,1,0,0,0,0.0,0,1,1,0,0
 00-0040710,Deone Walker,DT,BUF,10,0,1,0,0,0.0,0,0,1,0,0
-00-0040711,CJ West,DT,SF,10,2,1,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,10,2,1,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,10,3,5,0,0,0.0,0,0,2,0,0
 00-0040720,Jahdae Barron,CB,DEN,10,2,1,0,0,0.0,0,0,0,0,0
 00-0040722,Mike Green,LB,BAL,10,2,0,1,0,0.0,3,0,0,0,0
 00-0040731,Trey Amos,CB,WAS,10,2,0,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,10,5,4,0,0,0.5,1,0,4,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,10,0,1,0,0,0.0,1,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,10,0,1,0,0,0.0,1,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,10,2,2,1,0,1.0,2,0,0,0,0
 00-0040747,Benjamin Morrison,CB,TB,10,1,0,0,0,0.0,0,0,0,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,10,0,2,0,0,0.0,0,0,0,0,0
@@ -6215,7 +6215,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030070,John Jenkins,DT,BAL,11,1,3,0,0,0.0,0,0,0,0,0
 00-0030114,Jordan Poyer,FS,BUF,11,7,8,0,0,0.0,0,0,1,0,0
 00-0031040,Khalil Mack,OLB,LAC,11,3,0,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,11,1,2,1,1,1.0,1,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,11,1,2,1,1,1.0,1,0,0,0,0
 00-0031177,Brent Urban,DE,BAL,11,1,2,1,0,0.0,0,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,11,1,0,0,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,11,1,1,0,0,0.0,0,0,0,0,0
@@ -6231,8 +6231,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031935,Preston Smith,DE,WAS,11,2,0,1,0,0.0,0,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,11,3,3,1,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,11,0,3,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,11,2,1,2,0,1.0,1,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,11,2,0,0,0,0.0,0,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,11,2,1,2,0,1.0,1,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,11,2,0,0,0,0.0,0,0,0,0,0
 00-0032388,Deion Jones,LB,TB,11,1,1,0,0,0.0,0,0,0,0,0
 00-0032395,Graham Glasgow,C,DET,11,0,1,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,11,0,1,0,0,0.0,0,0,0,0,0
@@ -6262,11 +6262,11 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033376,Patrick Ricard,RB,BAL,11,1,0,0,0,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,11,1,4,0,0,0.0,0,0,0,0,0
 00-0033503,Arthur Maulet,CB,DET,11,1,0,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,11,0,3,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,11,0,3,0,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,11,0,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,11,3,2,0,0,0.0,0,0,3,0,0
 00-0033571,Matt Milano,OLB,BUF,11,4,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,11,5,0,5,0,4.0,5,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,11,5,0,5,0,4.0,5,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,11,1,3,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,11,0,1,0,0,0.0,0,0,0,0,0
 00-0033877,Malik Hooker,FS,DAL,11,2,0,1,0,0.0,0,0,1,0,0
@@ -6298,7 +6298,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,11,1,0,1,0,1.0,2,0,0,0,0
 00-0034391,Siran Neal,DB,SF,11,0,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,11,0,1,0,0,0.0,0,0,1,0,0
-00-0034413,Foye Oluokun,LB,JAX,11,3,2,0,0,0.0,0,0,2,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,11,3,2,0,0,0.0,0,0,2,0,0
 00-0034465,Jeremy Reaves,DB,WAS,11,5,2,0,0,0.0,0,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,11,1,3,1,0,0.0,0,0,0,0,0
 00-0034485,Jonathan Owens,SAF,CHI,11,0,1,0,0,0.0,0,0,0,0,0
@@ -6313,7 +6313,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,11,5,3,2,0,0.0,1,0,0,0,0
 00-0034790,Derwin James,FS,LAC,11,2,3,0,0,0.0,0,0,1,0,0
 00-0034797,Jerome Baker,OLB,CLE,11,0,2,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,11,1,1,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,11,1,1,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,11,0,1,0,0,0.0,1,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,11,0,2,1,0,0.0,0,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,11,1,0,0,0,0.0,0,0,0,0,0
@@ -6411,10 +6411,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036306,Daniel Thomas,SAF,DET,11,1,0,0,0,0.0,0,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,11,4,5,0,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,11,3,4,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,11,0,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,11,0,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,11,0,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,11,0,3,0,0,0.0,0,0,1,0,0
-00-0036341,Khalid Kareem,LB,ATL,11,1,0,0,0,0.0,0,0,1,0,0
+00-0036341,Khalid Kareem,DE,ATL,11,1,0,0,0,0.0,0,0,1,0,0
 00-0036348,Josh Metellus,SAF,MIN,11,4,6,0,0,0.0,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,11,9,2,0,0,0.0,0,0,0,0,0
 00-0036375,Amik Robertson,CB,DET,11,3,0,1,0,0.0,0,0,2,0,0
@@ -6520,7 +6520,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037313,Montaric Brown,CB,JAX,11,1,0,0,0,0.0,0,0,1,0,0
 00-0037315,Cameron Goode,LB,MIA,11,1,0,0,0,0.0,0,0,0,0,0
 00-0037321,Chase Lucas,CB,SF,11,0,1,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,11,2,0,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,11,2,0,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,11,5,1,2,0,2.0,2,1,1,0,0
 00-0037412,Cal Adomitis,LS,PHI,11,1,1,0,0,0.0,0,0,0,0,0
 00-0037447,Tomon Fox,LB,NYG,11,1,0,0,0,0.0,0,0,0,0,0
@@ -6534,7 +6534,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037615,Nakobe Dean,LB,PHI,11,1,2,1,0,1.0,2,0,0,0,0
 00-0037633,Jacob Hummel,LB,BAL,11,0,1,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,11,1,1,1,0,1.0,2,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,11,1,0,0,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,11,1,0,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,11,3,3,1,0,0.0,0,0,1,0,0
 00-0037752,Tycen Anderson,SAF,CIN,11,1,0,0,0,0.0,0,0,0,0,0
 00-0037753,Cam Taylor-Britt,CB,CIN,11,3,1,0,0,0.0,0,0,0,0,0
@@ -6562,7 +6562,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,11,1,0,1,0,0.0,0,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,11,2,1,0,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,11,3,2,0,1,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,11,0,2,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,11,0,2,0,0,0.0,0,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,11,3,2,0,0,0.0,0,0,0,0,0
 00-0038386,Jalen Carter,DT,PHI,11,3,2,0,0,0.0,0,0,2,0,0
 00-0038387,Colby Wooden,DE,GB,11,2,2,0,0,0.0,0,0,0,0,0
@@ -6690,7 +6690,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039692,Dell Pettus,SAF,NE,11,1,0,0,0,0.0,0,0,1,0,0
 00-0039718,Bo Richter,LB,MIN,11,1,0,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,11,2,0,1,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,11,1,2,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,11,1,2,0,0,0.0,0,0,0,0,0
 00-0039738,Blake Corum,RB,LAR,11,1,0,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,11,1,0,0,0,0.0,3,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,11,2,4,0,0,0.0,0,0,0,0,0
@@ -6718,7 +6718,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,11,3,3,0,0,0.0,0,0,0,0,0
 00-0039840,Austin Booker,DE,CHI,11,1,1,0,0,0.0,1,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,11,3,0,0,0,0.0,0,1,2,0,0
-00-0039846,Tykee Smith,DB,TB,11,4,1,0,0,0.0,0,0,2,0,0
+00-0039846,Tykee Smith,SAF,TB,11,4,1,0,0,0.0,0,0,2,0,0
 00-0039850,Edgerrin Cooper,LB,GB,11,2,3,1,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,11,2,1,0,0,0.0,1,0,1,0,0
 00-0039854,Darius Robinson,DL,ARI,11,1,4,0,0,0.0,0,0,0,0,0
@@ -6787,7 +6787,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040342,Danny Striggow,DE,JAX,11,0,1,0,0,0.5,2,0,0,0,0
 00-0040363,Keleki Latu,TE,BUF,11,1,1,0,0,0.0,0,0,0,0,0
 00-0040371,Eric Gregory,DT,NE,11,0,1,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,11,1,0,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,11,1,0,0,0,0.0,0,0,0,0,0
 00-0040416,John Bullock,LB,TB,11,0,1,0,0,0.0,0,0,0,0,0
 00-0040431,Dalen Cambre,WR,NYG,11,1,1,0,0,0.0,0,0,0,0,0
 00-0040460,Marlowe Wax,LB,LAC,11,1,0,0,0,0.0,0,0,0,0,0
@@ -6816,7 +6816,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040706,Walter Nolen,DT,ARI,11,1,0,2,0,0.0,1,0,0,0,0
 00-0040708,Jihaad Campbell,LB,PHI,11,1,1,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,11,1,4,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,11,1,2,1,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,11,1,2,1,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,11,3,1,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,11,2,2,0,0,0.0,0,0,0,0,0
 00-0040722,Mike Green,LB,BAL,11,0,1,0,0,0.0,0,0,0,0,0
@@ -6838,7 +6838,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030070,John Jenkins,DT,BAL,12,0,2,0,0,0.0,0,0,0,0,0
 00-0030114,Jordan Poyer,FS,BUF,12,2,4,0,0,0.0,0,0,1,0,0
 00-0030757,Mike Pennel,DT,KC,12,1,0,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,12,0,0,0,0,0.0,2,0,1,0,0
+00-0031054,DaQuan Jones,DE,BUF,12,0,0,0,0,0.0,2,0,1,0,0
 00-0031270,Shelby Harris,DE,CLE,12,0,1,0,0,0.5,1,0,0,0,0
 00-0031357,C.J. Goodwin,CB,DAL,12,0,2,0,0,0.0,0,0,0,0,0
 00-0031360,Kyle Van Noy,MLB,BAL,12,0,1,0,0,0.0,1,0,0,0,0
@@ -6849,9 +6849,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031583,Grady Jarrett,DT,CHI,12,1,2,0,0,0.0,1,0,1,0,0
 00-0031933,Leonard Williams,DE,SEA,12,3,1,1,0,1.0,4,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,12,1,1,1,0,1.0,1,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,12,0,0,0,0,0.0,0,0,1,0,0
-00-0032164,Arik Armstead,DE,JAX,12,0,1,0,0,0.0,0,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,12,0,1,0,0,0.5,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,12,0,0,0,0,0.0,0,0,1,0,0
+00-0032164,Arik Armstead,DT,JAX,12,0,1,0,0,0.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,12,0,1,0,0,0.5,1,0,0,0,0
 00-0032424,DJ Reader,DT,DET,12,1,3,0,0,0.0,0,0,0,0,0
 00-0032442,Elandon Roberts,OLB,LV,12,2,1,1,0,0.0,0,0,0,0,0
 00-0032759,Sheldon Rankins,DT,HOU,12,2,2,1,0,0.0,0,0,0,0,0
@@ -6877,15 +6877,15 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033381,Adam Butler,DT,LV,12,0,2,0,0,0.0,1,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,12,1,2,0,0,0.0,0,0,1,0,0
 00-0033439,Pharaoh Brown,TE,ARI,12,1,0,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,12,1,1,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,12,1,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,12,1,0,0,0,0.0,0,0,0,0,0
 00-0033571,Matt Milano,OLB,BUF,12,2,2,1,0,0.0,0,0,0,0,0
 00-0033697,Michael Davis,CB,NO,12,1,0,0,0,0.0,0,0,0,0,0
 00-0033702,Younghoe Koo,K,NYG,12,1,0,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,12,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,12,1,0,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,12,3,1,4,2,3.0,6,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,12,0,2,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,12,3,1,4,2,3.0,6,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,12,0,2,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,12,1,0,1,0,0.0,0,0,0,0,0
 00-0033873,Patrick Mahomes,QB,KC,12,1,0,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,12,1,0,1,0,1.0,1,0,0,0,0
@@ -6916,7 +6916,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034384,D.J. Reed,CB,DET,12,2,0,0,0,0.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,12,0,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,12,2,1,2,0,1.0,1,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,12,5,5,1,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,12,5,5,1,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,12,7,7,1,1,0.0,1,0,0,0,0
 00-0034446,Jalen Davis,CB,CIN,12,1,2,1,0,1.0,1,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,12,3,3,1,0,1.5,4,0,0,0,0
@@ -6924,7 +6924,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034488,Tavierre Thomas,SAF,MIN,12,1,0,0,0,0.0,0,0,0,0,0
 00-0034573,Charvarius Ward,CB,IND,12,2,1,0,0,0.0,0,0,1,0,0
 00-0034639,Mike Ford,DB,ATL,12,2,0,0,0,0.0,0,0,0,0,0
-00-0034657,Matt Dickerson,DE,JAX,12,0,1,1,0,0.0,0,0,0,0,0
+00-0034657,Matt Dickerson,DT,JAX,12,0,1,1,0,0.0,0,0,0,0,0
 00-0034675,Jessie Bates,FS,ATL,12,6,1,0,0,0.0,0,0,1,0,0
 00-0034720,Robert Spillane,LB,NE,12,3,2,0,0,0.0,0,0,0,0,0
 00-0034754,Oren Burks,ILB,CIN,12,0,2,0,0,0.0,0,0,0,0,0
@@ -6934,7 +6934,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034780,Isaac Yiadom,CB,NO,12,1,0,0,0,0.0,0,0,0,0,0
 00-0034782,Harrison Phillips,DT,NYJ,12,1,7,1,0,0.0,0,0,1,0,0
 00-0034797,Jerome Baker,OLB,CLE,12,0,1,0,0,0.5,1,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,12,0,3,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,12,0,3,0,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,12,1,1,0,0,0.0,0,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,12,1,0,0,0,0.0,0,0,0,0,0
 00-0034825,Arden Key,DE,TEN,12,2,0,2,0,1.0,2,0,0,0,0
@@ -7025,7 +7025,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036307,Kindle Vildor,CB,TB,12,2,2,0,0,0.0,0,0,1,0,0
 00-0036321,Chase Young,DE,NO,12,1,3,1,0,1.0,1,0,0,0,0
 00-0036323,Patrick Queen,LB,PIT,12,1,4,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,12,1,4,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,12,1,4,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,12,3,9,0,0,0.0,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,12,6,2,0,0,0.0,0,0,0,0,0
 00-0036366,Neville Gallimore,DT,IND,12,1,2,1,0,1.0,1,0,0,0,0
@@ -7128,7 +7128,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037310,James Houston,LB,DAL,12,0,0,0,0,0.0,1,0,0,0,0
 00-0037313,Montaric Brown,CB,JAX,12,7,0,0,0,0.0,0,0,0,0,0
 00-0037323,Rodney Thomas,SAF,IND,12,1,1,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,12,2,2,0,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,12,2,2,0,0,0.0,0,0,0,0,0
 00-0037457,Jake Hansen,LB,HOU,12,2,0,0,0,0.0,0,0,0,0,0
 00-0037493,Mike Brown,SAF,TEN,12,2,0,0,0,0.0,0,0,0,0,0
 00-0037512,Isaiah Pola-Mao,SAF,LV,12,2,1,1,0,0.0,0,0,0,0,0
@@ -7143,7 +7143,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037616,Nick Cross,SAF,IND,12,5,3,0,0,0.0,2,0,0,0,0
 00-0037633,Jacob Hummel,LB,BAL,12,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,12,0,4,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,12,1,0,0,1,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,12,1,0,0,1,0.0,0,0,0,0,0
 00-0037711,Jeremiah Pharms Jr.,DT,NE,12,0,1,0,0,0.0,1,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,12,3,1,0,0,0.0,0,0,1,0,0
 00-0037752,Tycen Anderson,SAF,CIN,12,1,0,0,0,0.0,0,0,0,0,0
@@ -7168,7 +7168,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,12,0,0,0,0,0.0,0,0,1,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,12,4,3,0,0,0.0,0,0,1,0,0
 00-0038136,Coby Bryant,CB,SEA,12,2,1,0,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,12,0,1,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,12,0,1,0,0,0.0,0,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,12,1,0,0,0,0.0,0,0,0,0,0
 00-0038386,Jalen Carter,DT,PHI,12,4,1,0,0,0.0,1,0,0,0,0
 00-0038387,Colby Wooden,DE,GB,12,3,1,1,0,0.0,0,0,0,0,0
@@ -7198,7 +7198,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038625,Dee Winters,LB,SF,12,1,0,0,0,0.0,0,0,0,0,0
 00-0038628,DeMarcco Hellams,SAF,ATL,12,1,2,0,0,0.0,0,0,0,0,0
 00-0038642,D.J. Ivey,CB,CIN,12,1,0,0,0,0.0,0,0,0,0,0
-00-0038646,Alex Austin,CB,NE,12,2,1,0,0,0.0,0,0,0,0,0
+00-0038646,Alex Austin,DB,NE,12,2,1,0,0,0.0,0,0,0,0,0
 00-0038653,Cory Durden,DT,NE,12,1,2,0,0,0.0,0,0,0,0,0
 00-0038660,Trevor Nowaske,LB,DET,12,0,1,0,0,0.0,0,0,0,0,0
 00-0038685,Chris Brooks,RB,GB,12,1,0,0,0,0.0,0,0,0,0,0
@@ -7282,7 +7282,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039632,PJ Jules,SAF,CIN,12,0,1,0,0,0.0,0,0,0,0,0
 00-0039660,Thomas Harper,SAF,DET,12,5,1,0,0,0.0,0,1,2,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,12,1,0,1,0,1.0,1,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,12,1,1,0,0,0.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,12,1,1,0,0,0.0,1,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,12,2,2,0,0,0.0,1,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,12,4,1,0,0,0.0,0,0,0,0,0
 00-0039746,Will Shipley,RB,PHI,12,0,1,0,0,0.0,0,0,0,0,0
@@ -7308,7 +7308,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,12,5,0,0,1,0.0,0,2,2,0,0
 00-0039840,Austin Booker,DE,CHI,12,1,1,0,0,0.0,1,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,12,5,2,0,1,0.0,0,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,12,4,2,1,0,0.0,1,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,12,4,2,1,0,0.0,1,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,12,2,2,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,12,3,1,2,0,2.0,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,12,1,0,0,0,0.0,0,0,0,0,0
@@ -7395,7 +7395,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040708,Jihaad Campbell,LB,PHI,12,1,0,0,0,0.0,0,0,0,0,0
 00-0040709,Maxwell Hairston,CB,BUF,12,0,1,0,0,0.0,0,0,1,0,0
 00-0040710,Deone Walker,DT,BUF,12,1,2,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,12,0,1,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,12,0,1,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,12,3,3,0,0,0.0,0,0,0,0,0
 00-0040721,Alfred Collins,DT,SF,12,0,1,0,0,0.0,0,0,0,0,0
 00-0040722,Mike Green,LB,BAL,12,2,3,1,0,1.0,2,0,0,0,0
@@ -7404,7 +7404,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040733,Nick Emmanwori,SAF,SEA,12,6,2,0,0,0.0,0,0,0,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,12,3,5,1,0,0.0,0,0,0,0,0
 00-0040743,Tyler Shough,QB,NO,12,1,0,0,0,0.0,0,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,12,1,1,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,12,1,1,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,12,1,1,0,0,0.0,0,0,0,0,0
 00-0040749,Andrew Mukuba,SAF,PHI,12,2,1,0,0,0.0,0,0,0,0,0
 00-0026190,Calais Campbell,DE,ARI,13,0,1,0,0,0.0,0,0,0,0,0
@@ -7420,7 +7420,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030114,Jordan Poyer,FS,BUF,13,3,3,0,0,0.0,0,0,0,0,0
 00-0030294,Tony Jefferson,S,LAC,13,2,1,0,0,0.0,0,1,1,0,0
 00-0031040,Khalil Mack,OLB,LAC,13,2,2,0,1,0.5,2,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,13,1,1,0,0,0.0,0,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,13,1,1,0,0,0.0,0,0,0,0,0
 00-0031177,Brent Urban,DE,BAL,13,1,0,0,0,0.0,1,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,13,0,1,0,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,13,3,1,1,0,0.0,0,0,0,0,0
@@ -7438,11 +7438,11 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031933,Leonard Williams,DE,SEA,13,2,0,1,0,1.0,1,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,13,0,2,0,0,0.0,1,0,0,0,0
 00-0031957,Rakeem Nunez-Roches,DT,NYG,13,0,1,0,0,0.0,0,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,13,1,1,1,0,1.0,1,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,13,1,1,1,0,1.0,1,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,13,5,1,1,0,0.0,0,0,0,0,0
 00-0032104,Ameer Abdullah,RB,IND,13,1,0,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,13,2,0,1,0,1.0,1,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,13,0,1,0,0,0.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,13,0,1,0,0,0.0,0,0,0,0,0
 00-0032388,Deion Jones,LB,TB,13,1,0,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,13,1,0,0,0,0.0,2,0,1,0,0
 00-0032424,DJ Reader,DT,DET,13,0,1,0,0,0.0,0,0,0,0,0
@@ -7472,7 +7472,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033381,Adam Butler,DT,LV,13,1,5,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,13,2,3,0,0,0.0,0,0,0,0,0
 00-0033463,Carl Lawson,DE,BAL,13,0,1,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,13,1,5,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,13,1,5,0,0,0.0,0,0,0,0,0
 00-0033526,Samaje Perine,RB,CIN,13,0,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,13,5,0,0,0,0.0,0,0,2,0,0
 00-0033551,Rasul Douglas,CB,MIA,13,4,2,0,0,0.0,0,1,1,0,0
@@ -7480,8 +7480,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033579,Xavier Woods,FS,TEN,13,2,0,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,13,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,13,2,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,13,2,3,2,0,1.0,3,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,13,0,2,0,0,0.0,1,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,13,2,3,2,0,1.0,3,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,13,0,2,0,0,0.0,1,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,13,1,1,1,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,13,1,1,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,13,0,0,1,0,0.0,0,0,0,0,0
@@ -7519,7 +7519,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034384,D.J. Reed,CB,DET,13,2,0,0,1,0.0,0,0,0,0,0
 00-0034387,Bilal Nichols,DT,ARI,13,0,1,0,0,0.0,0,0,0,0,0
 00-0034397,Tim Settle,DT,HOU,13,0,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,13,5,1,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,13,5,1,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,13,5,8,0,0,0.0,0,0,0,0,0
 00-0034437,Logan Cooke,P,JAX,13,1,0,0,0,0.0,0,0,0,0,0
 00-0034446,Jalen Davis,CB,CIN,13,0,3,0,1,0.0,1,0,0,0,0
@@ -7539,7 +7539,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034790,Derwin James,FS,LAC,13,1,1,0,0,0.5,1,0,0,0,0
 00-0034796,Lamar Jackson,QB,BAL,13,1,0,0,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,13,1,1,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,13,2,3,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,13,2,3,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,13,0,1,0,0,0.0,0,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,13,1,2,0,0,0.0,0,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,13,1,0,0,0,0.0,1,0,0,0,0
@@ -7646,7 +7646,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,13,2,4,0,0,0.0,1,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,13,5,1,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,13,3,3,0,0,0.0,0,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,13,0,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,13,0,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,13,1,0,0,0,0.0,0,0,1,0,0
 00-0036338,Troy Dye,LB,LAC,13,0,0,0,0,0.0,0,0,1,0,0
 00-0036348,Josh Metellus,SAF,MIN,13,2,2,0,0,0.0,0,0,2,0,0
@@ -7759,7 +7759,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037315,Cameron Goode,LB,MIA,13,0,0,0,0,0.0,0,0,1,0,0
 00-0037318,Baylon Spector,LB,BUF,13,0,1,0,0,0.0,0,0,0,0,0
 00-0037320,Deane Leonard,CB,LAC,13,1,1,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,13,0,1,0,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,13,0,1,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,13,4,2,0,0,0.0,0,0,1,0,0
 00-0037447,Tomon Fox,LB,NYG,13,0,1,0,0,0.0,0,0,0,0,0
 00-0037457,Jake Hansen,LB,HOU,13,0,1,0,0,0.0,0,0,0,0,0
@@ -7778,7 +7778,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037662,C.J. Brewer,DT,TB,13,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,13,3,2,0,0,0.0,0,0,0,0,0
 00-0037664,Alec Pierce,WR,IND,13,0,0,0,0,0.0,0,0,1,0,0
-00-0037665,Sam Williams,LB,DAL,13,2,2,1,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,13,2,2,1,0,0.0,0,0,0,0,0
 00-0037711,Jeremiah Pharms Jr.,DT,NE,13,1,0,1,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,13,3,3,0,0,0.0,0,0,2,0,0
 00-0037752,Tycen Anderson,SAF,CIN,13,1,0,0,0,0.0,0,0,0,0,0
@@ -7835,7 +7835,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038594,Darrell Luter Jr.,CB,SF,13,0,1,0,0,0.0,0,0,0,0,0
 00-0038596,Antonio Johnson,SAF,JAX,13,2,2,0,0,0.0,0,0,0,0,0
 00-0038599,Henry To'oTo'o,LB,HOU,13,2,3,1,0,0.0,1,0,0,0,0
-00-0038603,Robert Beal Jr.,DE,SF,13,0,1,0,0,0.0,0,0,0,0,0
+00-0038603,Rob Beal Jr.,DE,SF,13,0,1,0,0,0.0,0,0,0,0,0
 00-0038605,JL Skinner,SAF,DEN,13,1,0,0,0,0.0,0,0,0,0,0
 00-0038616,Christian Braswell,CB,JAX,13,1,0,1,0,0.0,0,0,0,0,0
 00-0038618,Xavier Hutchinson,WR,HOU,13,1,0,0,0,0.0,0,0,0,0,0
@@ -7934,7 +7934,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039660,Thomas Harper,SAF,DET,13,1,3,0,0,0.0,0,0,0,0,0
 00-0039718,Bo Richter,LB,MIN,13,1,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,13,1,0,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,13,2,3,2,0,1.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,13,2,3,2,0,1.0,1,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,13,0,3,0,0,0.0,2,1,1,0,0
 00-0039741,Payton Wilson,LB,PIT,13,5,9,0,0,0.0,0,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,13,1,4,0,0,0.0,0,0,0,0,0
@@ -7958,7 +7958,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,13,4,3,0,0,0.0,0,0,1,0,0
 00-0039840,Austin Booker,DE,CHI,13,1,2,1,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,13,2,3,0,0,0.0,1,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,13,1,1,0,0,0.0,0,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,13,1,1,0,0,0.0,0,0,0,0,0
 00-0039850,Edgerrin Cooper,LB,GB,13,2,6,0,0,0.0,1,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,13,3,1,0,0,0.0,0,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,13,1,3,0,0,0.0,0,0,0,0,0
@@ -7980,7 +7980,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039911,Chop Robinson,LB,MIA,13,2,3,1,0,1.5,3,0,0,0,0
 00-0039918,Caleb Williams,QB,CHI,13,1,0,0,0,0.0,0,0,0,0,0
 00-0039924,Dallas Turner,LB,MIN,13,4,1,2,2,2.0,3,0,1,0,0
-00-0040004,T.J. Maguranyanga,DE,WAS,13,0,1,0,0,0.0,0,0,0,0,0
+00-0040004,T.J. Maguranyanga,LB,WAS,13,0,1,0,0,0.0,0,0,0,0,0
 00-0040008,Shavon Revel Jr.,CB,DAL,13,2,4,0,0,0.0,0,0,0,0,0
 00-0040011,Shemar James,LB,DAL,13,1,2,0,0,0.0,0,0,0,0,0
 00-0040016,Warren Brinson,DT,GB,13,1,0,0,0,0.0,0,0,0,0,0
@@ -8055,7 +8055,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040685,Mason Graham,DT,CLE,13,3,1,0,0,0.0,1,0,0,0,0
 00-0040688,Malaki Starks,SAF,BAL,13,1,5,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,13,0,1,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,13,1,1,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,13,1,1,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,13,2,4,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,13,1,0,0,0,0.0,0,0,1,0,0
 00-0040721,Alfred Collins,DT,SF,13,0,1,0,0,0.0,0,0,0,0,0
@@ -8065,7 +8065,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040725,Donovan Ezeiruaku,LB,DAL,13,1,1,0,0,0.0,1,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,13,3,1,1,0,0.0,0,0,1,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,13,3,2,0,0,0.0,0,1,1,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,13,0,0,0,0,0.0,2,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,13,0,0,0,0,0.0,2,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,13,1,0,0,0,0.0,0,0,0,0,0
 00-0040751,Will Johnson,CB,ARI,13,1,1,2,0,0.0,0,0,0,0,0
 00-0023853,Matt Prater,K,BUF,14,0,2,0,0,0.0,0,0,0,0,0
@@ -8084,7 +8084,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030506,Travis Kelce,TE,KC,14,1,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,KC,14,0,1,0,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,14,2,3,1,0,0.0,2,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,14,1,1,0,0,0.0,2,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,14,1,1,0,0,0.0,2,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,14,0,1,0,0,0.5,2,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,14,1,3,1,0,0.0,0,0,0,0,0
 00-0031357,C.J. Goodwin,CB,DAL,14,1,1,0,0,0.0,0,0,0,0,0
@@ -8099,10 +8099,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031898,Alex Singleton,LB,DEN,14,1,7,0,0,0.0,0,0,0,0,0
 00-0031933,Leonard Williams,DE,SEA,14,2,1,0,0,0.0,1,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,14,1,2,0,0,0.0,1,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,14,1,1,0,0,0.0,0,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,14,1,1,0,0,0.0,0,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,14,1,2,1,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,14,0,1,0,0,0.0,0,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,14,0,2,0,0,0.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,14,0,1,0,0,0.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,14,0,2,0,0,0.0,1,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,14,1,1,0,0,0.0,0,0,0,0,0
 00-0032388,Deion Jones,LB,TB,14,0,1,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,14,2,1,0,0,0.0,0,0,0,0,0
@@ -8132,7 +8132,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033381,Adam Butler,DT,LV,14,0,3,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,14,3,1,0,0,0.0,0,0,1,0,0
 00-0033439,Pharaoh Brown,TE,ARI,14,0,1,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,14,0,2,0,0,0.0,2,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,14,0,2,0,0,0.0,2,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,14,0,1,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,14,1,1,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,14,0,2,0,0,0.0,0,1,5,0,0
@@ -8144,7 +8144,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033854,Dare Ogunbowale,RB,HOU,14,1,2,0,0,0.0,0,0,0,0,0
 00-0033857,JuJu Smith-Schuster,WR,KC,14,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,14,1,3,1,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,14,4,0,3,0,1.0,2,0,1,0,0
+00-0033868,Myles Garrett,LB,CLE,14,4,0,3,0,1.0,2,0,1,0,0
 00-0033872,Jamal Adams,LB,LV,14,1,0,0,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,14,1,1,1,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,14,0,2,0,0,0.0,0,0,0,0,0
@@ -8180,7 +8180,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034377,Avonte Maddox,FS,DET,14,6,2,0,1,0.0,0,0,1,0,0
 00-0034384,D.J. Reed,CB,DET,14,8,0,0,0,0.0,0,1,2,0,0
 00-0034387,Bilal Nichols,DT,ARI,14,0,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,14,4,3,0,0,0.0,0,0,2,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,14,4,3,0,0,0.0,0,0,2,0,0
 00-0034431,Zaire Franklin,OLB,IND,14,2,5,0,0,0.0,0,0,0,0,0
 00-0034446,Jalen Davis,CB,CIN,14,1,2,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,14,0,1,0,0,0.0,0,0,0,0,0
@@ -8189,7 +8189,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034487,Trent Sherfield,WR,ARI,14,1,1,0,0,0.0,0,0,0,0,0
 00-0034488,Tavierre Thomas,SAF,MIN,14,1,0,0,0,0.0,0,0,0,0,0
 00-0034573,Charvarius Ward,CB,IND,14,3,1,0,0,0.0,0,0,3,0,0
-00-0034657,Matt Dickerson,DE,JAX,14,1,2,0,0,0.0,0,0,0,0,0
+00-0034657,Matt Dickerson,DT,JAX,14,1,2,0,0,0.0,0,0,0,0,0
 00-0034675,Jessie Bates,FS,ATL,14,1,0,1,0,0.0,0,0,0,0,0
 00-0034754,Oren Burks,ILB,CIN,14,1,1,0,0,0.0,0,0,0,0,0
 00-0034760,Nathan Shepherd,DE,NO,14,3,2,0,0,0.0,2,0,0,0,0
@@ -8199,7 +8199,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034782,Harrison Phillips,DT,NYJ,14,1,3,1,0,0.0,0,0,0,0,0
 00-0034789,Minkah Fitzpatrick,FS,MIA,14,2,2,0,0,0.0,0,0,0,0,0
 00-0034790,Derwin James,FS,LAC,14,3,0,1,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,14,1,2,1,0,1.0,2,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,14,1,2,1,0,1.0,2,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,14,1,1,1,0,1.0,1,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,14,0,1,0,0,0.0,0,0,0,0,0
 00-0034825,Arden Key,DE,TEN,14,1,2,0,0,0.0,1,0,0,0,0
@@ -8327,7 +8327,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036727,Adam Prentice,FB,DEN,14,0,1,0,0,0.0,0,0,0,0,0
 00-0036802,Jon Rhattigan,LB,LV,14,0,1,0,0,0.0,0,0,0,0,0
 00-0036825,Feleipe Franks,TE,ATL,14,1,0,0,0,0.0,0,0,0,0,0
-00-0036833,Ryan Neuzil,G,ATL,14,0,1,0,0,0.0,0,0,0,0,0
+00-0036833,Ryan Neuzil,C,ATL,14,0,1,0,0,0.0,0,0,0,0,0
 00-0036862,Ben Skowronek,WR,PIT,14,2,0,0,0,0.0,0,0,0,0,0
 00-0036867,Chris Rumph II,LB,NO,14,3,1,0,0,0.0,0,0,0,0,0
 00-0036869,Dan Moore Jr.,OT,TEN,14,1,0,0,0,0.0,0,0,0,0,0
@@ -8396,8 +8396,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037310,James Houston,LB,DAL,14,2,0,1,0,1.0,1,0,0,0,0
 00-0037315,Cameron Goode,LB,MIA,14,0,2,0,0,0.0,0,0,0,0,0
 00-0037318,Baylon Spector,LB,BUF,14,1,0,0,0,0.0,0,0,0,0,0
-00-0037332,D'Anthony Bell,SAF,SEA,14,1,0,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,14,1,0,0,0,0.0,0,0,0,0,0
+00-0037332,D'Anthony Bell,DB,SEA,14,1,0,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,14,1,0,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,14,1,1,0,0,0.0,0,0,0,0,0
 00-0037475,Stone Smartt,TE,NYJ,14,1,0,0,0,0.0,0,0,0,0,0
 00-0037512,Isaiah Pola-Mao,SAF,LV,14,4,1,0,0,0.0,0,0,0,0,0
@@ -8414,11 +8414,11 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037662,C.J. Brewer,DT,TB,14,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,14,0,1,0,0,0.0,0,0,0,0,0
 00-0037664,Alec Pierce,WR,IND,14,1,0,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,14,1,2,0,0,0.0,1,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,14,1,2,0,0,0.0,1,0,0,0,0
 00-0037692,Brandon Aubrey,K,DAL,14,1,0,0,0,0.0,0,0,0,0,0
 00-0037742,Treylon Burks,WR,WAS,14,0,1,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,14,2,3,0,0,0.0,0,0,1,0,0
-00-0037745,Velus Jones Jr.,WR,SEA,14,0,1,0,0,0.0,0,0,0,0,0
+00-0037745,Velus Jones Jr.,RB,SEA,14,0,1,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,14,0,1,0,0,0.0,0,0,0,0,0
 00-0037756,Travis Jones,DT,BAL,14,1,0,0,0,0.0,0,0,0,0,0
 00-0037799,Dondrea Tillman,LB,DEN,14,0,1,0,0,0.0,0,0,0,0,0
@@ -8439,7 +8439,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038134,Kenneth Walker III,RB,SEA,14,0,1,0,0,0.0,0,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,14,2,0,0,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,14,1,1,0,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,14,1,0,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,14,1,0,0,0,0.0,0,0,0,0,0
 00-0038381,Kyu Blu Kelly,CB,LV,14,1,0,0,0,0.0,0,0,0,0,0
 00-0038387,Colby Wooden,DE,GB,14,2,1,0,0,0.0,0,0,0,0,0
 00-0038390,Noah Sewell,LB,CHI,14,1,0,0,0,0.0,0,0,0,0,0
@@ -8503,7 +8503,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039047,Derick Hall,LB,SEA,14,0,2,0,0,0.0,1,0,1,0,0
 00-0039049,SirVocea Dennis,LB,TB,14,1,1,0,0,0.0,0,0,0,0,0
 00-0039050,Payne Durham,TE,TB,14,1,0,0,0,0.0,0,0,0,0,0
-00-0039061,Desjuan Johnson,DE,LAR,14,1,2,0,0,0.0,2,0,0,0,0
+00-0039061,Desjuan Johnson,LB,LAR,14,1,2,0,0,0.0,2,0,0,0,0
 00-0039068,Yaya Diaby,LB,TB,14,1,1,0,0,0.0,1,0,1,0,0
 00-0039070,Gervon Dexter Sr.,DT,CHI,14,1,1,0,0,0.0,0,0,0,0,0
 00-0039108,Will Anderson Jr.,DE,HOU,14,2,1,1,0,0.0,1,0,0,0,0
@@ -8551,7 +8551,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039681,Tyler Owens,DB,WAS,14,1,0,0,0,0.0,0,0,0,0,0
 00-0039718,Bo Richter,LB,MIN,14,1,0,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,14,0,1,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,14,0,0,0,0,0.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,14,0,0,0,0,0.0,1,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,14,4,4,1,1,2.5,3,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,14,4,2,0,0,0.0,0,0,0,0,0
 00-0039746,Will Shipley,RB,PHI,14,1,0,0,1,0.0,0,0,0,0,0
@@ -8574,7 +8574,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,14,3,0,0,0,0.0,0,0,0,0,0
 00-0039840,Austin Booker,DE,CHI,14,3,2,0,0,0.0,0,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,14,2,1,0,0,0.0,0,0,2,0,0
-00-0039846,Tykee Smith,DB,TB,14,2,1,0,0,0.0,0,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,14,2,1,0,0,0.0,0,0,0,0,0
 00-0039850,Edgerrin Cooper,LB,GB,14,5,6,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,14,1,0,0,0,0.0,1,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,14,0,3,0,0,0.0,0,0,0,0,0
@@ -8661,7 +8661,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040725,Donovan Ezeiruaku,LB,DAL,14,1,3,1,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,14,5,1,2,0,1.0,1,1,1,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,14,3,2,0,0,0.0,0,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,14,3,3,1,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,14,3,3,1,0,0.0,0,0,0,0,0
 00-0040751,Will Johnson,CB,ARI,14,2,1,0,0,0.0,0,0,1,0,0
 00-0026190,Calais Campbell,DE,ARI,15,0,1,0,0,0.0,0,0,0,0,0
 00-0027865,Brandon Graham,DE,PHI,15,2,0,1,0,2.0,2,0,0,0,0
@@ -8681,7 +8681,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030506,Travis Kelce,TE,KC,15,1,0,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,KC,15,2,0,0,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,15,1,2,0,0,1.0,2,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,15,1,0,0,0,0.0,0,0,0,0,0
+00-0031054,DaQuan Jones,DE,BUF,15,1,0,0,0,0.0,0,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,15,1,0,1,0,1.0,1,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,15,0,2,0,0,0.5,1,0,0,0,0
 00-0031360,Kyle Van Noy,MLB,BAL,15,1,0,0,0,0.0,1,1,1,0,0
@@ -8698,9 +8698,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031935,Preston Smith,DE,WAS,15,2,0,1,0,0.0,2,0,1,0,0
 00-0032103,Denzel Perryman,MLB,LAC,15,3,5,1,0,0.0,0,0,0,0,0
 00-0032104,Ameer Abdullah,RB,IND,15,1,0,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,15,0,1,0,0,0.0,0,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,15,0,1,0,0,0.0,0,0,0,0,0
 00-0032228,Joe Cardona,LS,MIA,15,1,0,0,0,0.0,0,0,0,0,0
-00-0032265,Mario Edwards,DE,HOU,15,1,1,0,0,0.0,0,0,0,0,0
+00-0032265,Mario Edwards,DT,HOU,15,1,1,0,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,15,3,2,1,0,0.0,0,0,0,0,0
 00-0032388,Deion Jones,LB,TB,15,4,4,0,0,0.0,0,0,0,0,0
 00-0032415,Matthew Judon,OLB,MIA,15,0,1,0,0,0.0,0,0,0,0,0
@@ -8730,7 +8730,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,15,4,3,0,0,0.0,1,0,0,0,0
 00-0033381,Adam Butler,DT,LV,15,3,2,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,15,1,0,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,15,0,2,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,15,0,2,0,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,15,2,0,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,15,1,0,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,15,1,4,0,0,0.0,0,0,0,0,0
@@ -8739,7 +8739,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033571,Matt Milano,OLB,BUF,15,9,1,2,1,2.0,2,0,0,0,0
 00-0033576,Eric Saubert,TE,SEA,15,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,15,1,1,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,15,2,2,1,0,1.5,3,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,15,2,2,1,0,1.5,3,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,15,1,0,0,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,15,1,1,1,1,1.0,1,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,15,1,0,0,0,0.0,0,0,0,0,0
@@ -8776,13 +8776,13 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034377,Avonte Maddox,FS,DET,15,3,3,0,0,0.0,0,0,2,0,0
 00-0034381,Josh Sweat,LB,ARI,15,0,1,0,0,0.0,0,0,0,0,0
 00-0034384,D.J. Reed,CB,DET,15,3,2,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,15,3,5,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,15,3,5,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,15,6,3,1,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,15,3,0,1,0,0.0,0,0,0,0,0
 00-0034473,Dennis Gardeck,LB,JAX,15,3,1,1,0,1.0,1,0,0,0,0
 00-0034488,Tavierre Thomas,SAF,MIN,15,0,1,0,0,0.0,0,0,0,0,0
 00-0034639,Mike Ford,DB,ATL,15,0,1,0,0,0.0,0,0,0,0,0
-00-0034657,Matt Dickerson,DE,JAX,15,0,2,0,0,0.0,1,0,1,0,0
+00-0034657,Matt Dickerson,DT,JAX,15,0,2,0,0,0.0,1,0,1,0,0
 00-0034675,Jessie Bates,FS,ATL,15,6,2,0,0,0.0,0,0,0,0,0
 00-0034746,Maurice Hurst,DT,CLE,15,0,0,0,0,0.0,0,0,1,0,0
 00-0034754,Oren Burks,ILB,CIN,15,0,1,0,0,0.0,0,0,0,0,0
@@ -8793,7 +8793,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034789,Minkah Fitzpatrick,FS,MIA,15,5,1,1,0,0.0,0,0,0,0,0
 00-0034790,Derwin James,FS,LAC,15,2,8,0,0,0.0,0,1,2,0,0
 00-0034797,Jerome Baker,OLB,CLE,15,1,3,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,15,1,4,0,0,0.0,0,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,15,1,4,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,15,0,0,0,0,0.0,4,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,15,1,1,0,0,0.0,1,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,15,0,2,0,0,0.0,0,0,0,0,0
@@ -8896,7 +8896,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,15,9,1,2,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,15,2,4,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,15,2,0,0,0,0.0,0,0,1,0,0
-00-0036335,D.J. Wonnum,LB,CAR,15,2,2,1,0,2.0,2,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,15,2,2,1,0,2.0,2,0,0,0,0
 00-0036337,James Lynch,DT,TEN,15,0,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,15,1,0,0,0,0.0,0,0,0,0,0
 00-0036348,Josh Metellus,SAF,MIN,15,4,3,0,0,0.0,0,0,0,0,0
@@ -9013,7 +9013,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037321,Chase Lucas,CB,SF,15,0,1,0,0,0.0,0,0,0,0,0
 00-0037323,Rodney Thomas,SAF,IND,15,0,0,0,0,0.0,1,0,0,0,0
 00-0037329,Brittain Brown,RB,CHI,15,0,1,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,15,0,1,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,15,0,1,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,15,2,0,0,0,0.0,0,0,0,0,0
 00-0037447,Tomon Fox,LB,NYG,15,0,1,0,0,0.0,0,0,0,0,0
 00-0037457,Jake Hansen,LB,HOU,15,2,1,0,0,0.0,0,0,0,0,0
@@ -9032,7 +9032,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037633,Jacob Hummel,LB,BAL,15,0,2,0,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,HOU,15,0,1,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,15,1,1,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,15,0,0,1,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,15,0,0,1,0,0.0,0,0,0,0,0
 00-0037756,Travis Jones,DT,BAL,15,2,2,1,0,1.0,1,0,0,0,0
 00-0037758,Cordale Flott,CB,NYG,15,0,1,0,0,0.0,0,0,1,0,0
 00-0037799,Dondrea Tillman,LB,DEN,15,1,1,1,0,1.0,1,0,0,0,0
@@ -9055,7 +9055,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038133,Boye Mafe,DE,SEA,15,0,5,0,0,0.0,0,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,15,2,3,0,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,15,2,1,0,0,0.0,0,1,1,0,0
-00-0038142,David Ojabo,LB,BAL,15,2,0,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,15,2,0,0,0,0.0,0,0,0,0,0
 00-0038387,Colby Wooden,DE,GB,15,1,2,0,0,0.0,0,0,0,0,0
 00-0038390,Noah Sewell,LB,CHI,15,0,1,0,0,0.0,0,0,0,0,0
 00-0038393,Dontayvion Wicks,WR,GB,15,1,0,0,0,0.0,0,0,0,0,0
@@ -9084,7 +9084,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038597,Chase Brown,RB,CIN,15,1,0,0,0,0.0,0,0,0,0,0
 00-0038599,Henry To'oTo'o,LB,HOU,15,4,6,1,0,0.0,0,0,0,0,0
 00-0038600,Owen Pappoe,LB,ARI,15,2,2,0,0,0.0,0,0,0,0,0
-00-0038603,Robert Beal Jr.,DE,SF,15,1,2,0,0,0.0,0,0,0,0,0
+00-0038603,Rob Beal Jr.,DE,SF,15,1,2,0,0,0.0,0,0,0,0,0
 00-0038616,Christian Braswell,CB,JAX,15,1,0,1,0,0.0,0,0,0,0,0
 00-0038620,Erick Hallett,SAF,DET,15,5,5,0,0,0.0,0,0,1,0,0
 00-0038625,Dee Winters,LB,SF,15,2,3,1,0,0.0,0,0,0,0,0
@@ -9116,7 +9116,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039047,Derick Hall,LB,SEA,15,1,2,0,0,0.0,1,0,0,0,0
 00-0039051,Josh Hayes,DB,TB,15,0,1,0,0,0.0,0,0,0,0,0
 00-0039054,Marte Mapu,LB,NE,15,1,0,0,0,0.0,0,0,0,0,0
-00-0039061,Desjuan Johnson,DE,LAR,15,0,3,0,0,0.0,0,0,0,0,0
+00-0039061,Desjuan Johnson,LB,LAR,15,0,3,0,0,0.0,0,0,0,0,0
 00-0039064,Zay Flowers,WR,BAL,15,1,0,0,0,0.0,0,0,0,0,0
 00-0039066,Michael Mayer,TE,LV,15,0,1,0,0,0.0,0,0,0,0,0
 00-0039068,Yaya Diaby,LB,TB,15,2,2,1,0,0.0,2,0,0,0,0
@@ -9183,7 +9183,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039686,Colson Yankoff,TE,WAS,15,0,1,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,15,0,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,15,0,0,0,0,0.0,0,0,1,0,0
-00-0039734,Braden Fiske,DT,LAR,15,0,3,0,0,0.0,1,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,15,0,3,0,0,0.0,1,0,0,0,0
 00-0039738,Blake Corum,RB,LAR,15,1,0,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,15,1,0,1,0,0.0,2,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,15,2,2,1,0,1.0,1,0,0,0,0
@@ -9267,7 +9267,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040326,Branson Combs,LB,JAX,15,0,1,0,0,0.0,0,0,0,0,0
 00-0040329,BJ Green II,DE,JAX,15,1,0,1,0,1.0,1,0,0,0,0
 00-0040347,Johnathan Edwards,DB,IND,15,4,1,0,0,0.0,0,0,1,0,0
-00-0040396,Dean Clark,SAF,NYJ,15,2,0,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,15,2,0,0,0,0.0,0,0,0,0,0
 00-0040397,Jordan Clark,CB,NYJ,15,1,0,0,0,0.0,0,0,0,0,0
 00-0040431,Dalen Cambre,WR,NYG,15,1,0,0,0,0.0,0,0,0,0,0
 00-0040492,Tyler Batty,LB,MIN,15,1,0,0,0,0.0,0,0,0,0,0
@@ -9291,7 +9291,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040708,Jihaad Campbell,LB,PHI,15,0,1,0,0,0.0,0,0,0,0,0
 00-0040709,Maxwell Hairston,CB,BUF,15,4,2,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,15,0,1,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,15,2,0,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,15,2,0,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,15,3,4,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,15,1,0,0,0,0.0,0,0,0,0,0
 00-0040722,Mike Green,LB,BAL,15,1,0,1,0,1.0,1,0,0,0,0
@@ -9300,7 +9300,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040725,Donovan Ezeiruaku,LB,DAL,15,1,1,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,15,6,1,1,0,1.0,1,0,2,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,15,5,1,2,1,2.0,2,0,0,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,15,2,1,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,15,2,1,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,15,0,1,0,0,0.5,1,0,0,0,0
 00-0040751,Will Johnson,CB,ARI,15,3,1,0,0,0.0,0,0,1,0,0
 00-0026190,Calais Campbell,DE,ARI,16,0,2,0,0,0.0,1,0,0,0,0
@@ -9320,7 +9320,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0030615,James Winchester,LS,KC,16,0,1,0,0,0.0,0,0,0,0,0
 00-0030757,Mike Pennel,DT,KC,16,1,2,0,0,0.0,0,0,0,0,0
 00-0031040,Khalil Mack,OLB,LAC,16,0,2,0,0,0.0,0,0,0,0,0
-00-0031054,DaQuan Jones,DT,BUF,16,2,2,0,0,0.0,0,1,1,0,0
+00-0031054,DaQuan Jones,DE,BUF,16,2,2,0,0,0.0,0,1,1,0,0
 00-0031177,Brent Urban,DE,BAL,16,1,1,0,0,0.0,1,0,0,0,0
 00-0031254,Denico Autry,DT,HOU,16,0,1,0,0,0.0,0,0,0,0,0
 00-0031270,Shelby Harris,DE,CLE,16,2,1,0,0,0.0,0,0,0,0,0
@@ -9333,10 +9333,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031898,Alex Singleton,LB,DEN,16,4,9,0,0,0.0,0,0,0,0,0
 00-0031933,Leonard Williams,DE,SEA,16,2,2,0,0,0.0,1,0,0,0,0
 00-0031935,Preston Smith,DE,WAS,16,1,1,0,0,0.0,0,0,0,0,0
-00-0032052,Dante Fowler Jr.,DE,DAL,16,1,1,0,0,0.0,0,0,0,0,0
+00-0032052,Dante Fowler Jr.,LB,DAL,16,1,1,0,0,0.0,0,0,0,0,0
 00-0032103,Denzel Perryman,MLB,LAC,16,4,2,0,0,0.0,0,0,1,0,0
 00-0032104,Ameer Abdullah,RB,IND,16,1,0,0,0,0.0,0,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,16,2,0,0,0,0.0,1,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,16,2,0,0,0,0.0,1,0,0,0,0
 00-0032378,DeForest Buckner,DT,IND,16,4,1,0,0,0.0,0,0,0,0,0
 00-0032379,Eli Apple,CB,SF,16,1,0,0,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,16,0,3,0,0,0.0,0,0,0,0,0
@@ -9369,7 +9369,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033347,Josh Tupou,DT,BAL,16,1,1,0,0,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,16,0,2,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,16,2,1,0,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,16,4,4,2,0,1.0,1,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,16,4,4,2,0,1.0,1,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,16,0,3,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,16,3,3,0,0,0.0,0,0,1,0,0
 00-0033571,Matt Milano,OLB,BUF,16,4,5,1,0,0.0,2,0,0,0,0
@@ -9377,8 +9377,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033676,Elijah Wilkinson,OT,ATL,16,0,1,0,0,0.0,0,0,0,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,16,1,0,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,16,2,0,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,16,0,1,0,0,0.5,1,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,16,1,1,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,16,0,1,0,0,0.5,1,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,16,1,1,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,16,2,1,1,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,16,2,1,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,16,1,0,1,0,1.0,1,0,0,0,0
@@ -9414,7 +9414,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034377,Avonte Maddox,FS,DET,16,2,2,0,0,0.0,0,0,0,0,0
 00-0034381,Josh Sweat,LB,ARI,16,0,1,0,0,0.0,0,0,0,0,0
 00-0034384,D.J. Reed,CB,DET,16,7,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,16,6,5,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,16,6,5,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,16,2,2,0,0,0.0,0,0,1,0,0
 00-0034446,Jalen Davis,CB,CIN,16,2,2,1,0,0.0,0,1,1,0,0
 00-0034465,Jeremy Reaves,DB,WAS,16,2,1,0,0,0.0,0,0,0,0,0
@@ -9432,7 +9432,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034782,Harrison Phillips,DT,NYJ,16,1,4,0,0,0.0,0,0,0,0,0
 00-0034790,Derwin James,FS,LAC,16,5,1,0,1,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,16,1,1,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,16,0,2,0,0,0.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,16,0,2,0,0,0.0,1,0,0,0,0
 00-0034801,Josh Woods,LB,ATL,16,2,1,0,0,0.0,0,0,0,0,0
 00-0034805,John Franklin-Myers,DE,DEN,16,2,1,1,0,2.0,2,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,16,1,0,0,0,0.0,0,0,0,0,0
@@ -9446,7 +9446,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034982,Dre Greenlaw,LB,DEN,16,1,2,0,0,0.0,0,0,0,0,0
 00-0034987,E.J. Speed,LB,HOU,16,1,5,1,0,0.0,0,0,0,0,0
 00-0034993,Marcus Epps,SAF,PHI,16,1,1,0,0,0.0,0,0,0,0,0
-00-0035000,Quinton Bell,LB,MIA,16,0,2,0,0,0.0,1,0,0,0,0
+00-0035000,Quinton Bell,DE,MIA,16,0,2,0,0,0.0,1,0,0,0,0
 00-0035133,Keisean Nixon,DB,GB,16,0,1,0,0,0.0,0,0,0,0,0
 00-0035202,Del'Shawn Phillips,LB,LAC,16,3,1,0,0,0.0,0,0,0,0,0
 00-0035227,P.J. Locke,DB,DEN,16,4,2,0,0,0.0,0,0,0,0,0
@@ -9531,10 +9531,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,16,4,3,0,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,16,2,0,1,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,16,4,2,2,0,0.0,2,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,16,1,2,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,16,1,2,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,16,0,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,16,1,2,0,0,0.0,0,0,0,0,0
-00-0036341,Khalid Kareem,LB,ATL,16,1,1,0,0,0.0,0,0,0,0,0
+00-0036341,Khalid Kareem,DE,ATL,16,1,1,0,0,0.0,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,16,2,3,0,1,0.0,0,0,0,0,0
 00-0036361,Trevon Diggs,CB,DAL,16,4,2,0,0,0.0,0,0,0,0,0
 00-0036366,Neville Gallimore,DT,IND,16,3,0,0,0,0.0,0,0,0,0,0
@@ -9647,7 +9647,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037310,James Houston,LB,DAL,16,2,1,0,0,0.0,0,0,0,0,0
 00-0037313,Montaric Brown,CB,JAX,16,3,1,0,0,0.0,0,0,2,0,0
 00-0037315,Cameron Goode,LB,MIA,16,0,4,0,0,0.0,0,0,0,0,0
-00-0037364,Arron Mosby,DE,GB,16,1,1,0,0,0.0,0,0,0,0,0
+00-0037364,Arron Mosby,LB,GB,16,1,1,0,0,0.0,0,0,0,0,0
 00-0037384,Ja'Quan McMillian,CB,DEN,16,4,1,1,0,0.0,0,0,0,0,0
 00-0037457,Jake Hansen,LB,HOU,16,0,1,0,0,0.0,0,0,0,0,0
 00-0037512,Isaiah Pola-Mao,SAF,LV,16,5,2,0,0,0.0,0,0,0,0,0
@@ -9665,7 +9665,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037633,Jacob Hummel,LB,BAL,16,1,0,0,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,HOU,16,0,2,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,16,1,1,0,0,0.0,1,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,16,1,1,0,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,16,1,1,0,0,0.0,0,0,0,0,0
 00-0037742,Treylon Burks,WR,WAS,16,1,0,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,16,3,1,0,0,0.0,0,0,1,0,0
 00-0037752,Tycen Anderson,SAF,CIN,16,1,2,0,0,0.0,0,0,0,0,0
@@ -9673,7 +9673,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037758,Cordale Flott,CB,NYG,16,0,0,0,0,0.0,0,0,1,0,0
 00-0037799,Dondrea Tillman,LB,DEN,16,2,1,0,0,0.0,0,0,0,0,0
 00-0037823,Christian Harris,LB,HOU,16,0,1,0,0,0.0,0,0,0,0,0
-00-0037826,Drake Jackson,DE,WAS,16,1,0,0,0,0.0,0,0,0,0,0
+00-0037826,Drake Jackson,LB,WAS,16,1,0,0,0,0.0,0,0,0,0,0
 00-0037832,Kalia Davis,DT,SF,16,0,3,0,0,0.0,0,0,1,0,0
 00-0037839,Cobie Durant,CB,LAR,16,2,1,0,0,0.0,0,0,0,0,0
 00-0038038,Kyle Hamilton,SAF,BAL,16,5,0,1,0,0.0,0,0,1,0,0
@@ -9692,7 +9692,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038134,Kenneth Walker III,RB,SEA,16,1,0,0,0,0.0,0,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,16,2,6,0,0,0.0,0,0,0,0,0
 00-0038136,Coby Bryant,CB,SEA,16,1,4,0,0,0.0,0,0,0,0,0
-00-0038142,David Ojabo,LB,BAL,16,1,0,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,16,1,0,0,0,0.0,0,0,0,0,0
 00-0038387,Colby Wooden,DE,GB,16,1,1,0,0,0.0,1,0,0,0,0
 00-0038390,Noah Sewell,LB,CHI,16,1,0,0,0,0.0,0,0,0,0,0
 00-0038398,Karl Brooks,DT,GB,16,0,1,0,0,0.0,0,0,0,0,0
@@ -9763,7 +9763,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039020,Anthony Bradford,G,SEA,16,0,1,0,0,0.0,0,0,0,0,0
 00-0039047,Derick Hall,LB,SEA,16,1,2,0,0,0.0,0,0,0,0,0
 00-0039049,SirVocea Dennis,LB,TB,16,6,2,1,0,1.0,2,0,0,0,0
-00-0039061,Desjuan Johnson,DE,LAR,16,0,1,0,0,0.0,0,0,0,0,0
+00-0039061,Desjuan Johnson,LB,LAR,16,0,1,0,0,0.0,0,0,0,0,0
 00-0039068,Yaya Diaby,LB,TB,16,1,0,0,0,0.0,2,0,0,0,0
 00-0039070,Gervon Dexter Sr.,DT,CHI,16,2,1,0,0,0.0,1,0,0,0,0
 00-0039071,Tyrique Stevenson,CB,CHI,16,2,0,0,0,0.0,0,0,1,0,0
@@ -9785,7 +9785,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039232,Nate Wiggins,CB,BAL,16,3,1,0,0,0.0,0,0,2,0,0
 00-0039234,T.J. Tampa,CB,BAL,16,0,1,0,0,0.0,0,0,0,0,0
 00-0039284,Braiden McGregor,DE,NYJ,16,1,1,0,0,0.0,0,0,0,0,0
-00-0039285,Jarius Monroe,SAF,NYJ,16,1,0,0,0,0.0,0,0,0,0,0
+00-0039285,Jarius Monroe,DB,NYJ,16,1,0,0,0,0.0,0,0,0,0,0
 00-0039309,Byron Murphy II,DT,SEA,16,1,4,0,0,0.0,0,0,0,0,0
 00-0039340,Laiatu Latu,DE,IND,16,2,0,1,1,1.0,1,0,0,0,0
 00-0039343,Kamari Lassiter,CB,HOU,16,4,4,0,0,0.0,0,0,2,0,0
@@ -9841,7 +9841,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,16,3,6,0,0,0.0,0,0,0,0,0
 00-0039840,Austin Booker,DE,CHI,16,4,3,0,0,0.5,1,0,0,0,0
 00-0039841,Cooper DeJean,CB,PHI,16,5,0,0,0,0.0,0,1,4,0,0
-00-0039846,Tykee Smith,DB,TB,16,2,2,0,0,0.0,1,0,1,0,0
+00-0039846,Tykee Smith,SAF,TB,16,2,2,0,0,0.0,1,0,1,0,0
 00-0039850,Edgerrin Cooper,LB,GB,16,2,1,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,16,1,3,0,0,0.5,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,16,1,5,1,0,0.0,0,0,0,0,0
@@ -9908,7 +9908,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040347,Johnathan Edwards,DB,IND,16,2,1,0,0,0.0,0,0,0,0,0
 00-0040369,Howard Cross III,DT,CIN,16,1,2,0,0,0.0,0,0,0,0,0
 00-0040371,Eric Gregory,DT,NE,16,0,1,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,16,4,2,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,16,4,2,0,0,0.0,0,0,0,0,0
 00-0040397,Jordan Clark,CB,NYJ,16,3,2,0,0,0.0,0,0,0,0,0
 00-0040409,Austin Brinkman,LS,HOU,16,0,1,0,0,0.0,0,0,0,0,0
 00-0040416,John Bullock,LB,TB,16,0,1,0,0,0.0,0,0,0,0,0
@@ -9941,7 +9941,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040706,Walter Nolen,DT,ARI,16,0,0,0,0,0.0,1,0,0,0,0
 00-0040708,Jihaad Campbell,LB,PHI,16,2,4,1,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,16,0,3,0,0,0.0,1,0,2,0,0
-00-0040711,CJ West,DT,SF,16,1,0,1,0,1.0,1,0,0,0,0
+00-0040711,C.J. West,DT,SF,16,1,0,1,0,1.0,1,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,16,3,1,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,16,0,1,0,0,0.0,0,0,0,0,0
 00-0040721,Alfred Collins,DT,SF,16,1,1,1,1,1.0,0,0,0,0,0
@@ -10015,7 +10015,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,17,1,3,0,1,0.0,0,0,0,0,0
 00-0033381,Adam Butler,DT,LV,17,0,1,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,17,8,2,2,0,0.0,0,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,17,3,4,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,17,3,4,0,0,0.0,0,0,0,0,0
 00-0033546,Dalvin Tomlinson,DE,ARI,17,1,1,1,0,1.0,1,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,17,1,0,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,17,2,2,0,0,0.0,0,0,0,0,0
@@ -10023,8 +10023,8 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033697,Michael Davis,CB,NO,17,0,1,0,0,0.0,0,0,0,0,0
 00-0033783,Ahkello Witherspoon,CB,LAR,17,0,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,17,0,2,0,0,0.0,0,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,17,1,0,0,0,0.0,1,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,17,1,0,1,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,17,1,0,0,0,0.0,1,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,17,1,0,1,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,17,1,2,0,0,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,17,3,1,1,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,17,2,0,2,0,2.0,2,0,0,0,0
@@ -10055,13 +10055,13 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034381,Josh Sweat,LB,ARI,17,0,1,0,0,0.0,0,0,0,0,0
 00-0034384,D.J. Reed,CB,DET,17,0,3,0,0,0.0,0,0,1,0,0
 00-0034391,Siran Neal,DB,SF,17,0,1,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,17,5,8,0,0,0.0,0,0,0,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,17,5,8,0,0,0.0,0,0,0,0,0
 00-0034431,Zaire Franklin,OLB,IND,17,1,4,0,0,0.0,0,0,0,0,0
 00-0034446,Jalen Davis,CB,CIN,17,2,1,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,17,4,2,0,0,0.0,0,0,1,0,0
 00-0034488,Tavierre Thomas,SAF,MIN,17,1,1,0,0,0.0,0,0,0,0,0
 00-0034639,Mike Ford,DB,ATL,17,1,1,0,0,0.0,0,0,0,0,0
-00-0034657,Matt Dickerson,DE,JAX,17,0,2,0,0,0.0,0,0,0,0,0
+00-0034657,Matt Dickerson,DT,JAX,17,0,2,0,0,0.0,0,0,0,0,0
 00-0034673,Tremaine Edmunds,MLB,CHI,17,7,2,0,0,0.0,0,0,0,0,0
 00-0034675,Jessie Bates,FS,ATL,17,4,3,0,0,0.0,0,1,1,1,0
 00-0034754,Oren Burks,ILB,CIN,17,0,1,0,0,0.0,0,0,0,0,0
@@ -10074,7 +10074,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034782,Harrison Phillips,DT,NYJ,17,2,3,0,0,0.0,1,0,0,0,0
 00-0034790,Derwin James,FS,LAC,17,4,4,0,0,0.0,0,1,1,0,0
 00-0034797,Jerome Baker,OLB,CLE,17,0,4,1,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,17,2,0,0,0,0.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,17,2,0,0,0,0.0,1,0,0,0,0
 00-0034810,Sebastian Joseph-Day,DT,TEN,17,0,1,0,0,0.0,1,0,0,0,0
 00-0034825,Arden Key,DE,TEN,17,1,1,1,0,0.0,0,0,0,0,0
 00-0034832,Bradley Chubb,OLB,MIA,17,2,1,2,1,2.0,2,0,0,0,0
@@ -10085,7 +10085,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034974,Julian Love,SAF,SEA,17,5,1,0,0,0.0,0,1,1,0,0
 00-0034987,E.J. Speed,LB,HOU,17,2,0,0,0,0.0,0,0,0,0,0
 00-0034993,Marcus Epps,SAF,PHI,17,8,1,1,0,0.0,0,0,0,0,0
-00-0035000,Quinton Bell,LB,MIA,17,0,2,0,0,0.0,0,0,0,0,0
+00-0035000,Quinton Bell,DE,MIA,17,0,2,0,0,0.0,0,0,0,0,0
 00-0035020,Demetrius Flannigan-Fowles,LB,NYG,17,3,2,1,0,1.0,0,0,0,0,0
 00-0035021,Ashton Dulin,WR,IND,17,1,1,0,0,0.0,0,0,0,0,0
 00-0035133,Keisean Nixon,DB,GB,17,3,4,0,0,0.0,0,0,1,0,0
@@ -10178,10 +10178,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036329,Ashtyn Davis,SAF,MIA,17,5,2,0,0,0.0,0,1,2,0,0
 00-0036332,Josiah Deguara,TE,ARI,17,0,2,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,17,3,0,2,0,2.0,4,0,0,0,0
-00-0036335,D.J. Wonnum,LB,CAR,17,1,0,1,0,1.0,1,0,1,0,0
+00-0036335,DJ Wonnum,DE,CAR,17,1,0,1,0,1.0,1,0,1,0,0
 00-0036337,James Lynch,DT,TEN,17,0,1,0,0,0.5,1,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,17,0,1,0,0,0.0,0,0,1,0,0
-00-0036341,Khalid Kareem,LB,ATL,17,1,1,1,0,0.0,1,0,0,0,0
+00-0036341,Khalid Kareem,DE,ATL,17,1,1,1,0,0.0,1,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,17,6,3,0,0,0.0,0,0,0,0,0
 00-0036356,Isaiah Simmons,SAF,CAR,17,1,0,0,0,0.0,0,0,0,0,0
 00-0036361,Trevon Diggs,CB,DAL,17,1,0,0,0,0.0,0,0,0,0,0
@@ -10319,7 +10319,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037633,Jacob Hummel,LB,BAL,17,0,1,0,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,HOU,17,1,0,0,0,0.0,0,0,0,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,17,1,0,1,0,0.0,0,0,1,0,0
-00-0037665,Sam Williams,LB,DAL,17,0,0,1,0,0.0,0,0,1,0,0
+00-0037665,Sam Williams,DE,DAL,17,0,0,1,0,0.0,0,0,1,0,0
 00-0037711,Jeremiah Pharms Jr.,DT,NE,17,0,1,0,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,17,0,1,0,0,0.0,0,0,3,0,0
 00-0037756,Travis Jones,DT,BAL,17,1,3,1,0,1.5,1,0,0,0,0
@@ -10328,7 +10328,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037811,Chad Muma,LB,NE,17,1,3,0,0,0.0,0,0,0,0,0
 00-0037813,Channing Tindall,LB,ARI,17,0,1,0,0,0.0,0,0,0,0,0
 00-0037815,Cameron Thomas,DE,CLE,17,1,3,0,0,0.0,0,0,0,0,0
-00-0037826,Drake Jackson,DE,WAS,17,0,1,0,0,0.0,0,0,0,0,0
+00-0037826,Drake Jackson,LB,WAS,17,0,1,0,0,0.0,0,0,0,0,0
 00-0037832,Kalia Davis,DT,SF,17,2,1,1,0,0.0,0,0,0,0,0
 00-0037839,Cobie Durant,CB,LAR,17,0,1,0,0,0.0,0,0,0,0,0
 00-0037842,Derion Kendrick,CB,LAR,17,1,0,0,0,0.0,0,0,0,0,0
@@ -10347,7 +10347,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038129,Cade Otton,TE,TB,17,2,0,0,0,0.0,0,0,0,0,0
 00-0038133,Boye Mafe,DE,SEA,17,1,1,1,0,1.0,1,0,0,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,17,3,5,0,0,0.0,0,0,1,0,0
-00-0038142,David Ojabo,LB,BAL,17,0,1,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,17,0,1,0,0,0.0,0,0,0,0,0
 00-0038359,Xavier Smith,WR,LAR,17,1,0,0,0,0.0,0,0,0,0,0
 00-0038366,Tanner Ingle,SAF,LAR,17,0,1,0,0,0.0,0,0,0,0,0
 00-0038386,Jalen Carter,DT,PHI,17,1,0,1,0,1.0,1,0,1,0,0
@@ -10419,7 +10419,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039041,Elijah Higgins,TE,ARI,17,1,0,0,0,0.0,0,0,0,0,0
 00-0039049,SirVocea Dennis,LB,TB,17,3,3,1,0,0.0,0,0,0,0,0
 00-0039054,Marte Mapu,LB,NE,17,2,0,0,0,0.0,0,0,1,0,0
-00-0039061,Desjuan Johnson,DE,LAR,17,0,2,0,0,0.0,0,0,0,0,0
+00-0039061,Desjuan Johnson,LB,LAR,17,0,2,0,0,0.0,0,0,0,0,0
 00-0039068,Yaya Diaby,LB,TB,17,2,4,2,0,1.0,1,0,0,0,0
 00-0039070,Gervon Dexter Sr.,DT,CHI,17,3,4,0,0,0.0,0,0,0,0,0
 00-0039108,Will Anderson Jr.,DE,HOU,17,1,1,2,0,0.5,1,0,0,0,0
@@ -10438,7 +10438,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039169,Devon Witherspoon,CB,SEA,17,3,1,0,0,0.0,0,0,1,0,0
 00-0039232,Nate Wiggins,CB,BAL,17,7,0,0,0,0.0,0,0,0,0,0
 00-0039234,T.J. Tampa,CB,BAL,17,1,2,0,0,0.0,0,0,0,0,0
-00-0039285,Jarius Monroe,SAF,NYJ,17,0,1,0,0,0.0,0,0,0,0,0
+00-0039285,Jarius Monroe,DB,NYJ,17,0,1,0,0,0.0,0,0,0,0,0
 00-0039289,Leonard Taylor III,DT,NE,17,1,3,0,0,0.0,0,0,0,0,0
 00-0039291,Eric Watts,DE,NYJ,17,2,0,0,0,0.0,0,0,0,0,0
 00-0039309,Byron Murphy II,DT,SEA,17,1,0,0,0,0.0,1,0,0,0,0
@@ -10472,7 +10472,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039681,Tyler Owens,DB,WAS,17,1,0,0,0,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,17,4,2,1,0,1.0,1,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,17,1,1,1,0,1.0,1,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,17,0,1,0,0,0.0,0,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,17,0,1,0,0,0.0,0,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,17,4,3,2,0,2.0,3,0,0,0,0
 00-0039741,Payton Wilson,LB,PIT,17,3,2,0,0,0.0,0,0,0,0,0
 00-0039746,Will Shipley,RB,PHI,17,2,1,0,0,0.0,0,0,0,0,0
@@ -10497,7 +10497,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039838,Calen Bullock,SAF,HOU,17,0,1,0,0,0.0,0,0,1,0,0
 00-0039840,Austin Booker,DE,CHI,17,1,2,1,0,1.0,1,0,2,0,0
 00-0039841,Cooper DeJean,CB,PHI,17,5,4,0,0,0.0,0,0,0,0,0
-00-0039846,Tykee Smith,DB,TB,17,1,0,0,0,0.0,0,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,17,1,0,0,0,0.0,0,0,0,0,0
 00-0039850,Edgerrin Cooper,LB,GB,17,4,6,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,17,2,3,1,0,0.0,1,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,17,1,4,0,0,0.0,0,0,0,0,0
@@ -10564,7 +10564,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040371,Eric Gregory,DT,NE,17,0,1,0,0,0.0,0,0,0,0,0
 00-0040372,Bralyn Lux,DB,CIN,17,2,1,0,0,0.0,0,0,0,0,0
 00-0040384,Elijah Simmons,DL,TB,17,1,1,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,17,0,1,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,17,0,1,0,0,0.0,0,0,0,0,0
 00-0040397,Jordan Clark,CB,NYJ,17,3,0,0,0,0.0,0,0,0,0,0
 00-0040404,Payton Page,DT,NYJ,17,4,0,1,0,0.0,0,0,0,0,0
 00-0040489,Greedy Vance,CB,LV,17,4,0,0,0,0.0,1,0,1,0,0
@@ -10594,7 +10594,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040708,Jihaad Campbell,LB,PHI,17,4,3,0,0,0.0,0,0,0,0,0
 00-0040709,Maxwell Hairston,CB,BUF,17,3,0,0,0,0.0,0,0,0,0,0
 00-0040710,Deone Walker,DT,BUF,17,2,1,1,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,17,1,0,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,17,1,0,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,17,1,0,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,17,2,2,0,0,0.0,0,0,0,0,0
 00-0040721,Alfred Collins,DT,SF,17,0,2,0,0,0.0,0,0,1,0,0
@@ -10633,7 +10633,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0031898,Alex Singleton,LB,DEN,18,3,4,0,0,0.0,0,0,1,0,0
 00-0031935,Preston Smith,DE,WAS,18,0,1,0,0,0.0,0,0,0,0,0
 00-0032146,Bud Dupree,OLB,LAC,18,0,0,0,0,0.0,1,0,0,0,0
-00-0032164,Arik Armstead,DE,JAX,18,0,1,0,0,0.0,0,0,0,0,0
+00-0032164,Arik Armstead,DT,JAX,18,0,1,0,0,0.0,0,0,0,0,0
 00-0032387,Jarran Reed,DT,SEA,18,2,0,1,0,1.0,2,0,0,0,0
 00-0032392,Austin Hooper,TE,NE,18,1,0,0,0,0.0,0,0,0,0,0
 00-0032442,Elandon Roberts,OLB,LV,18,3,1,0,0,0.0,0,0,0,0,0
@@ -10663,14 +10663,14 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0033336,Eric Wilson,LB,MIN,18,3,6,1,0,0.0,1,0,0,0,0
 00-0033357,Taysom Hill,TE,NO,18,2,0,0,0,0.0,0,0,0,0,0
 00-0033393,Kenny Moore II,CB,IND,18,0,1,0,0,0.0,1,0,0,0,0
-00-0033523,Jonathan Allen,DE,MIN,18,1,2,0,0,0.0,0,0,0,0,0
+00-0033523,Jonathan Allen,DT,MIN,18,1,2,0,0,0.0,0,0,0,0,0
 00-0033548,Chidobe Awuzie,CB,BAL,18,6,1,0,0,0.0,0,0,0,0,0
 00-0033551,Rasul Douglas,CB,MIA,18,2,1,0,0,0.0,0,0,1,0,0
 00-0033783,Ahkello Witherspoon,CB,LAR,18,0,0,0,0,0.0,0,1,1,0,0
 00-0033854,Dare Ogunbowale,RB,HOU,18,0,1,0,0,0.0,0,0,0,0,0
 00-0033860,Davon Godchaux,DT,NO,18,0,0,0,0,0.0,1,0,0,0,0
-00-0033868,Myles Garrett,DE,CLE,18,1,0,1,0,1.0,2,0,0,0,0
-00-0033870,Solomon Thomas,DE,DAL,18,0,1,0,0,0.0,0,0,0,0,0
+00-0033868,Myles Garrett,LB,CLE,18,1,0,1,0,1.0,2,0,0,0,0
+00-0033870,Solomon Thomas,DT,DAL,18,0,1,0,0,0.0,0,0,0,0,0
 00-0033872,Jamal Adams,LB,LV,18,4,0,0,1,0.0,0,0,0,0,0
 00-0033875,Haason Reddick,OLB,TB,18,1,1,0,0,0.0,0,0,0,0,0
 00-0033876,Derek Barnett,DE,HOU,18,2,2,1,0,0.0,2,0,0,0,0
@@ -10704,14 +10704,14 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034384,D.J. Reed,CB,DET,18,1,1,0,0,0.0,0,0,0,0,0
 00-0034386,Justin Watson,WR,HOU,18,0,1,0,0,0.0,0,0,0,0,0
 00-0034391,Siran Neal,DB,SF,18,2,0,0,0,0.0,0,0,0,0,0
-00-0034413,Foye Oluokun,LB,JAX,18,3,5,0,0,0.0,0,0,1,0,0
+00-0034413,Foyesade Oluokun,LB,JAX,18,3,5,0,0,0.0,0,0,1,0,0
 00-0034431,Zaire Franklin,OLB,IND,18,6,5,2,0,0.0,0,0,0,0,0
 00-0034446,Jalen Davis,CB,CIN,18,1,3,0,0,0.0,0,0,0,0,0
 00-0034465,Jeremy Reaves,DB,WAS,18,6,1,0,0,0.0,0,1,2,0,0
 00-0034473,Dennis Gardeck,LB,JAX,18,1,0,0,0,0.0,0,0,0,0,0
 00-0034488,Tavierre Thomas,SAF,MIN,18,2,0,0,0,0.0,0,0,0,0,0
 00-0034639,Mike Ford,DB,ATL,18,2,0,0,0,0.0,0,0,0,0,0
-00-0034657,Matt Dickerson,DE,JAX,18,0,1,0,0,0.0,1,0,0,0,0
+00-0034657,Matt Dickerson,DT,JAX,18,0,1,0,0,0.0,1,0,0,0,0
 00-0034673,Tremaine Edmunds,MLB,CHI,18,7,1,0,0,0.0,0,0,0,0,0
 00-0034675,Jessie Bates,FS,ATL,18,2,1,0,0,0.0,0,0,0,0,0
 00-0034754,Oren Burks,ILB,CIN,18,1,0,0,0,0.0,0,0,0,0,0
@@ -10721,7 +10721,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034782,Harrison Phillips,DT,NYJ,18,2,2,1,0,0.0,0,0,0,0,0
 00-0034797,Jerome Baker,OLB,CLE,18,1,4,0,1,0.0,0,0,0,0,0
 00-0034798,Durham Smythe,TE,CHI,18,1,0,0,0,0.0,0,0,0,0,0
-00-0034800,B.J. Hill,DE,CIN,18,4,4,1,0,1.0,1,0,0,0,0
+00-0034800,B.J. Hill,DT,CIN,18,4,4,1,0,1.0,1,0,0,0,0
 00-0034801,Josh Woods,LB,ATL,18,1,0,0,0,0.0,0,0,0,0,0
 00-0034818,Derrick Nnadi,NT,KC,18,4,0,0,0,0.0,0,0,0,0,0
 00-0034832,Bradley Chubb,OLB,MIA,18,1,0,0,0,0.0,2,0,0,0,0
@@ -10730,7 +10730,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0034966,D'Angelo Ross,CB,CLE,18,3,3,0,0,0.0,0,0,2,0,0
 00-0034968,Darnell Savage,SAF,BUF,18,0,2,0,0,0.0,0,0,1,0,0
 00-0034987,E.J. Speed,LB,HOU,18,1,5,0,0,0.0,0,0,0,0,0
-00-0035000,Quinton Bell,LB,MIA,18,0,3,0,0,0.0,0,0,0,0,0
+00-0035000,Quinton Bell,DE,MIA,18,0,3,0,0,0.0,0,0,0,0,0
 00-0035020,Demetrius Flannigan-Fowles,LB,NYG,18,0,3,0,0,0.0,0,0,0,0,0
 00-0035021,Ashton Dulin,WR,IND,18,0,1,0,0,0.0,0,0,0,0,0
 00-0035133,Keisean Nixon,DB,GB,18,1,0,0,0,0.0,0,0,0,0,0
@@ -10820,10 +10820,10 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0036323,Patrick Queen,LB,PIT,18,1,0,0,0,0.0,0,0,0,0,0
 00-0036329,Ashtyn Davis,SAF,MIA,18,2,2,0,0,0.0,0,0,0,0,0
 00-0036333,Alex Highsmith,LB,PIT,18,2,0,2,0,1.0,1,0,1,0,0
-00-0036335,D.J. Wonnum,LB,CAR,18,4,1,0,0,0.0,0,0,0,0,0
+00-0036335,DJ Wonnum,DE,CAR,18,4,1,0,0,0.0,0,0,0,0,0
 00-0036337,James Lynch,DT,TEN,18,1,1,0,0,0.0,0,0,0,0,0
 00-0036338,Troy Dye,LB,LAC,18,2,0,1,0,0.0,0,0,1,0,0
-00-0036341,Khalid Kareem,LB,ATL,18,0,2,0,0,0.0,0,0,0,0,0
+00-0036341,Khalid Kareem,DE,ATL,18,0,2,0,0,0.0,0,0,0,0,0
 00-0036349,Kam Curl,SAF,LAR,18,2,3,0,0,0.0,0,0,1,0,0
 00-0036361,Trevon Diggs,CB,GB,18,2,0,0,0,0.0,0,0,0,0,0
 00-0036362,Willie Gay Jr.,LB,MIA,18,1,1,0,0,0.0,0,0,0,0,0
@@ -10951,7 +10951,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037633,Jacob Hummel,LB,BAL,18,1,0,0,0,0.0,0,0,0,0,0
 00-0037661,Ja'Marcus Ingram,CB,HOU,18,1,1,0,0,0.0,0,0,2,0,0
 00-0037663,Jermaine Johnson II,DE,NYJ,18,1,1,0,0,0.0,0,0,0,0,0
-00-0037665,Sam Williams,LB,DAL,18,2,6,1,0,0.0,0,0,0,0,0
+00-0037665,Sam Williams,DE,DAL,18,2,6,1,0,0.0,0,0,0,0,0
 00-0037743,Daxton Hill,DB,CIN,18,4,0,0,0,0.0,0,0,0,0,0
 00-0037752,Tycen Anderson,SAF,CIN,18,1,0,0,0,0.0,0,0,1,0,0
 00-0037756,Travis Jones,DT,BAL,18,1,4,1,0,1.0,1,0,0,0,0
@@ -10959,7 +10959,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0037804,Zachary Carter,DT,ARI,18,1,2,0,0,0.0,0,0,0,0,0
 00-0037815,Cameron Thomas,DE,CLE,18,2,1,0,0,0.0,0,0,0,0,0
 00-0037823,Christian Harris,LB,HOU,18,0,2,0,0,0.0,0,0,0,0,0
-00-0037826,Drake Jackson,DE,WAS,18,0,1,0,0,0.0,0,0,0,0,0
+00-0037826,Drake Jackson,LB,WAS,18,0,1,0,0,0.0,0,0,0,0,0
 00-0037830,Samuel Womack,CB,NYJ,18,4,3,0,0,0.0,0,0,1,0,0
 00-0037839,Cobie Durant,CB,LAR,18,1,0,0,0,0.0,0,0,0,0,0
 00-0037842,Derion Kendrick,CB,LAR,18,1,0,0,0,0.0,0,0,0,0,0
@@ -10975,7 +10975,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0038127,Logan Hall,DE,TB,18,0,1,0,0,0.0,0,0,0,0,0
 00-0038133,Boye Mafe,DE,SEA,18,2,1,0,0,0.0,0,0,1,0,0
 00-0038135,Jaquan Brisker,SAF,CHI,18,5,3,0,0,0.0,0,0,2,0,0
-00-0038142,David Ojabo,LB,BAL,18,1,0,0,0,0.0,0,0,0,0,0
+00-0038142,David Ojabo,DE,BAL,18,1,0,0,0,0.0,0,0,0,0,0
 00-0038348,Josh Butler,DB,DAL,18,3,2,0,0,0.0,0,0,0,0,0
 00-0038359,Xavier Smith,WR,LAR,18,1,0,0,0,0.0,0,0,0,0,0
 00-0038366,Tanner Ingle,SAF,LAR,18,1,0,0,0,0.0,0,0,0,0,0
@@ -11049,7 +11049,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039047,Derick Hall,LB,SEA,18,1,0,1,0,1.0,3,0,0,0,0
 00-0039049,SirVocea Dennis,LB,TB,18,2,0,1,0,0.0,0,0,0,0,0
 00-0039054,Marte Mapu,LB,NE,18,1,1,0,0,0.0,0,0,0,0,0
-00-0039061,Desjuan Johnson,DE,LAR,18,3,0,2,0,2.0,4,0,0,0,0
+00-0039061,Desjuan Johnson,LB,LAR,18,3,0,2,0,2.0,4,0,0,0,0
 00-0039062,Jonathan Mingo,WR,DAL,18,0,1,0,0,0.0,0,0,0,0,0
 00-0039063,Calijah Kancey,DT,TB,18,0,0,0,0,0.0,1,0,0,0,0
 00-0039068,Yaya Diaby,LB,TB,18,2,1,1,0,0.0,0,0,0,0,0
@@ -11088,7 +11088,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039369,Cam Hart,CB,LAC,18,3,1,0,0,0.0,0,0,0,0,0
 00-0039370,JD Bertrand,LB,ATL,18,1,2,0,0,0.0,0,0,1,0,0
 00-0039371,Kris Abrams-Draine,CB,DEN,18,3,0,0,0,0.0,0,0,0,0,0
-00-0039373,Audric Estimé,RB,NO,18,1,0,0,0,0.0,0,0,0,0,0
+00-0039373,Audric Estime,RB,NO,18,1,0,0,0,0.0,0,0,0,0,0
 00-0039374,Tommy Eichenberg,LB,LV,18,4,2,0,0,0.0,0,0,1,0,0
 00-0039380,Chau Smith-Wade,CB,CAR,18,3,1,0,0,0.0,0,0,0,0,0
 00-0039383,Jaylin Simpson,CB,GB,18,5,3,0,0,0.0,0,0,0,0,0
@@ -11114,9 +11114,9 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039637,Maema Njongmeta,LB,CAR,18,1,0,0,1,0.0,0,0,0,0,0
 00-0039692,Dell Pettus,SAF,NE,18,1,0,0,0,0.0,0,0,0,0,0
 00-0039718,Bo Richter,LB,MIN,18,1,0,0,0,0.0,0,0,1,0,0
-00-0039720,Taki Taimani,DL,MIN,18,0,1,0,0,0.0,0,0,0,0,0
+00-0039720,Taki Taimani,DT,MIN,18,0,1,0,0,0.0,0,0,0,0,0
 00-0039733,Ruke Orhorhoro,DT,ATL,18,0,1,0,0,0.0,0,0,0,0,0
-00-0039734,Braden Fiske,DT,LAR,18,1,0,1,0,1.0,3,0,0,0,0
+00-0039734,Braden Fiske,DE,LAR,18,1,0,1,0,1.0,3,0,0,0,0
 00-0039740,Jalyx Hunt,LB,PHI,18,2,0,0,0,0.0,0,1,1,0,0
 00-0039741,Payton Wilson,LB,PIT,18,1,2,0,0,0.0,0,0,0,0,0
 00-0039749,Tyler Davis,DE,LAR,18,0,0,0,0,0.0,1,0,0,0,0
@@ -11141,7 +11141,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0039835,Justin Eboigbe,DT,LAC,18,2,0,2,0,2.0,2,0,0,0,0
 00-0039838,Calen Bullock,SAF,HOU,18,2,1,0,0,0.0,0,0,0,0,0
 00-0039840,Austin Booker,DE,CHI,18,0,3,0,0,0.0,0,0,1,0,0
-00-0039846,Tykee Smith,DB,TB,18,4,1,0,0,0.0,0,0,0,0,0
+00-0039846,Tykee Smith,SAF,TB,18,4,1,0,0,0.0,0,0,0,0,0
 00-0039852,Jared Verse,DE,LAR,18,3,0,1,0,1.0,2,0,0,0,0
 00-0039854,Darius Robinson,DL,ARI,18,2,2,1,0,0.0,1,0,0,0,0
 00-0039858,Cedric Gray,LB,TEN,18,3,5,0,0,0.0,0,0,0,0,0
@@ -11210,7 +11210,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040347,Johnathan Edwards,DB,IND,18,0,1,0,0,0.0,0,0,0,0,0
 00-0040362,Keonta Jenkins,LB,BUF,18,3,2,0,0,0.0,0,0,0,0,0
 00-0040371,Eric Gregory,DT,NE,18,0,2,0,0,0.0,0,0,0,0,0
-00-0040396,Dean Clark,SAF,NYJ,18,1,0,0,0,0.0,0,0,0,0,0
+00-0040396,Dean Clark,DB,NYJ,18,1,0,0,0,0.0,0,0,0,0,0
 00-0040404,Payton Page,DT,NYJ,18,0,1,0,0,0.0,0,0,0,0,0
 00-0040411,Alijah Huzzie,CB,HOU,18,3,1,0,0,0.0,0,1,1,0,0
 00-0040431,Dalen Cambre,WR,NYG,18,1,1,0,0,0.0,0,0,0,0,0
@@ -11224,7 +11224,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040578,James Pearce Jr.,DE,ATL,18,2,1,2,0,2.0,2,0,0,0,0
 00-0040580,Josaiah Stewart,LB,LAR,18,1,0,1,1,1.0,1,0,0,0,0
 00-0040582,Arian Smith,WR,NYJ,18,1,0,0,0,0.0,0,0,0,0,0
-00-0040604,Jahfari Harvey,DE,LV,18,0,1,0,0,0.0,0,0,1,0,0
+00-0040604,Jahfari Harvey,LB,LV,18,0,1,0,0,0.0,0,0,1,0,0
 00-0040613,Shaun Dolac,LB,LAR,18,1,0,0,0,0.0,0,0,0,0,0
 00-0040634,Jordan Turner,LB,DEN,18,0,1,0,0,0.0,1,0,0,0,0
 00-0040640,Ashton Gillotte,DE,KC,18,1,1,1,0,0.0,1,0,0,0,0
@@ -11242,7 +11242,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040694,Darius Alexander,DT,NYG,18,2,2,0,0,0.0,0,0,0,0,0
 00-0040708,Jihaad Campbell,LB,PHI,18,6,4,0,0,0.0,0,0,1,0,0
 00-0040709,Maxwell Hairston,CB,BUF,18,2,1,0,0,0.0,0,0,0,0,0
-00-0040711,CJ West,DT,SF,18,1,2,0,0,0.0,0,0,0,0,0
+00-0040711,C.J. West,DT,SF,18,1,2,0,0,0.0,0,0,0,0,0
 00-0040716,Craig Woodson,SAF,NE,18,2,2,0,0,0.0,0,0,0,0,0
 00-0040720,Jahdae Barron,CB,DEN,18,3,1,0,0,0.0,0,0,1,0,0
 00-0040721,Alfred Collins,DT,SF,18,1,2,0,0,0.0,0,0,1,0,0
@@ -11252,7 +11252,7 @@ player_id,player_display_name,position,team,week,def_tackles_solo,def_tackle_ass
 00-0040729,Jack Bech,WR,LV,18,1,0,0,0,0.0,0,0,0,0,0
 00-0040733,Nick Emmanwori,SAF,SEA,18,4,3,1,0,0.0,1,0,0,0,0
 00-0040738,Demetrius Knight Jr.,LB,CIN,18,2,1,0,0,1.0,1,0,1,0,0
-00-0040744,Jaylahn Tuimolaou,DE,IND,18,0,1,0,0,0.0,0,0,0,0,0
+00-0040744,Jaylahn Tuimoloau,DE,IND,18,0,1,0,0,0.0,0,0,0,0,0
 00-0040746,Nic Scourton,LB,CAR,18,2,3,0,0,0.5,1,0,0,0,0
 00-0040747,Benjamin Morrison,CB,TB,18,1,1,0,0,0.0,0,0,0,0,0
 00-0040756,Shemar Stewart,DE,CIN,18,0,1,0,0,0.0,2,0,1,0,0
