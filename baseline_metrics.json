@@ -5,10 +5,10 @@
     "decay": 0.35,
     "ppg_blend_weight": 0.45,
     "ppg_baseline_games": {
-      "QB": 15,
-      "RB": 15,
-      "WR": 15,
-      "TE": 16
+      "QB": 13,
+      "RB": 13.5,
+      "WR": 13.5,
+      "TE": 14.4
     },
     "min_games_by_pos": {
       "QB": 12,
@@ -26,309 +26,309 @@
   ],
   "per_season": {
     "2021": {
-      "top24_hit_rate": 0.375,
-      "top50_hit_rate": 0.6,
+      "top24_hit_rate": 0.333,
+      "top50_hit_rate": 0.54,
       "overall": {
-        "n": 314,
-        "spearman_vor_rank": 0.6059,
-        "mean_abs_rank_error": 60.49,
-        "mean_signed_bias_pts": 29.01,
-        "mean_abs_error_pts": 57.61,
-        "rmse_pts": 72.89,
-        "mean_proj_vor_minus_actual_vor": 22.56
+        "n": 315,
+        "spearman_vor_rank": 0.6075,
+        "mean_abs_rank_error": 61.73,
+        "mean_signed_bias_pts": 23.45,
+        "mean_abs_error_pts": 55.4,
+        "rmse_pts": 70.81,
+        "mean_proj_vor_minus_actual_vor": 16.98
       },
       "by_position": {
         "QB": {
           "n": 23,
-          "spearman_vor_rank": 0.5939,
-          "mean_abs_rank_error": 4.35,
-          "mean_signed_bias_pts": 15.64,
-          "mean_abs_error_pts": 62.52,
-          "rmse_pts": 81.08,
-          "mean_proj_vor_minus_actual_vor": -2.0
+          "spearman_vor_rank": 0.5998,
+          "mean_abs_rank_error": 4.57,
+          "mean_signed_bias_pts": -19.61,
+          "mean_abs_error_pts": 56.82,
+          "rmse_pts": 76.98,
+          "mean_proj_vor_minus_actual_vor": -37.25
         },
         "RB": {
-          "n": 89,
-          "spearman_vor_rank": 0.6038,
-          "mean_abs_rank_error": 17.81,
-          "mean_signed_bias_pts": 33.02,
-          "mean_abs_error_pts": 62.82,
-          "rmse_pts": 76.58,
-          "mean_proj_vor_minus_actual_vor": 21.92
+          "n": 90,
+          "spearman_vor_rank": 0.6098,
+          "mean_abs_rank_error": 18.29,
+          "mean_signed_bias_pts": 27.96,
+          "mean_abs_error_pts": 60.53,
+          "rmse_pts": 74.0,
+          "mean_proj_vor_minus_actual_vor": 16.86
         },
         "TE": {
           "n": 65,
-          "spearman_vor_rank": 0.6865,
-          "mean_abs_rank_error": 11.08,
-          "mean_signed_bias_pts": 21.72,
-          "mean_abs_error_pts": 40.6,
-          "rmse_pts": 51.17,
-          "mean_proj_vor_minus_actual_vor": 10.72
+          "spearman_vor_rank": 0.7001,
+          "mean_abs_rank_error": 10.78,
+          "mean_signed_bias_pts": 19.22,
+          "mean_abs_error_pts": 38.74,
+          "rmse_pts": 49.47,
+          "mean_proj_vor_minus_actual_vor": 8.22
         },
         "WR": {
           "n": 137,
-          "spearman_vor_rank": 0.6019,
-          "mean_abs_rank_error": 25.64,
-          "mean_signed_bias_pts": 32.11,
-          "mean_abs_error_pts": 61.46,
-          "rmse_pts": 77.6,
-          "mean_proj_vor_minus_actual_vor": 32.71
+          "spearman_vor_rank": 0.6108,
+          "mean_abs_rank_error": 25.52,
+          "mean_signed_bias_pts": 29.71,
+          "mean_abs_error_pts": 59.69,
+          "rmse_pts": 76.0,
+          "mean_proj_vor_minus_actual_vor": 30.31
         }
       }
     },
     "2022": {
-      "top24_hit_rate": 0.375,
-      "top50_hit_rate": 0.6,
+      "top24_hit_rate": 0.333,
+      "top50_hit_rate": 0.64,
       "overall": {
-        "n": 320,
-        "spearman_vor_rank": 0.6432,
-        "mean_abs_rank_error": 61.07,
-        "mean_signed_bias_pts": 29.04,
-        "mean_abs_error_pts": 55.96,
-        "rmse_pts": 67.16,
-        "mean_proj_vor_minus_actual_vor": 16.87
+        "n": 317,
+        "spearman_vor_rank": 0.6591,
+        "mean_abs_rank_error": 58.01,
+        "mean_signed_bias_pts": 23.76,
+        "mean_abs_error_pts": 53.29,
+        "rmse_pts": 64.47,
+        "mean_proj_vor_minus_actual_vor": 11.62
       },
       "by_position": {
         "QB": {
           "n": 30,
-          "spearman_vor_rank": 0.4398,
-          "mean_abs_rank_error": 7.27,
-          "mean_signed_bias_pts": 33.46,
-          "mean_abs_error_pts": 77.77,
-          "rmse_pts": 90.17,
-          "mean_proj_vor_minus_actual_vor": 15.12
+          "spearman_vor_rank": 0.5051,
+          "mean_abs_rank_error": 6.67,
+          "mean_signed_bias_pts": 1.57,
+          "mean_abs_error_pts": 68.15,
+          "rmse_pts": 81.72,
+          "mean_proj_vor_minus_actual_vor": -16.77
         },
         "RB": {
-          "n": 91,
-          "spearman_vor_rank": 0.7017,
-          "mean_abs_rank_error": 16.03,
-          "mean_signed_bias_pts": 38.27,
-          "mean_abs_error_pts": 64.02,
-          "rmse_pts": 75.3,
-          "mean_proj_vor_minus_actual_vor": 30.97
+          "n": 90,
+          "spearman_vor_rank": 0.7159,
+          "mean_abs_rank_error": 15.46,
+          "mean_signed_bias_pts": 33.94,
+          "mean_abs_error_pts": 61.52,
+          "rmse_pts": 72.9,
+          "mean_proj_vor_minus_actual_vor": 26.64
         },
         "TE": {
-          "n": 66,
-          "spearman_vor_rank": 0.7037,
-          "mean_abs_rank_error": 11.33,
-          "mean_signed_bias_pts": 19.69,
-          "mean_abs_error_pts": 38.23,
-          "rmse_pts": 45.7,
-          "mean_proj_vor_minus_actual_vor": -10.81
+          "n": 65,
+          "spearman_vor_rank": 0.7176,
+          "mean_abs_rank_error": 11.17,
+          "mean_signed_bias_pts": 18.02,
+          "mean_abs_error_pts": 37.0,
+          "rmse_pts": 44.55,
+          "mean_proj_vor_minus_actual_vor": -12.48
         },
         "WR": {
-          "n": 133,
-          "spearman_vor_rank": 0.7052,
-          "mean_abs_rank_error": 23.08,
-          "mean_signed_bias_pts": 26.36,
-          "mean_abs_error_pts": 54.32,
-          "rmse_pts": 64.06,
-          "mean_proj_vor_minus_actual_vor": 21.36
+          "n": 132,
+          "spearman_vor_rank": 0.7147,
+          "mean_abs_rank_error": 22.64,
+          "mean_signed_bias_pts": 24.7,
+          "mean_abs_error_pts": 52.32,
+          "rmse_pts": 62.14,
+          "mean_proj_vor_minus_actual_vor": 19.7
         }
       }
     },
     "2023": {
-      "top24_hit_rate": 0.583,
-      "top50_hit_rate": 0.58,
+      "top24_hit_rate": 0.542,
+      "top50_hit_rate": 0.56,
       "overall": {
         "n": 306,
-        "spearman_vor_rank": 0.6033,
-        "mean_abs_rank_error": 60.91,
-        "mean_signed_bias_pts": 28.37,
-        "mean_abs_error_pts": 56.76,
-        "rmse_pts": 72.07,
-        "mean_proj_vor_minus_actual_vor": 30.63
+        "spearman_vor_rank": 0.6113,
+        "mean_abs_rank_error": 59.97,
+        "mean_signed_bias_pts": 23.95,
+        "mean_abs_error_pts": 54.18,
+        "rmse_pts": 68.57,
+        "mean_proj_vor_minus_actual_vor": 25.97
       },
       "by_position": {
         "QB": {
-          "n": 24,
-          "spearman_vor_rank": 0.604,
-          "mean_abs_rank_error": 4.96,
-          "mean_signed_bias_pts": 68.22,
-          "mean_abs_error_pts": 91.99,
-          "rmse_pts": 116.75,
-          "mean_proj_vor_minus_actual_vor": 40.76
+          "n": 25,
+          "spearman_vor_rank": 0.4662,
+          "mean_abs_rank_error": 5.6,
+          "mean_signed_bias_pts": 28.24,
+          "mean_abs_error_pts": 88.48,
+          "rmse_pts": 103.64,
+          "mean_proj_vor_minus_actual_vor": 0.78
         },
         "RB": {
-          "n": 83,
-          "spearman_vor_rank": 0.5229,
-          "mean_abs_rank_error": 17.96,
-          "mean_signed_bias_pts": 26.4,
-          "mean_abs_error_pts": 68.32,
-          "rmse_pts": 82.98,
-          "mean_proj_vor_minus_actual_vor": 37.8
+          "n": 81,
+          "spearman_vor_rank": 0.5416,
+          "mean_abs_rank_error": 17.14,
+          "mean_signed_bias_pts": 23.67,
+          "mean_abs_error_pts": 65.66,
+          "rmse_pts": 81.5,
+          "mean_proj_vor_minus_actual_vor": 35.07
         },
         "TE": {
-          "n": 72,
-          "spearman_vor_rank": 0.709,
-          "mean_abs_rank_error": 12.4,
-          "mean_signed_bias_pts": 20.24,
-          "mean_abs_error_pts": 39.62,
-          "rmse_pts": 47.95,
-          "mean_proj_vor_minus_actual_vor": -6.24
+          "n": 73,
+          "spearman_vor_rank": 0.7151,
+          "mean_abs_rank_error": 12.47,
+          "mean_signed_bias_pts": 20.45,
+          "mean_abs_error_pts": 37.78,
+          "rmse_pts": 46.64,
+          "mean_proj_vor_minus_actual_vor": -6.03
         },
         "WR": {
           "n": 127,
-          "spearman_vor_rank": 0.7542,
-          "mean_abs_rank_error": 19.82,
-          "mean_signed_bias_pts": 26.74,
-          "mean_abs_error_pts": 52.26,
-          "rmse_pts": 64.32,
-          "mean_proj_vor_minus_actual_vor": 44.94
+          "spearman_vor_rank": 0.7679,
+          "mean_abs_rank_error": 19.2,
+          "mean_signed_bias_pts": 25.31,
+          "mean_abs_error_pts": 49.54,
+          "rmse_pts": 61.05,
+          "mean_proj_vor_minus_actual_vor": 43.51
         }
       }
     },
     "2024": {
-      "top24_hit_rate": 0.375,
+      "top24_hit_rate": 0.25,
       "top50_hit_rate": 0.56,
       "overall": {
-        "n": 321,
-        "spearman_vor_rank": 0.6495,
-        "mean_abs_rank_error": 61.07,
-        "mean_signed_bias_pts": 17.27,
-        "mean_abs_error_pts": 52.88,
-        "rmse_pts": 67.49,
-        "mean_proj_vor_minus_actual_vor": 17.9
+        "n": 324,
+        "spearman_vor_rank": 0.67,
+        "mean_abs_rank_error": 59.96,
+        "mean_signed_bias_pts": 14.42,
+        "mean_abs_error_pts": 51.58,
+        "rmse_pts": 66.06,
+        "mean_proj_vor_minus_actual_vor": 15.07
       },
       "by_position": {
         "QB": {
-          "n": 23,
-          "spearman_vor_rank": 0.6133,
-          "mean_abs_rank_error": 4.22,
-          "mean_signed_bias_pts": 41.3,
-          "mean_abs_error_pts": 79.37,
-          "rmse_pts": 98.32,
-          "mean_proj_vor_minus_actual_vor": 34.32
+          "n": 24,
+          "spearman_vor_rank": 0.6478,
+          "mean_abs_rank_error": 4.25,
+          "mean_signed_bias_pts": 15.62,
+          "mean_abs_error_pts": 73.92,
+          "rmse_pts": 91.74,
+          "mean_proj_vor_minus_actual_vor": 8.64
         },
         "RB": {
-          "n": 84,
-          "spearman_vor_rank": 0.699,
-          "mean_abs_rank_error": 13.73,
-          "mean_signed_bias_pts": 12.11,
-          "mean_abs_error_pts": 55.51,
-          "rmse_pts": 73.71,
-          "mean_proj_vor_minus_actual_vor": 18.91
+          "n": 85,
+          "spearman_vor_rank": 0.7218,
+          "mean_abs_rank_error": 13.39,
+          "mean_signed_bias_pts": 11.62,
+          "mean_abs_error_pts": 55.0,
+          "rmse_pts": 72.2,
+          "mean_proj_vor_minus_actual_vor": 18.42
         },
         "TE": {
           "n": 74,
-          "spearman_vor_rank": 0.6535,
-          "mean_abs_rank_error": 13.35,
-          "mean_signed_bias_pts": 13.88,
-          "mean_abs_error_pts": 37.67,
-          "rmse_pts": 46.58,
-          "mean_proj_vor_minus_actual_vor": -10.72
+          "spearman_vor_rank": 0.6773,
+          "mean_abs_rank_error": 13.16,
+          "mean_signed_bias_pts": 12.53,
+          "mean_abs_error_pts": 36.22,
+          "rmse_pts": 46.08,
+          "mean_proj_vor_minus_actual_vor": -12.07
         },
         "WR": {
-          "n": 140,
-          "spearman_vor_rank": 0.6722,
-          "mean_abs_rank_error": 26.81,
-          "mean_signed_bias_pts": 18.22,
-          "mean_abs_error_pts": 55.0,
-          "rmse_pts": 66.69,
-          "mean_proj_vor_minus_actual_vor": 29.72
+          "n": 141,
+          "spearman_vor_rank": 0.6892,
+          "mean_abs_rank_error": 26.3,
+          "mean_signed_bias_pts": 16.89,
+          "mean_abs_error_pts": 53.78,
+          "rmse_pts": 65.85,
+          "mean_proj_vor_minus_actual_vor": 28.39
         }
       }
     },
     "2025": {
-      "top24_hit_rate": 0.458,
-      "top50_hit_rate": 0.56,
+      "top24_hit_rate": 0.417,
+      "top50_hit_rate": 0.52,
       "overall": {
         "n": 305,
-        "spearman_vor_rank": 0.6768,
-        "mean_abs_rank_error": 52.75,
-        "mean_signed_bias_pts": 25.92,
-        "mean_abs_error_pts": 52.76,
-        "rmse_pts": 67.89,
-        "mean_proj_vor_minus_actual_vor": 19.18
+        "spearman_vor_rank": 0.6793,
+        "mean_abs_rank_error": 52.89,
+        "mean_signed_bias_pts": 21.42,
+        "mean_abs_error_pts": 51.18,
+        "rmse_pts": 65.78,
+        "mean_proj_vor_minus_actual_vor": 14.67
       },
       "by_position": {
         "QB": {
           "n": 23,
-          "spearman_vor_rank": 0.167,
-          "mean_abs_rank_error": 6.17,
-          "mean_signed_bias_pts": 29.42,
-          "mean_abs_error_pts": 74.14,
-          "rmse_pts": 99.05,
-          "mean_proj_vor_minus_actual_vor": 13.34
+          "spearman_vor_rank": 0.2085,
+          "mean_abs_rank_error": 5.96,
+          "mean_signed_bias_pts": -3.34,
+          "mean_abs_error_pts": 74.1,
+          "rmse_pts": 91.82,
+          "mean_proj_vor_minus_actual_vor": -19.42
         },
         "RB": {
-          "n": 77,
-          "spearman_vor_rank": 0.7036,
-          "mean_abs_rank_error": 12.84,
-          "mean_signed_bias_pts": 24.09,
-          "mean_abs_error_pts": 58.56,
-          "rmse_pts": 72.88,
-          "mean_proj_vor_minus_actual_vor": 13.89
+          "n": 78,
+          "spearman_vor_rank": 0.7185,
+          "mean_abs_rank_error": 12.78,
+          "mean_signed_bias_pts": 22.31,
+          "mean_abs_error_pts": 56.37,
+          "rmse_pts": 71.32,
+          "mean_proj_vor_minus_actual_vor": 12.11
         },
         "TE": {
           "n": 74,
-          "spearman_vor_rank": 0.7466,
-          "mean_abs_rank_error": 12.34,
-          "mean_signed_bias_pts": 16.31,
-          "mean_abs_error_pts": 37.78,
-          "rmse_pts": 45.85,
-          "mean_proj_vor_minus_actual_vor": 11.41
+          "spearman_vor_rank": 0.7583,
+          "mean_abs_rank_error": 12.2,
+          "mean_signed_bias_pts": 15.19,
+          "mean_abs_error_pts": 37.03,
+          "rmse_pts": 45.47,
+          "mean_proj_vor_minus_actual_vor": 10.29
         },
         "WR": {
-          "n": 131,
-          "spearman_vor_rank": 0.6919,
-          "mean_abs_rank_error": 22.3,
-          "mean_signed_bias_pts": 31.81,
-          "mean_abs_error_pts": 54.06,
-          "rmse_pts": 68.55,
-          "mean_proj_vor_minus_actual_vor": 27.71
+          "n": 130,
+          "spearman_vor_rank": 0.7077,
+          "mean_abs_rank_error": 21.39,
+          "mean_signed_bias_pts": 28.83,
+          "mean_abs_error_pts": 52.06,
+          "rmse_pts": 66.56,
+          "mean_proj_vor_minus_actual_vor": 24.73
         }
       }
     }
   },
   "combined": {
-    "top24_hit_rate": 0.167,
-    "top50_hit_rate": 0.36,
+    "top24_hit_rate": 0.125,
+    "top50_hit_rate": 0.3,
     "overall": {
-      "n": 1566,
-      "spearman_vor_rank": 0.6344,
-      "mean_abs_rank_error": 295.68,
-      "mean_signed_bias_pts": 25.88,
-      "mean_abs_error_pts": 55.19,
-      "rmse_pts": 69.52,
-      "mean_proj_vor_minus_actual_vor": 21.36
+      "n": 1567,
+      "spearman_vor_rank": 0.6447,
+      "mean_abs_rank_error": 291.67,
+      "mean_signed_bias_pts": 21.35,
+      "mean_abs_error_pts": 53.12,
+      "rmse_pts": 67.17,
+      "mean_proj_vor_minus_actual_vor": 16.8
     },
     "by_position": {
       "QB": {
-        "n": 123,
-        "spearman_vor_rank": 0.5101,
-        "mean_abs_rank_error": 26.26,
-        "mean_signed_bias_pts": 37.62,
-        "mean_abs_error_pts": 77.31,
-        "rmse_pts": 97.54,
-        "mean_proj_vor_minus_actual_vor": 20.18
+        "n": 125,
+        "spearman_vor_rank": 0.5156,
+        "mean_abs_rank_error": 26.51,
+        "mean_signed_bias_pts": 4.8,
+        "mean_abs_error_pts": 72.33,
+        "rmse_pts": 89.49,
+        "mean_proj_vor_minus_actual_vor": -12.64
       },
       "RB": {
         "n": 424,
-        "spearman_vor_rank": 0.6422,
-        "mean_abs_rank_error": 78.47,
-        "mean_signed_bias_pts": 27.09,
-        "mean_abs_error_pts": 61.93,
-        "rmse_pts": 76.4,
-        "mean_proj_vor_minus_actual_vor": 24.92
+        "spearman_vor_rank": 0.6606,
+        "mean_abs_rank_error": 76.78,
+        "mean_signed_bias_pts": 24.1,
+        "mean_abs_error_pts": 59.85,
+        "rmse_pts": 74.43,
+        "mean_proj_vor_minus_actual_vor": 21.85
       },
       "TE": {
         "n": 351,
-        "spearman_vor_rank": 0.6967,
-        "mean_abs_rank_error": 60.95,
-        "mean_signed_bias_pts": 18.24,
-        "mean_abs_error_pts": 38.74,
-        "rmse_pts": 47.43,
-        "mean_proj_vor_minus_actual_vor": -1.18
+        "spearman_vor_rank": 0.7089,
+        "mean_abs_rank_error": 59.81,
+        "mean_signed_bias_pts": 16.99,
+        "mean_abs_error_pts": 37.33,
+        "rmse_pts": 46.44,
+        "mean_proj_vor_minus_actual_vor": -2.42
       },
       "WR": {
-        "n": 668,
-        "spearman_vor_rank": 0.6801,
-        "mean_abs_rank_error": 118.0,
-        "mean_signed_bias_pts": 26.97,
-        "mean_abs_error_pts": 55.48,
-        "rmse_pts": 68.5,
-        "mean_proj_vor_minus_actual_vor": 31.17
+        "n": 667,
+        "spearman_vor_rank": 0.6927,
+        "mean_abs_rank_error": 114.91,
+        "mean_signed_bias_pts": 25.0,
+        "mean_abs_error_pts": 53.56,
+        "rmse_pts": 66.64,
+        "mean_proj_vor_minus_actual_vor": 29.23
       }
     }
   }
