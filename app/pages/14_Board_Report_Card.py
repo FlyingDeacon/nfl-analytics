@@ -226,8 +226,15 @@ else:
     # serialises a missing number itself and shows it as "None", which is louder
     # than the cells that have a finding in them. The colours still come from the
     # numeric frame, by position, so the text and the shading cannot drift apart.
-    _txt = _med.applymap(lambda v: "—" if pd.isna(v) else f"{v:+.2f}")
-    _sty = _txt.style.apply(lambda _: _med.applymap(_bias_color), axis=None)
+    # Elementwise via Series.map rather than DataFrame.applymap/.map: applymap
+    # is gone in pandas 3 (which Streamlit Cloud is on) and DataFrame.map does
+    # not exist before 2.1 (which the local venv is on). Series.map is the one
+    # spelling that works in both.
+    def _cells(frame, fn):
+        return frame.apply(lambda col: col.map(fn))
+
+    _txt = _cells(_med, lambda v: "—" if pd.isna(v) else f"{v:+.2f}")
+    _sty = _txt.style.apply(lambda _: _cells(_med, _bias_color), axis=None)
     # Not stretched to the container: four columns spread across the full page
     # width would put the QB and the TE medians a foot apart, and reading across
     # a row is the whole point of the grid.
