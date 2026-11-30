@@ -361,6 +361,8 @@ else:
         "Player": shown["player"],
         "Pos": shown["pos"],
         "Team": shown["team"],
+        # ESPN first, so the row reads consensus -> us -> what happened.
+        "ESPN": rank_display(shown["espn_overall"]),
         "Proj": rank_display(shown["proj_rank"]),
         "Actual": rank_display(shown["actual_rank"]),
         "Δ": shown["rank_delta"],
@@ -381,6 +383,14 @@ else:
     st.dataframe(
         disp, use_container_width=True, hide_index=True, height=560,
         column_config={
+            "ESPN":   st.column_config.TextColumn("ESPN", help=(
+                "ESPN's published preseason overall rank, as frozen. Context "
+                "only — it is NOT on the same scale as Proj. ESPN ranked ~182 "
+                "players and ours ranks 372, and theirs is a draft-value order "
+                "that prices in positional scarcity while ours is raw projected "
+                "points. That alone pushes QBs far down the ESPN column, so a QB "
+                "gap of 60 places is mostly convention rather than disagreement. "
+                "Compare within a position and it means something.")),
             "Proj":   st.column_config.TextColumn("Proj", help="Rank on the frozen preseason board"),
             "Actual": st.column_config.TextColumn("Actual", help="Rank by points banked so far, among the same board players"),
             "Δ":      st.column_config.NumberColumn("Δ", help="Actual minus projected rank. Negative = beat the board.", format="%+d"),
