@@ -18,9 +18,10 @@ import streamlit as st
 from utils.styles import NFL_CSS
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav, render_last_updated
-from utils.tables import rank_display
+from utils.tables import rank_display, UNRANKED_MARK
 from utils.board_report import (
     report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
+    consensus_edge,
     miss_sources, bias_grid, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
@@ -316,6 +317,11 @@ with _c3:
 if sel_pos != "All":
     card = card[card["pos"] == sel_pos]
 
+# Attached after the position filter, which cannot change it: the edge is a
+# within-position number already, so a WR's edge is computed against the same
+# WR population whether or not the page is currently showing only WRs.
+card = card.assign(espn_edge=consensus_edge(card))
+
 if view == "Needs a note":
     shown = needs_note(card)
     blurb = (f"Players the board put inside the top {NOTABLE_RANK} who finished "
@@ -367,6 +373,14 @@ else:
         "Actual": rank_display(shown["actual_rank"]),
         "Δ": shown["rank_delta"],
         "PPG Rk": rank_display(shown["ppg_rank"]),
+        # Whether the disagreement with ESPN paid. Sits next to the two ranks
+        # it is derived from so the row reads: they said X, we said Y, and this
+        # is who was closer.
+        # Text, not a NumberColumn: st.dataframe renders a missing number as the
+        # literal "None" whatever the dtype, and a blank here is common and
+        # meaningful (ESPN never ranked him), so it must not shout.
+        "Beat ESPN by": [UNRANKED_MARK if pd.isna(v) else f"{int(v):+d}"
+                         for v in shown["espn_edge"]],
         "Proj PPG": shown["pred_ppg"],
         "Act PPG": shown["actual_ppg"],
         # Against HIS OWN team's games, not the league maximum — byes do not
@@ -391,6 +405,15 @@ else:
                 "points. That alone pushes QBs far down the ESPN column, so a QB "
                 "gap of 60 places is mostly convention rather than disagreement. "
                 "Compare within a position and it means something.")),
+            "Beat ESPN by": st.column_config.TextColumn("Beat ESPN by", help=(
+                "Rank places our board landed closer to his actual finish than "
+                "ESPN did, measured WITHIN HIS POSITION and on points per game. "
+                "Positive = disagreeing with consensus paid. Negative = ESPN "
+                "read him better than we did. Within position on purpose: "
+                "across the whole board the scarcity convention in ESPN's "
+                "ordering swamps the signal and every QB looks like a genius "
+                "call. Blank where ESPN never ranked him — there is no "
+                "consensus to beat.")),
             "Proj":   st.column_config.TextColumn("Proj", help="Rank on the frozen preseason board"),
             "Actual": st.column_config.TextColumn("Actual", help="Rank by points banked so far, among the same board players"),
             "Δ":      st.column_config.NumberColumn("Δ", help="Actual minus projected rank. Negative = beat the board.", format="%+d"),

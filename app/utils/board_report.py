@@ -322,6 +322,53 @@ def rate_outliers(card: pd.DataFrame, direction: str = "miss",
     return frame.reindex(order.index)
 
 
+def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Series:
+    """Rank places the board beat ESPN by on each player, WITHIN HIS POSITION.
+
+    Positive = our board landed closer to where he actually finished than the
+    consensus did, so the disagreement paid. Negative = ESPN was closer and we
+    were the ones who got him wrong. This is the "was I right to disagree"
+    number; the raw ESPN and Proj columns beside it show whether we disagreed
+    at all, which is the other half of the question.
+
+    Within position, always, and never across the whole board. espn_overall is
+    a draft-value ordering that prices in positional scarcity, while proj_rank
+    is raw projected points — different kinds of number. Compared head-to-head
+    across positions that gap alone hands every QB an enormous apparent edge,
+    in whichever direction the season happened to break, because consensus
+    parks quarterbacks dozens of places below where their raw points put them.
+    That is two conventions disagreeing, not a read on a player. Ranking both
+    sides inside a position cancels it out. (Measured across positions instead,
+    this metric claims the board's ten best calls of 2026 were nine quarterbacks
+    and a tight end, which is how you can tell it is an artifact.)
+
+    Graded on points per game rather than banked points, matching the rest of
+    the page: a torn ACL is not evidence that either ranking misread anybody.
+
+    NA for players ESPN never ranked or who have not played enough — there is
+    no edge to measure against a consensus that never listed them.
+    """
+    out = pd.Series(pd.NA, index=card.index, dtype="object")
+    if card.empty or "espn_overall" not in card.columns:
+        return out
+
+    espn = pd.to_numeric(card["espn_overall"], errors="coerce")
+    ppg = pd.to_numeric(card["actual_ppg"], errors="coerce")
+    proj = pd.to_numeric(card["proj_rank"], errors="coerce")
+    ok = espn.notna() & ppg.notna() & (card["games"] >= min_games)
+    if not ok.any():
+        return out
+
+    pos = card.loc[ok, "pos"]
+    espn_rk = espn[ok].groupby(pos).rank(method="min")
+    proj_rk = proj[ok].groupby(pos).rank(method="min")
+    # Descending: more points per game is a better finish, i.e. a lower rank.
+    act_rk = ppg[ok].groupby(pos).rank(ascending=False, method="min")
+
+    out.loc[ok] = ((espn_rk - act_rk).abs() - (proj_rk - act_rk).abs())
+    return out
+
+
 def miss_sources(card: pd.DataFrame, top_n: int = NOTABLE_RANK) -> dict:
     """Split the board's shortfall into the part it could have known and the part it couldn't.
 
