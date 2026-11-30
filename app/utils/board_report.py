@@ -141,23 +141,36 @@ def actual_season(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
     return out
 
 
-def team_games_played(schedule: pd.DataFrame) -> int:
-    """Most games any team has finished in 2026.
+def team_games_map(schedule: pd.DataFrame) -> pd.Series:
+    """Games each team has actually finished in 2026, indexed by team code.
 
-    This is the denominator the Games column is read against: "1 of 11" is the
-    sentence that makes an injury obvious, and "1" on its own is not.
+    Per-team and not a league-wide maximum, because byes do not land in the
+    same week for everybody. In Week 12 of 2026 twelve teams have played 10
+    games and the rest 11, so grading attendance against the league max
+    invents a missed game for every healthy player on a team that has had its
+    bye. That reads as an injury on this page, and it silently inflates the
+    availability share of every miss the page reports.
     """
     g = schedule[(schedule["season"] == SEASON)]
     if "game_type" in g.columns:
         g = g[g["game_type"] == "REG"]
     done = g[pd.to_numeric(g["home_score"], errors="coerce").notna()]
     if done.empty:
-        return 0
-    counts = pd.concat([done["home_team"], done["away_team"]]).value_counts()
-    return int(counts.max())
+        return pd.Series(dtype="int64")
+    return pd.concat([done["home_team"], done["away_team"]]).value_counts()
 
 
-def report_card(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
+def team_games_played(schedule: pd.DataFrame) -> int:
+    """Most games any team has finished in 2026 — for "through N games" prose only.
+
+    Use team_games_map for anything per-player; see the note there.
+    """
+    counts = team_games_map(schedule)
+    return 0 if counts.empty else int(counts.max())
+
+
+def report_card(weekly: pd.DataFrame, schedule: pd.DataFrame | None = None,
+                scoring: str = "PPR") -> pd.DataFrame:
     """Frozen board joined to actual 2026 production and the notes file.
 
     Ranks are computed WITHIN the frozen board's own universe, not across every
@@ -174,6 +187,7 @@ def report_card(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
         pace_pts, pts_delta                actual rate projected to full season
         pred_ppg/actual_ppg, ppg_delta
         games, played (False for a board player with no 2026 snaps)
+        team_games, missed                  attendance against HIS OWN team
         status, note                        from the notes file
     """
     path = snapshot_path(scoring)
@@ -222,6 +236,16 @@ def report_card(weekly: pd.DataFrame, scoring: str = "PPR") -> pd.DataFrame:
     out["ppg_delta"] = (pd.to_numeric(out["actual_ppg"], errors="coerce")
                         - pd.to_numeric(out["pred_ppg"], errors="coerce")).round(2)
 
+    # Attendance, against the games HIS team has played rather than the league
+    # maximum. Without this a healthy player on a team that has had its bye
+    # looks like he missed one.
+    if schedule is not None:
+        tg = team_games_map(schedule)
+        out["team_games"] = pd.to_numeric(out["team"].map(tg), errors="coerce")
+    else:
+        out["team_games"] = pd.NA
+    out["missed"] = (out["team_games"] - out["games"]).clip(lower=0)
+
     notes = load_notes()
     out = out.merge(notes[["_key", "status", "note"]], on="_key", how="left")
     out["status"] = out["status"].fillna("")
@@ -250,7 +274,136 @@ def needs_note(card: pd.DataFrame) -> pd.DataFrame:
                 & (card["note"] == "")].sort_values("proj_rank")
 
 
-def accuracy_summary(card: pd.DataFrame, min_games: int = 4) -> dict:
+# Below this many games a points-per-game figure is one bad afternoon wide,
+# so every rate-based view on this page is gated on it.
+MIN_RATE_GAMES = 4
+
+
+def biggest_misses(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES,
+                   max_rank: int | None = None) -> pd.DataFrame:
+    """Players the board got most wrong ON RATE, worst first.
+
+    Deliberately NOT sorted by rank delta. Rank delta at the bottom of the
+    board is an artifact rather than a miss: a player projected 300th who
+    plays at all leaps a hundred places, so the median rank delta in the
+    250-400 tier is about -65. Sorting by it fills the view with backups who
+    did nothing surprising and buries the real errors.
+
+    Rate is what the model actually predicted, so |PPG delta| is the thing to
+    rank by, over players with enough games for the rate to mean something.
+
+    max_rank scopes it to the part of the board that was draftable. Rate
+    misses deep down are real findings rather than artifacts — a sleeper who
+    pops is exactly where value comes from — but they are a different
+    question from "what did the engine get wrong about players we rated", so
+    the caller chooses.
+    """
+    if card.empty:
+        return card
+    frame = card[card["games"] >= min_games]
+    if max_rank is not None:
+        frame = frame[frame["proj_rank"] <= max_rank]
+    frame = frame.copy()
+    order = pd.to_numeric(frame["ppg_delta"], errors="coerce").abs()
+    return frame.reindex(order.sort_values(ascending=False, na_position="last").index)
+
+
+def miss_sources(card: pd.DataFrame, top_n: int = NOTABLE_RANK) -> dict:
+    """Split the board's shortfall into the part it could have known and the part it couldn't.
+
+    An exact decomposition, not an approximation. For each player, points the
+    board expected by now are pred_ppg x his team's games played, and
+
+        expected - actual = pred_ppg x games_missed        <- availability
+                          + (pred_ppg - actual_ppg) x games  <- rate
+
+    which is an identity. The first term is a player being unavailable, which
+    a projection engine has almost no claim to forecast. The second is the
+    engine being wrong about a player who was there to be measured, and is the
+    only term that should drive changes to the model.
+
+    Positive values mean points LOST. The rate term can come out negative,
+    which means the surviving players collectively outscored their projections.
+    """
+    if card.empty:
+        return {}
+    f = card[card["proj_rank"] <= top_n].copy()
+    f = f[f["team_games"].notna()]
+    if f.empty:
+        return {}
+
+    pred = pd.to_numeric(f["pred_ppg"], errors="coerce")
+    act = pd.to_numeric(f["actual_ppg"], errors="coerce")
+    games = pd.to_numeric(f["games"], errors="coerce")
+
+    # games is 0 for a player who never suited up, so the rate term correctly
+    # contributes nothing for him and availability absorbs his whole shortfall.
+    avail = float((pred * pd.to_numeric(f["missed"], errors="coerce")).sum())
+    rate = float(((pred - act).fillna(0) * games).sum())
+    short = avail + rate
+
+    return {
+        "n": int(len(f)),
+        "top_n": top_n,
+        "avail_pts": round(avail, 0),
+        "rate_pts": round(rate, 0),
+        "shortfall": round(short, 0),
+        "avail_share": round(avail / short, 3) if short > 0 else None,
+        "full_attendance": int((f["missed"] == 0).sum()),
+        "missed_any": int((f["missed"] > 0).sum()),
+        "missed_3plus": int((f["missed"] >= 3).sum()),
+    }
+
+
+# Projected-rank bands, roughly "which round did the board say this was".
+BIAS_TIERS = ((1, 24, "Rd 1-2"), (25, 48, "Rd 3-4"), (49, 72, "Rd 5-6"),
+              (73, 100, "Rd 7-9"), (101, 150, "Rd 10-13"), (151, 10 ** 6, "Rd 14+"))
+
+POS_ORDER = ("QB", "RB", "WR", "TE")
+
+# A median over one or two players is not a bias, it is that player. Cells
+# thinner than this are reported as empty rather than as a number, because a
+# grid like this invites exactly the kind of reading where a lone +3.7 looks
+# like a finding.
+MIN_CELL = 3
+
+
+def bias_grid(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.DataFrame:
+    """Median PPG error by position and projected round, tidy form.
+
+    One global bias number is close to useless here because the error is not
+    one number: QB rate projection comes out near-unbiased while RB runs
+    systematically optimistic, and the worst band is not the top of the board
+    but the middle rounds. Those are different fixes to different parts of the
+    engine, and they only become visible when the error is cut both ways at
+    once.
+
+    Negative median = the board was OPTIMISTIC for that cell (players scored
+    less per game than projected).
+    """
+    if card.empty:
+        return pd.DataFrame(columns=["tier", "pos", "n", "median_ppg_delta"])
+
+    f = card[(card["games"] >= min_games) & (card["pos"].isin(POS_ORDER))].copy()
+    f["ppg_delta"] = pd.to_numeric(f["ppg_delta"], errors="coerce")
+
+    rows = []
+    for lo, hi, label in BIAS_TIERS:
+        band = f[(f["proj_rank"] >= lo) & (f["proj_rank"] <= hi)]
+        for pos in POS_ORDER:
+            cell = band[band["pos"] == pos]
+            rows.append({
+                "tier": label, "pos": pos, "n": int(len(cell)),
+                "median_ppg_delta": (round(float(cell["ppg_delta"].median()), 2)
+                                     if len(cell) >= MIN_CELL else None),
+            })
+    return pd.DataFrame(rows)
+
+
+TIER_ORDER = tuple(t[2] for t in BIAS_TIERS)
+
+
+def accuracy_summary(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> dict:
     """Headline accuracy of the frozen board, in-season to date.
 
     Reported on two populations on purpose:

@@ -20,8 +20,10 @@ from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_m
 from utils.nav import render_sidebar_nav, render_last_updated
 from utils.tables import rank_display
 from utils.board_report import (
-    report_card, accuracy_summary, needs_note, team_games_played,
-    snapshot_path, notes_path, NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS,
+    report_card, accuracy_summary, needs_note, biggest_misses, team_games_played,
+    miss_sources, bias_grid, snapshot_path, notes_path,
+    NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
+    POS_ORDER, TIER_ORDER,
 )
 
 st.set_page_config(page_title="2026 Report Card · NFL", page_icon="📋", layout="wide")
@@ -54,7 +56,12 @@ view = st.sidebar.radio(
     "View", ["Needs a note", "Biggest misses", "Full board"], key="rc_view",
     help="'Needs a note' is the worklist — draftable players whose result moved "
          "a lot and that nobody has explained yet.")
-sel_pos = st.sidebar.selectbox("Position", ["All", "QB", "RB", "WR", "TE"], key="rc_pos")
+sel_pos = st.sidebar.selectbox("Position", ["All", *POS_ORDER], key="rc_pos")
+sel_scope = st.sidebar.radio(
+    "Misses scope", ["Draftable (top 150)", "Whole board"], key="rc_scope",
+    help="Applies to the Biggest misses view. The draftable range answers "
+         "'what did the engine get wrong about players we actually rated'; the "
+         "whole board also surfaces deep sleepers who popped.")
 
 weekly = load_weekly()
 sched = load_schedules()
@@ -66,7 +73,7 @@ if not snapshot_path(sel_scoring).exists():
         "published board cannot be reconstructed after results are ingested.")
     st.stop()
 
-card = report_card(weekly, sel_scoring)
+card = report_card(weekly, sched, sel_scoring)
 if card.empty:
     st.warning("The frozen board could not be joined to any 2026 results yet.")
     st.stop()
@@ -125,6 +132,128 @@ st.caption(
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
+# WHERE THE MISSES CAME FROM
+# ══════════════════════════════════════════════════════════════════════════════
+# The most useful number this dataset produces, and the one the player table
+# cannot show because it is a property of the board as a whole. An exact
+# decomposition: see miss_sources(). Availability is the part a projection
+# engine has almost no claim to forecast; rate is the only part that should
+# drive changes to the model.
+
+st.markdown("### ⚖️ Where the misses came from")
+
+_ms = miss_sources(card)
+if not _ms or _ms.get("avail_share") is None:
+    st.caption("Not enough of the season is in to split the shortfall yet.")
+else:
+    _share = _ms["avail_share"]
+    _avail_pct, _rate_pct = _share * 100, (1 - _share) * 100
+
+    st.markdown(f"""
+<div style="margin:4px 0 10px;">
+  <div style="display:flex;height:34px;border-radius:6px;overflow:hidden;
+              font-weight:700;font-size:0.84rem;color:#0b1220;">
+    <div style="width:{_avail_pct:.1f}%;background:#fbbf24;display:flex;
+                align-items:center;justify-content:center;">
+      {_avail_pct:.0f}% games missed</div>
+    <div style="width:{_rate_pct:.1f}%;background:#60a5fa;display:flex;
+                align-items:center;justify-content:center;">
+      {_rate_pct:.0f}% rate</div>
+  </div>
+  <div style="display:flex;margin-top:6px;font-size:0.78rem;color:#94a3b8;">
+    <div style="width:{_avail_pct:.1f}%;text-align:center;">
+      {_ms['avail_pts']:,.0f} pts</div>
+    <div style="width:{_rate_pct:.1f}%;text-align:center;">
+      {_ms['rate_pts']:,.0f} pts</div>
+  </div>
+</div>""", unsafe_allow_html=True)
+
+    st.caption(
+        f"Of the **{_ms['shortfall']:,.0f} projected points** the board's top "
+        f"{_ms['top_n']} have not delivered, **{_avail_pct:.0f}% is players not "
+        f"being on the field** and only **{_rate_pct:.0f}% is the engine being "
+        f"wrong about a player who was**. The split is an identity, not an "
+        f"estimate: expected-by-now minus actual equals "
+        f"`pred_ppg × games_missed` plus `(pred_ppg − actual_ppg) × games`. "
+        f"Read it as a verdict on *what to fix* — this board is a decent rate "
+        f"projector and a poor availability projector, so the leverage for next "
+        f"year is in games-played modelling, not in scoring rates. "
+        f"{_ms['full_attendance']} of the {_ms['n']} played every game their own "
+        f"team played; {_ms['missed_3plus']} missed three or more."
+    )
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# BIAS BY POSITION AND ROUND
+# ══════════════════════════════════════════════════════════════════════════════
+# One global bias figure hides that the error is not one number. These are
+# ~20 cells, so a table beats a chart: it does not imply precision that a
+# median over six players does not have, and the counts stay visible.
+
+st.markdown("### 🧭 Where the rate error lives")
+
+_bg = bias_grid(card)
+_med = (_bg.pivot(index="tier", columns="pos", values="median_ppg_delta")
+           .reindex(index=list(TIER_ORDER), columns=list(POS_ORDER))
+           .apply(pd.to_numeric, errors="coerce"))
+_cnt = (_bg.pivot(index="tier", columns="pos", values="n")
+           .reindex(index=list(TIER_ORDER), columns=list(POS_ORDER)))
+
+def _bias_color(v) -> str:
+    """Red for optimistic, green for pessimistic, in discrete bands.
+
+    Bands rather than a continuous gradient on purpose: a smooth ramp reads as
+    though -1.9 and -2.1 are meaningfully different, and over a median of six
+    players they are not. Also keeps this matplotlib-free.
+    """
+    if pd.isna(v):
+        return "color:#475569;"
+    mag = min(abs(float(v)) / 3.0, 1.0)
+    if mag < 0.25:                      # inside half a point/game — call it even
+        return "background-color:#1e293b;color:#cbd5e1;"
+    shade = "#7f1d1d" if mag > 0.66 else "#b91c1c" if mag > 0.4 else "#7c2d12"
+    if v > 0:
+        shade = "#14532d" if mag > 0.66 else "#15803d" if mag > 0.4 else "#166534"
+    return f"background-color:{shade};color:#f8fafc;font-weight:600;"
+
+
+if _med.isna().all().all():
+    st.caption("Not enough players with "
+               f"{MIN_RATE_GAMES}+ games to break the error down yet.")
+else:
+    # Rendered as text rather than as numbers with a Styler.format: st.dataframe
+    # serialises a missing number itself and shows it as "None", which is louder
+    # than the cells that have a finding in them. The colours still come from the
+    # numeric frame, by position, so the text and the shading cannot drift apart.
+    _txt = _med.applymap(lambda v: "—" if pd.isna(v) else f"{v:+.2f}")
+    _sty = _txt.style.apply(lambda _: _med.applymap(_bias_color), axis=None)
+    # Not stretched to the container: four columns spread across the full page
+    # width would put the QB and the TE medians a foot apart, and reading across
+    # a row is the whole point of the grid.
+    st.dataframe(
+        _sty,
+        use_container_width=False,
+        column_config={p: st.column_config.Column(
+            p, width="small", help="players graded: " + ", ".join(
+                f"{t} n={int(_cnt.loc[t, p])}" for t in TIER_ORDER
+                if pd.notna(_cnt.loc[t, p]))) for p in POS_ORDER},
+    )
+    st.caption(
+        f"Median points-per-game error, players with {MIN_RATE_GAMES}+ games. "
+        f"**Negative (red) = the board was optimistic**; positive (green) = it "
+        f"was too low. Cells with fewer than {MIN_CELL} players are blank rather "
+        f"than shown, because a median over one player is that player. "
+        f"The pattern worth acting on: **QB rate is near-unbiased** while "
+        f"**RB and WR run optimistic**, and the error is **worst in the middle "
+        f"rounds, not at the top** — the first two rounds are close to right. "
+        f"That argues for flattening mid-round RB/WR projections rather than "
+        f"touching the elite tier."
+    )
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════════════════════
 # TABLE
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -139,9 +268,18 @@ if view == "Needs a note":
              f"recorded — an injury, a suspension and a backfield that turned into a "
              f"committee all look like the same low total here.")
 elif view == "Biggest misses":
-    shown = card.reindex(card["rank_delta"].abs().sort_values(ascending=False).index)
-    blurb = ("Largest gaps in either direction. A negative delta means the player "
-             "finished higher than the board had him.")
+    _cap = 150 if sel_scope.startswith("Draftable") else None
+    shown = biggest_misses(card, max_rank=_cap)
+    blurb = (
+        f"Ranked by **points-per-game error**, worst first — not by rank delta. "
+        f"Rank delta is mechanically huge at the bottom of the board (a player "
+        f"projected 300th who plays at all leaps a hundred places), so sorting "
+        f"by it fills this view with backups who did nothing surprising. Rate is "
+        f"what the engine actually predicted. "
+        f"{MIN_RATE_GAMES}+ games only"
+        + (f", projected top {_cap}." if _cap else ", whole board — deep sleepers "
+           "who popped will appear here, and those are real findings rather than "
+           "artifacts."))
 else:
     shown = card.sort_values("proj_rank")
     blurb = "The full frozen board in its published order."
@@ -162,7 +300,11 @@ else:
         "PPG Rk": rank_display(shown["ppg_rank"]),
         "Proj PPG": shown["pred_ppg"],
         "Act PPG": shown["actual_ppg"],
-        "G": shown["games"].map(lambda g: f"{g} of {played_through}"),
+        # Against HIS OWN team's games, not the league maximum — byes do not
+        # land in the same week for everybody, so "10 of 11" for a healthy
+        # player on a team that has had its bye would read as a missed game.
+        "G": [f"{g} of {t:.0f}" if pd.notna(t) else f"{g} of ?"
+              for g, t in zip(shown["games"], shown["team_games"])],
         "Pts": shown["actual_pts"],
         "Pace": shown["pace_pts"],
         "Status": shown["status"].replace("", "—"),
@@ -178,7 +320,7 @@ else:
             "PPG Rk": st.column_config.TextColumn("PPG Rk", help="Rank by points per game — availability held out"),
             "Proj PPG": st.column_config.NumberColumn("Proj PPG", format="%.1f"),
             "Act PPG":  st.column_config.NumberColumn("Act PPG", format="%.1f"),
-            "G":      st.column_config.TextColumn("G", help="Games played of the most any team has finished"),
+            "G":      st.column_config.TextColumn("G", help="Games played of the games HIS team has played. Byes land in different weeks, so this is per-team rather than against the league maximum."),
             "Pts":    st.column_config.NumberColumn("Pts", help="Fantasy points banked so far — NOT a full season", format="%.1f"),
             "Pace":   st.column_config.NumberColumn("Pace", help="Current scoring rate projected over the games the board expected him to play. This is the number comparable to the published projection.", format="%.1f"),
             "Note":   st.column_config.TextColumn("Note", width="large"),

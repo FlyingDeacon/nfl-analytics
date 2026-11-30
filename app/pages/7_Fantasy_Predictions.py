@@ -2069,6 +2069,16 @@ if _acc:
            "backtest's older static replacement level, not the dynamic baseline "
            "the board above now derives, so treat them as a read on the engine "
            "rather than on today's exact ordering."))
+
+    # Everything above is the engine's record on SETTLED seasons. The report
+    # card is the same question asked of the board actually published for the
+    # season in progress, which is the one with money on it.
+    if st.button("📋 See how the 2026 board is actually doing →",
+                 key="fp_report_card_btn"):
+        st.switch_page("pages/14_Board_Report_Card.py")
+    st.caption("The backtest grades finished seasons. The report card grades the "
+               "board frozen for *this* one, against results to date.")
+
     st.markdown("<br>", unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
