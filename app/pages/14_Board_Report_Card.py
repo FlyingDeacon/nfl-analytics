@@ -20,7 +20,7 @@ from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_m
 from utils.nav import render_sidebar_nav, render_last_updated
 from utils.tables import rank_display
 from utils.board_report import (
-    report_card, accuracy_summary, needs_note, biggest_misses, team_games_played,
+    report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
     miss_sources, bias_grid, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
@@ -272,31 +272,46 @@ st.markdown("<br>", unsafe_allow_html=True)
 # whole board, so filtering to RB here does not quietly restate the page's
 # verdicts on a sample of one position.
 
-VIEW_DEFAULT, SCOPE_DEFAULT = "Needs a note", "Draftable (top 150)"
+DRAFTABLE, WHOLE = "Draftable (top 150)", "Whole board"
 
-_c1, _c2, _c3 = st.columns([3, 2.4, 2.6])
+# "Needs a note" is a worklist, not a standing view: with every gap explained it
+# is a permanently empty tab. It comes back by itself the week a new miss shows
+# up unexplained, and leads when it does, because that is work waiting to be
+# done. The headline tile carries the count either way.
+_views = ["Biggest misses", "Biggest finds", "Full board"]
+if summary["unexplained"] > 0:
+    _views.insert(0, "Needs a note")
+VIEW_DEFAULT = _views[0]
+
+_c1, _c2, _c3 = st.columns([3.2, 2.4, 2.4])
 with _c1:
     view = st.segmented_control(
-        "View", [VIEW_DEFAULT, "Biggest misses", "Full board"],
-        default=VIEW_DEFAULT, key="rc_view",
-        help="'Needs a note' is the worklist — draftable players whose result "
-             "moved a lot and that nobody has explained yet.") or VIEW_DEFAULT
+        "View", _views, default=VIEW_DEFAULT, key="rc_view",
+        help="Misses are players the board was too HIGH on; finds are players it "
+             "was too LOW on. Both are model error and they want opposite "
+             "corrections, so they are separate views rather than one list "
+             "sorted by size.") or VIEW_DEFAULT
 with _c2:
     sel_pos = st.segmented_control(
         "Position", ["All", *POS_ORDER], default="All", key="rc_pos",
         help="Filters this table only.") or "All"
 with _c3:
-    # Only meaningful for the misses view, so it is only offered there rather
-    # than sitting inert next to two views it does nothing for.
+    # Scoped separately for the two views, and with opposite defaults, because
+    # they are asking opposite questions. A miss matters most among players we
+    # actually told someone to draft; a find is usually someone the board
+    # buried, so capping it to the draftable range would hide the whole point.
     if view == "Biggest misses":
         sel_scope = st.segmented_control(
-            "Scope", [SCOPE_DEFAULT, "Whole board"],
-            default=SCOPE_DEFAULT, key="rc_scope",
+            "Scope", [DRAFTABLE, WHOLE], default=DRAFTABLE, key="rc_scope_miss",
             help="Draftable answers 'what did the engine get wrong about players "
-                 "we actually rated'. Whole board also surfaces deep sleepers "
-                 "who popped.") or SCOPE_DEFAULT
+                 "we actually rated'.") or DRAFTABLE
+    elif view == "Biggest finds":
+        sel_scope = st.segmented_control(
+            "Scope", [WHOLE, DRAFTABLE], default=WHOLE, key="rc_scope_find",
+            help="Whole board is the point here — the best finds are normally "
+                 "players the board itself ranked too low to draft.") or WHOLE
     else:
-        sel_scope = SCOPE_DEFAULT
+        sel_scope = DRAFTABLE
 
 if sel_pos != "All":
     card = card[card["pos"] == sel_pos]
@@ -308,19 +323,30 @@ if view == "Needs a note":
              f"Each one is a lesson the model cannot learn until the reason is "
              f"recorded — an injury, a suspension and a backfield that turned into a "
              f"committee all look like the same low total here.")
-elif view == "Biggest misses":
+elif view in ("Biggest misses", "Biggest finds"):
+    _find = view == "Biggest finds"
     _cap = 150 if sel_scope.startswith("Draftable") else None
-    shown = biggest_misses(card, max_rank=_cap)
-    blurb = (
-        f"Ranked by **points-per-game error**, worst first — not by rank delta. "
-        f"Rank delta is mechanically huge at the bottom of the board (a player "
-        f"projected 300th who plays at all leaps a hundred places), so sorting "
-        f"by it fills this view with backups who did nothing surprising. Rate is "
-        f"what the engine actually predicted. "
-        f"{MIN_RATE_GAMES}+ games only"
-        + (f", projected top {_cap}." if _cap else ", whole board — deep sleepers "
-           "who popped will appear here, and those are real findings rather than "
-           "artifacts."))
+    shown = rate_outliers(card, direction="find" if _find else "miss", max_rank=_cap)
+    _scope_txt = (f"projected top {_cap}" if _cap else "whole board")
+    if _find:
+        blurb = (
+            f"Players the board was too **low** on — they out-scored their "
+            f"projected rate, so you got them cheaper than they turned out to be "
+            f"worth. This is the mirror of Biggest misses, kept separate on "
+            f"purpose: both are model error, but a find and a miss want opposite "
+            f"corrections, and mixed into one list sorted by size the finds sit "
+            f"on top of the misses and the view answers neither question. "
+            f"Ranked by points-per-game surplus. {MIN_RATE_GAMES}+ games, "
+            f"{_scope_txt}.")
+    else:
+        blurb = (
+            f"Players the board was too **high** on — they scored below their "
+            f"projected rate, which is the error that actually costs a pick. "
+            f"Ranked by points-per-game shortfall, not by rank delta: rank delta "
+            f"is mechanically huge at the bottom of the board (a player projected "
+            f"300th who plays at all leaps a hundred places), so sorting by it "
+            f"fills the view with backups who did nothing surprising. "
+            f"{MIN_RATE_GAMES}+ games, {_scope_txt}.")
 else:
     shown = card.sort_values("proj_rank")
     blurb = "The full frozen board in its published order."

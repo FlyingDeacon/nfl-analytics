@@ -279,24 +279,31 @@ def needs_note(card: pd.DataFrame) -> pd.DataFrame:
 MIN_RATE_GAMES = 4
 
 
-def biggest_misses(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES,
-                   max_rank: int | None = None) -> pd.DataFrame:
-    """Players the board got most wrong ON RATE, worst first.
+def rate_outliers(card: pd.DataFrame, direction: str = "miss",
+                  min_games: int = MIN_RATE_GAMES,
+                  max_rank: int | None = None) -> pd.DataFrame:
+    """Players the board priced most wrongly ON RATE — one direction at a time.
 
     Deliberately NOT sorted by rank delta. Rank delta at the bottom of the
     board is an artifact rather than a miss: a player projected 300th who
     plays at all leaps a hundred places, so the median rank delta in the
     250-400 tier is about -65. Sorting by it fills the view with backups who
-    did nothing surprising and buries the real errors.
+    did nothing surprising and buries the real errors. Rate is what the model
+    actually predicted, so the PPG delta is the thing to rank by.
 
-    Rate is what the model actually predicted, so |PPG delta| is the thing to
-    rank by, over players with enough games for the rate to mean something.
+    The sign is the view, and sorting by magnitude alone destroys it. Being
+    10 points per game too LOW on a player and 10 too HIGH are both model
+    error, but only one of them cost anybody a pick, and they argue for
+    opposite corrections to the engine. Mixed into one list the finds crowd
+    out the misses at the top and the view stops answering either question.
 
-    max_rank scopes it to the part of the board that was draftable. Rate
-    misses deep down are real findings rather than artifacts — a sleeper who
-    pops is exactly where value comes from — but they are a different
-    question from "what did the engine get wrong about players we rated", so
-    the caller chooses.
+        direction="miss"  board too optimistic — actual rate below projection
+        direction="find"  board too pessimistic — actual rate above projection
+
+    max_rank scopes to the part of the board that was draftable, which is the
+    right frame for misses ("what did we get wrong about players we rated")
+    and the wrong one for finds, since a find is usually someone the board
+    buried. The caller chooses.
     """
     if card.empty:
         return card
@@ -304,8 +311,15 @@ def biggest_misses(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES,
     if max_rank is not None:
         frame = frame[frame["proj_rank"] <= max_rank]
     frame = frame.copy()
-    order = pd.to_numeric(frame["ppg_delta"], errors="coerce").abs()
-    return frame.reindex(order.sort_values(ascending=False, na_position="last").index)
+
+    delta = pd.to_numeric(frame["ppg_delta"], errors="coerce")
+    if direction == "find":
+        frame = frame[delta > 0]
+        order = delta[delta > 0].sort_values(ascending=False, na_position="last")
+    else:
+        frame = frame[delta < 0]
+        order = delta[delta < 0].sort_values(ascending=True, na_position="last")
+    return frame.reindex(order.index)
 
 
 def miss_sources(card: pd.DataFrame, top_n: int = NOTABLE_RANK) -> dict:
