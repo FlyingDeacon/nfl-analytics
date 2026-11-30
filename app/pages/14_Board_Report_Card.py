@@ -49,19 +49,23 @@ _base = get_base_dir()
 render_last_updated(_base / "data/raw/weekly.csv", notes_path(),
                     label="Results & notes updated")
 
-# ── Sidebar ──────────────────────────────────────────────────────────────────
-sel_scoring = st.sidebar.radio("Scoring Format", ["PPR", "Half PPR", "Standard"],
-                               key="rc_scoring")
-view = st.sidebar.radio(
-    "View", ["Needs a note", "Biggest misses", "Full board"], key="rc_view",
-    help="'Needs a note' is the worklist — draftable players whose result moved "
-         "a lot and that nobody has explained yet.")
-sel_pos = st.sidebar.selectbox("Position", ["All", *POS_ORDER], key="rc_pos")
-sel_scope = st.sidebar.radio(
-    "Misses scope", ["Draftable (top 150)", "Whole board"], key="rc_scope",
-    help="Applies to the Biggest misses view. The draftable range answers "
-         "'what did the engine get wrong about players we actually rated'; the "
-         "whole board also surfaces deep sleepers who popped.")
+# ── Controls ─────────────────────────────────────────────────────────────────
+# On the page rather than in the sidebar. The sidebar is already carrying site
+# navigation, so a page control parked underneath it sits nowhere near the thing
+# it changes and reads as another nav item. Scoring belongs up here because it
+# reprices the whole board and every number below; the controls that only govern
+# the table are down beside the table.
+#
+# segmented_control lets the options be deselected, which would hand back None,
+# so each one falls back to its default.
+
+SCORING_DEFAULT = "PPR"
+sel_scoring = st.segmented_control(
+    "Scoring format", ["PPR", "Half PPR", "Standard"],
+    default=SCORING_DEFAULT, key="rc_scoring",
+    help="The board was frozen separately for each format, so this swaps in a "
+         "different published board — not just a re-scoring of one board.",
+) or SCORING_DEFAULT
 
 weekly = load_weekly()
 sched = load_schedules()
@@ -263,6 +267,36 @@ st.markdown("<br>", unsafe_allow_html=True)
 # ══════════════════════════════════════════════════════════════════════════════
 # TABLE
 # ══════════════════════════════════════════════════════════════════════════════
+# These three only affect the table below them. Everything above — the headline
+# tiles, the shortfall split, the bias grid — is deliberately computed on the
+# whole board, so filtering to RB here does not quietly restate the page's
+# verdicts on a sample of one position.
+
+VIEW_DEFAULT, SCOPE_DEFAULT = "Needs a note", "Draftable (top 150)"
+
+_c1, _c2, _c3 = st.columns([3, 2.4, 2.6])
+with _c1:
+    view = st.segmented_control(
+        "View", [VIEW_DEFAULT, "Biggest misses", "Full board"],
+        default=VIEW_DEFAULT, key="rc_view",
+        help="'Needs a note' is the worklist — draftable players whose result "
+             "moved a lot and that nobody has explained yet.") or VIEW_DEFAULT
+with _c2:
+    sel_pos = st.segmented_control(
+        "Position", ["All", *POS_ORDER], default="All", key="rc_pos",
+        help="Filters this table only.") or "All"
+with _c3:
+    # Only meaningful for the misses view, so it is only offered there rather
+    # than sitting inert next to two views it does nothing for.
+    if view == "Biggest misses":
+        sel_scope = st.segmented_control(
+            "Scope", [SCOPE_DEFAULT, "Whole board"],
+            default=SCOPE_DEFAULT, key="rc_scope",
+            help="Draftable answers 'what did the engine get wrong about players "
+                 "we actually rated'. Whole board also surfaces deep sleepers "
+                 "who popped.") or SCOPE_DEFAULT
+    else:
+        sel_scope = SCOPE_DEFAULT
 
 if sel_pos != "All":
     card = card[card["pos"] == sel_pos]

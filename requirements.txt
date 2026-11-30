@@ -6,7 +6,9 @@
 # the data/back-test scripts.
 # >=1.35 for st.dataframe(on_select=...), which powers the draft simulator's
 # click-a-row-to-draft board (see 8_Draft_Simulator.py).
-streamlit>=1.35.0
+# >=1.40 for st.segmented_control, which the report card uses for its on-page
+# view/position/scope controls (see 14_Board_Report_Card.py).
+streamlit>=1.40.0
 pandas>=2.0
 numpy>=1.26
 plotly>=5.0
