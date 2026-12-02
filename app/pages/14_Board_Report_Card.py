@@ -21,7 +21,7 @@ from utils.nav import render_sidebar_nav, render_last_updated
 from utils.tables import rank_display, UNRANKED_MARK
 from utils.board_report import (
     report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
-    consensus_edge,
+    consensus_edge, consensus_scorecard,
     miss_sources, bias_grid, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
@@ -83,78 +83,294 @@ if card.empty:
     st.warning("The frozen board could not be joined to any 2026 results yet.")
     st.stop()
 
+# Attached once, on the whole board, before anything filters it. The edge is a
+# within-position number already, so a WR's edge is computed against the same
+# WR population whether or not the table at the bottom is showing only WRs.
+card = card.assign(espn_edge=consensus_edge(card))
+
 played_through = team_games_played(sched)
 summary = accuracy_summary(card)
+versus = consensus_scorecard(card)
+_ms = miss_sources(card)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# HEADLINE — two verdicts, never one
+# THE VERDICT
 # ══════════════════════════════════════════════════════════════════════════════
-# The pair of rank correlations is the whole point of the page. rho on banked
-# points is what the board was worth to a roster; rho on points per game is
-# what the board got RIGHT, with the injuries it could not have known about
-# held out. Showing one without the other is how a projection engine gets
-# blamed for a torn hamstring, or let off for a bad read.
+# Three questions in plain English, answered in words before numbers. The
+# numbers that answer them — a pair of rank correlations, a mean rank error
+# against consensus, an availability share — are each defensible and each
+# meaningless to somebody opening this page for the first time: nobody knows
+# whether rho of 0.70 is good. So the word is the headline and the statistic
+# is the supporting line under it, and the sections below show the working.
 
-st.markdown("### 🎯 How the board is holding up")
+st.markdown("### The verdict")
+
+
+def _rho_word(rho: float | None) -> tuple[str, str]:
+    """Plain-language band for a rank correlation, with its colour.
+
+    Bands, not a gradient, and deliberately coarse — the honest resolution of
+    this number a third of the way into a season is "good" or "bad", not 0.72.
+    """
+    if rho is None:
+        return "Not yet", "#94a3b8"
+    if rho >= 0.80:
+        return "Strong", "#4ade80"
+    if rho >= 0.65:
+        return "Good", "#60a5fa"
+    if rho >= 0.50:
+        return "Shaky", "#fbbf24"
+    return "Poor", "#f87171"
+
+
+_rank_word, _rank_colour = _rho_word(summary["rho_ppg"])
+_top24_n = round(summary["top24_hit"] * 24)
+
+if not versus:
+    _espn_word, _espn_colour = "No overlap", "#94a3b8"
+    _espn_sub = "no player is ranked by both boards with enough games yet"
+else:
+    # Positive = our board landed closer to the real finish than ESPN did.
+    _gap = versus["espn_mae"] - versus["ours_mae"]
+    # Half a rank place out of ten is not a win in either direction, and
+    # calling it one is how a page like this starts flattering its own model.
+    if _gap > 0.5:
+        _espn_word, _espn_colour = "Yes", "#4ade80"
+    elif _gap < -0.5:
+        _espn_word, _espn_colour = "No", "#f87171"
+    else:
+        _espn_word, _espn_colour = "Too close to call", "#fbbf24"
+    _espn_sub = (f"off by {versus['ours_mae']:.1f} places vs ESPN's "
+                 f"{versus['espn_mae']:.1f} · {versus['wins']}W "
+                 f"{versus['ties']}T {versus['losses']}L over {versus['n']}")
+
+if not _ms or _ms.get("avail_share") is None:
+    _fault_word, _fault_colour = "—", "#94a3b8"
+    _fault_sub = "not enough of the season is in to split the shortfall"
+else:
+    _avail_share = _ms["avail_share"]
+    if _avail_share >= 0.5:
+        _fault_word, _fault_colour = "Availability", "#fbbf24"
+        _fault_sub = (f"{_avail_share:.0%} of the missing points are players "
+                      f"not on the field, not bad projections")
+    else:
+        _fault_word, _fault_colour = "Scoring rate", "#60a5fa"
+        _fault_sub = (f"{1 - _avail_share:.0%} of the missing points are the "
+                      f"engine misreading players who did play")
 
 _tiles = [
-    ("Ordering · as it played out",
-     f"{summary['rho_total']:.2f}" if summary["rho_total"] is not None else "—",
-     "rank correlation on points banked · includes injuries"),
-    ("Ordering · availability held out",
-     f"{summary['rho_ppg']:.2f}" if summary["rho_ppg"] is not None else "—",
-     f"same, on points per game · {summary['min_games']}+ games only"),
-    ("First two rounds",
-     f"{summary['top24_hit']:.0%}",
-     "of the board's top 24 are returning top-24 points"),
-    ("Still unexplained",
-     f"{summary['unexplained']}",
-     f"top-{NOTABLE_RANK} players off by {NOTABLE_DELTA}+ places with no note"),
+    ("Did it rank players right?", _rank_word, _rank_colour,
+     f"{summary['rho_ppg']:.2f} rank correlation on points per game · "
+     f"{_top24_n} of its top 24 are returning top-24 points"
+     if summary["rho_ppg"] is not None else
+     f"{_top24_n} of its top 24 are returning top-24 points"),
+    ("Did it beat ESPN?", _espn_word, _espn_colour, _espn_sub),
+    ("What went wrong?", _fault_word, _fault_colour, _fault_sub),
 ]
 
-_html = '<div style="display:flex;gap:16px;align-items:stretch;margin-bottom:8px;">'
-for _label, _value, _sub in _tiles:
+# Wraps rather than squeezing: three tiles held side by side on a phone give
+# each label about five characters of width, and "Did it beat ESPN?" set one
+# letter per line is worse than the same three tiles stacked.
+_html = ('<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;'
+         'margin-bottom:10px;">')
+for _label, _value, _colour, _sub in _tiles:
     _html += f"""
-    <div class="stat-card" style="flex:1;min-width:0;text-align:center;">
+    <div class="stat-card" style="flex:1 1 240px;text-align:center;">
         <div class="label">{_label}</div>
-        <div style="font-size:1.6rem;font-weight:800;color:#60a5fa;margin:8px 0 2px;">{_value}</div>
+        <div style="font-size:1.4rem;font-weight:800;color:{_colour};
+                    margin:8px 0 4px;line-height:1.2;">{_value}</div>
         <div class="sub">{_sub}</div>
     </div>"""
 _html += "</div>"
 st.markdown(_html, unsafe_allow_html=True)
 
 st.caption(
-    f"Graded against the board frozen in `data/snapshots/`, not a rebuild — the live "
-    f"board has been repriced many times since it was published, and grading a "
-    f"projection against a copy of itself edited with hindsight would flatter it. "
-    f"Through **{played_through} team games**, so every full-season projection is "
-    f"compared on a per-game rate or a pace, never against a part-season total. "
-    f"{summary['n']} players graded; {summary['missing']} of them have no 2026 snaps "
-    f"at all. {', '.join(UNGRADED_POS)} are excluded entirely — weekly.csv carries no "
-    f"kicking columns, so a kicker there sums to 0.0 points over a full season and "
-    f"would read as a 200-place miss that never happened."
+    f"Through **{played_through} team games** · {summary['n']} players graded, "
+    f"{summary['missing']} of them with no 2026 snaps at all · "
+    f"{', '.join(UNGRADED_POS)} not graded."
 )
+
+with st.expander("How this is graded"):
+    st.markdown(f"""
+* **Against the frozen board, not a rebuild.** The prediction is read from
+  `data/snapshots/`. The live board has been repriced many times since it was
+  published, and grading a projection against a copy of itself that has been
+  edited with hindsight would flatter it.
+* **On rates, never on part-season totals.** Only {played_through} team games
+  have been played, so a full-season projection is compared to a per-game rate
+  or to a pace over the games the board expected. Subtracting banked points
+  from a 17-game projection would hand every player alive a huge miss and call
+  it model error.
+* **Two verdicts per player, always.** Points banked is what a season was
+  worth to a roster. Points per game is what the board actually got *right*,
+  with injuries it could not have forecast held out. One without the other is
+  how an engine gets blamed for a torn hamstring, or let off for a bad read.
+  Rate figures need {MIN_RATE_GAMES}+ games.
+* **{' and '.join(UNGRADED_POS)} are excluded entirely.** `weekly.csv` carries
+  no kicking columns, so a kicker there sums to 0.0 points over a full season
+  and would read as a 200-place miss that never happened. Team defenses are
+  not in the file in any form.
+""")
+
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# WHERE THE MISSES CAME FROM
+# THE NAMES — what it found, what it blew
 # ══════════════════════════════════════════════════════════════════════════════
+# High on the page, before any diagnostics and without touching a control.
+# These are the rows a reader can actually check against their own memory of
+# the season, which is what makes the verdict above credible or not. The deep
+# version with every column is the table at the bottom; this is the five that
+# matter, in both directions at once, because a board that is only wrong in
+# one direction is a board with a bias and that is a different problem.
+
+st.markdown("### What it found, and what it blew")
+st.caption(
+    f"The board's biggest errors on scoring **rate**, both directions, "
+    f"{MIN_RATE_GAMES}+ games. Rate rather than rank, so a player who got hurt "
+    f"does not show up here as a bad projection — that is the next section. "
+    f"Misses are scoped to the draftable top 150; finds are not, because a find "
+    f"is usually a player the board itself buried."
+)
+
+
+def _name_rows(frame: pd.DataFrame, colour: str) -> str:
+    """Compact name · position · projected rank · rate error rows."""
+    if frame.empty:
+        return ('<div style="padding:10px 2px;color:#64748b;">'
+                "Nothing clears the games threshold yet.</div>")
+    rows = ""
+    for _, r in frame.iterrows():
+        rows += (
+            '<div style="display:flex;justify-content:space-between;gap:10px;'
+            'align-items:baseline;padding:8px 2px;'
+            'border-bottom:1px solid rgba(148,163,184,0.14);">'
+            f'<span style="font-weight:600;">{r["player"]}'
+            f'<span style="color:#64748b;font-weight:400;font-size:0.82rem;"> '
+            f'{r["pos"]} · board had him {int(r["proj_rank"])}</span></span>'
+            f'<span style="color:{colour};font-weight:700;white-space:nowrap;">'
+            f'{float(r["ppg_delta"]):+.1f} ppg</span></div>')
+    return rows
+
+
+_finds = rate_outliers(card, direction="find").head(5)
+_misses = rate_outliers(card, direction="miss", max_rank=150).head(5)
+
+_fc, _mc = st.columns(2)
+with _fc:
+    st.markdown(
+        '<div class="stat-card" style="text-align:left;">'
+        '<div class="label" style="color:#4ade80;">Found · it was too low on these</div>'
+        + _name_rows(_finds, "#4ade80") + "</div>", unsafe_allow_html=True)
+with _mc:
+    st.markdown(
+        '<div class="stat-card" style="text-align:left;">'
+        '<div class="label" style="color:#f87171;">Blew it · it was too high on these</div>'
+        + _name_rows(_misses, "#f87171") + "</div>", unsafe_allow_html=True)
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# HEAD TO HEAD AGAINST ESPN
+# ══════════════════════════════════════════════════════════════════════════════
+# The question the per-player "Beat ESPN by" column cannot answer, because
+# answering it from that column means averaging 170 rows by eye. Cut by
+# position as well as overall, because an overall tie is usually a real edge
+# at one position cancelling a real deficit at another — and the overall
+# number alone would hide that the only position this board genuinely beats
+# consensus at is quarterback.
+
+st.markdown("### Head to head against ESPN")
+
+if not versus:
+    st.caption("No player is ranked by both boards with enough games played yet.")
+else:
+    _rows = [{"": "All positions", "Players": versus["n"],
+              "Our board": versus["ours_mae"], "ESPN": versus["espn_mae"]}]
+    _rows += [{"": p["pos"], "Players": p["n"],
+               "Our board": p["ours"], "ESPN": p["espn"]}
+              for p in versus["by_pos"]]
+    _h2h = pd.DataFrame(_rows)
+    # Who was closer, in words — the sign of a difference of two error figures
+    # is not something anybody should have to work out from the two columns.
+    _h2h["Closer"] = [
+        "—" if abs(r["ESPN"] - r["Our board"]) < 0.5
+        else ("Us" if r["Our board"] < r["ESPN"] else "ESPN")
+        for _, r in _h2h.iterrows()]
+
+    st.dataframe(
+        _h2h, use_container_width=False, hide_index=True,
+        column_config={
+            "": st.column_config.TextColumn("", width="small"),
+            "Players": st.column_config.NumberColumn(
+                "Players", help="Players ranked by both boards with "
+                                f"{MIN_RATE_GAMES}+ games played."),
+            "Our board": st.column_config.NumberColumn(
+                "Our board", format="%.1f",
+                help="Average rank places our board was away from where he "
+                     "actually finished. Lower is better."),
+            "ESPN": st.column_config.NumberColumn(
+                "ESPN", format="%.1f",
+                help="Same, for ESPN's published preseason ranking."),
+            "Closer": st.column_config.TextColumn(
+                "Closer", help="Who landed nearer the real finish. A gap "
+                               "under half a rank place is called even."),
+        },
+    )
+
+    _edge = pd.to_numeric(card["espn_edge"], errors="coerce")
+    if _edge.notna().any():
+        _best, _worst = card.loc[_edge.idxmax()], card.loc[_edge.idxmin()]
+        st.caption(
+            f"Best call against consensus: **{_best['player']}** "
+            f"({_best['pos']}) — ESPN had him {int(_best['espn_overall'])}, the "
+            f"board had him {int(_best['proj_rank'])}, and the board was "
+            f"{int(_edge.max())} places closer. Worst: **{_worst['player']}** "
+            f"({_worst['pos']}), where ESPN was {abs(int(_edge.min()))} places "
+            f"closer than we were."
+        )
+
+    st.caption(
+        f"Measured **within each position** and on points per game. Within "
+        f"position because `espn_overall` is a draft-value order that prices in "
+        f"positional scarcity while ours is raw projected points — compared "
+        f"across the whole board that convention gap alone swamps the signal "
+        f"and every quarterback looks like a genius call. On points per game "
+        f"because a torn ACL is not evidence that either ranking misread "
+        f"anybody. Players ESPN never listed are not counted: there is no "
+        f"consensus to beat. **Read the record and the averages together** — "
+        f"{versus['wins']} wins against {versus['losses']} losses, at "
+        f"{versus['mean_edge']:+.2f} places a player, is a coin flip, and a "
+        f"board that is level with consensus overall is adding its value "
+        f"somewhere narrower than the whole board."
+    )
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DIAGNOSTICS
+# ══════════════════════════════════════════════════════════════════════════════
+# Folded away, not deleted. Both of these answer "why", which is the question
+# after "how badly" — and each one costs a paragraph to read properly, so
+# inline they pushed every player name below the fold and the page opened on
+# methodology instead of on results.
+
+st.markdown("### Diagnostics")
+
+# ── Why the points went missing ──────────────────────────────────────────────
 # The most useful number this dataset produces, and the one the player table
 # cannot show because it is a property of the board as a whole. An exact
 # decomposition: see miss_sources(). Availability is the part a projection
 # engine has almost no claim to forecast; rate is the only part that should
 # drive changes to the model.
 
-st.markdown("### ⚖️ Where the misses came from")
+with st.expander("Why the points went missing — unavailability vs bad projections"):
+    if not _ms or _ms.get("avail_share") is None:
+        st.caption("Not enough of the season is in to split the shortfall yet.")
+    else:
+        _avail_pct, _rate_pct = _avail_share * 100, (1 - _avail_share) * 100
 
-_ms = miss_sources(card)
-if not _ms or _ms.get("avail_share") is None:
-    st.caption("Not enough of the season is in to split the shortfall yet.")
-else:
-    _share = _ms["avail_share"]
-    _avail_pct, _rate_pct = _share * 100, (1 - _share) * 100
-
-    st.markdown(f"""
+        st.markdown(f"""
 <div style="margin:4px 0 10px;">
   <div style="display:flex;height:34px;border-radius:6px;overflow:hidden;
               font-weight:700;font-size:0.84rem;color:#0b1220;">
@@ -173,31 +389,26 @@ else:
   </div>
 </div>""", unsafe_allow_html=True)
 
-    st.caption(
-        f"Of the **{_ms['shortfall']:,.0f} projected points** the board's top "
-        f"{_ms['top_n']} have not delivered, **{_avail_pct:.0f}% is players not "
-        f"being on the field** and only **{_rate_pct:.0f}% is the engine being "
-        f"wrong about a player who was**. The split is an identity, not an "
-        f"estimate: expected-by-now minus actual equals "
-        f"`pred_ppg × games_missed` plus `(pred_ppg − actual_ppg) × games`. "
-        f"Read it as a verdict on *what to fix* — this board is a decent rate "
-        f"projector and a poor availability projector, so the leverage for next "
-        f"year is in games-played modelling, not in scoring rates. "
-        f"{_ms['full_attendance']} of the {_ms['n']} played every game their own "
-        f"team played; {_ms['missed_3plus']} missed three or more."
-    )
+        st.caption(
+            f"Of the **{_ms['shortfall']:,.0f} projected points** the board's top "
+            f"{_ms['top_n']} have not delivered, **{_avail_pct:.0f}% is players not "
+            f"being on the field** and only **{_rate_pct:.0f}% is the engine being "
+            f"wrong about a player who was**. The split is an identity, not an "
+            f"estimate: expected-by-now minus actual equals "
+            f"`pred_ppg × games_missed` plus `(pred_ppg − actual_ppg) × games`. "
+            f"Read it as a verdict on *what to fix* — this board is a decent rate "
+            f"projector and a poor availability projector, so the leverage for next "
+            f"year is in games-played modelling, not in scoring rates. "
+            f"{_ms['full_attendance']} of the {_ms['n']} played every game their own "
+            f"team played; {_ms['missed_3plus']} missed three or more."
+        )
 
-st.markdown("<br>", unsafe_allow_html=True)
-
-# ══════════════════════════════════════════════════════════════════════════════
-# BIAS BY POSITION AND ROUND
-# ══════════════════════════════════════════════════════════════════════════════
+# ── Where the rate error lives ───────────────────────────────────────────────
 # One global bias figure hides that the error is not one number. These are
 # ~20 cells, so a table beats a chart: it does not imply precision that a
 # median over six players does not have, and the counts stay visible.
 
-st.markdown("### 🧭 Where the rate error lives")
-
+_bias_expander = st.expander("Where the rate error lives — by position and round")
 _bg = bias_grid(card)
 _med = (_bg.pivot(index="tier", columns="pos", values="median_ppg_delta")
            .reindex(index=list(TIER_ORDER), columns=list(POS_ORDER))
@@ -223,65 +434,75 @@ def _bias_color(v) -> str:
     return f"background-color:{shade};color:#f8fafc;font-weight:600;"
 
 
-if _med.isna().all().all():
-    st.caption("Not enough players with "
-               f"{MIN_RATE_GAMES}+ games to break the error down yet.")
-else:
-    # Rendered as text rather than as numbers with a Styler.format: st.dataframe
-    # serialises a missing number itself and shows it as "None", which is louder
-    # than the cells that have a finding in them. The colours still come from the
-    # numeric frame, by position, so the text and the shading cannot drift apart.
-    # Elementwise via Series.map rather than DataFrame.applymap/.map: applymap
-    # is gone in pandas 3 (which Streamlit Cloud is on) and DataFrame.map does
-    # not exist before 2.1 (which the local venv is on). Series.map is the one
-    # spelling that works in both.
-    def _cells(frame, fn):
-        return frame.apply(lambda col: col.map(fn))
+with _bias_expander:
+    if _med.isna().all().all():
+        st.caption("Not enough players with "
+                   f"{MIN_RATE_GAMES}+ games to break the error down yet.")
+    else:
+        # Rendered as text rather than as numbers with a Styler.format:
+        # st.dataframe serialises a missing number itself and shows it as
+        # "None", which is louder than the cells that have a finding in them.
+        # The colours still come from the numeric frame, by position, so the
+        # text and the shading cannot drift apart.
+        # Elementwise via Series.map rather than DataFrame.applymap/.map:
+        # applymap is gone in pandas 3 (which Streamlit Cloud is on) and
+        # DataFrame.map does not exist before 2.1 (which the local venv is on).
+        # Series.map is the one spelling that works in both.
+        def _cells(frame, fn):
+            return frame.apply(lambda col: col.map(fn))
 
-    _txt = _cells(_med, lambda v: "—" if pd.isna(v) else f"{v:+.2f}")
-    _sty = _txt.style.apply(lambda _: _cells(_med, _bias_color), axis=None)
-    # Not stretched to the container: four columns spread across the full page
-    # width would put the QB and the TE medians a foot apart, and reading across
-    # a row is the whole point of the grid.
-    st.dataframe(
-        _sty,
-        use_container_width=False,
-        column_config={p: st.column_config.Column(
-            p, width="small", help="players graded: " + ", ".join(
-                f"{t} n={int(_cnt.loc[t, p])}" for t in TIER_ORDER
-                if pd.notna(_cnt.loc[t, p]))) for p in POS_ORDER},
-    )
-    st.caption(
-        f"Median points-per-game error, players with {MIN_RATE_GAMES}+ games. "
-        f"**Negative (red) = the board was optimistic**; positive (green) = it "
-        f"was too low. Cells with fewer than {MIN_CELL} players are blank rather "
-        f"than shown, because a median over one player is that player. "
-        f"The pattern worth acting on: **QB rate is near-unbiased** while "
-        f"**RB and WR run optimistic**, and the error is **worst in the middle "
-        f"rounds, not at the top** — the first two rounds are close to right. "
-        f"That argues for flattening mid-round RB/WR projections rather than "
-        f"touching the elite tier."
-    )
+        _txt = _cells(_med, lambda v: "—" if pd.isna(v) else f"{v:+.2f}")
+        _sty = _txt.style.apply(lambda _: _cells(_med, _bias_color), axis=None)
+        # Not stretched to the container: four columns spread across the full
+        # page width would put the QB and the TE medians a foot apart, and
+        # reading across a row is the whole point of the grid.
+        st.dataframe(
+            _sty,
+            use_container_width=False,
+            column_config={p: st.column_config.Column(
+                p, width="small", help="players graded: " + ", ".join(
+                    f"{t} n={int(_cnt.loc[t, p])}" for t in TIER_ORDER
+                    if pd.notna(_cnt.loc[t, p]))) for p in POS_ORDER},
+        )
+        st.caption(
+            f"Median points-per-game error, players with {MIN_RATE_GAMES}+ games. "
+            f"**Negative (red) = the board was optimistic**; positive (green) = it "
+            f"was too low. Cells with fewer than {MIN_CELL} players are blank rather "
+            f"than shown, because a median over one player is that player. "
+            f"The pattern worth acting on: **QB rate is near-unbiased** while "
+            f"**RB and WR run optimistic**, and the error is **worst in the middle "
+            f"rounds, not at the top** — the first two rounds are close to right. "
+            f"That argues for flattening mid-round RB/WR projections rather than "
+            f"touching the elite tier."
+        )
 
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TABLE
+# THE BOARD, PLAYER BY PLAYER
 # ══════════════════════════════════════════════════════════════════════════════
-# These three only affect the table below them. Everything above — the headline
-# tiles, the shortfall split, the bias grid — is deliberately computed on the
-# whole board, so filtering to RB here does not quietly restate the page's
-# verdicts on a sample of one position.
+# Every column, every player, and the only part of the page with controls on
+# it. The three below only affect this table: everything above — the verdict
+# tiles, the ESPN comparison, the shortfall split, the bias grid — is computed
+# on the whole board, so filtering to RB here does not quietly restate the
+# page's verdicts on a sample of one position.
+
+st.markdown("### The board, player by player")
 
 DRAFTABLE, WHOLE = "Draftable (top 150)", "Whole board"
 
 # "Needs a note" is a worklist, not a standing view: with every gap explained it
 # is a permanently empty tab. It comes back by itself the week a new miss shows
 # up unexplained, and leads when it does, because that is work waiting to be
-# done. The headline tile carries the count either way.
+# done.
 _views = ["Biggest misses", "Biggest finds", "Full board"]
 if summary["unexplained"] > 0:
     _views.insert(0, "Needs a note")
+    st.caption(
+        f"⚠️ **{summary['unexplained']} unexplained** — top-{NOTABLE_RANK} players "
+        f"who finished {NOTABLE_DELTA}+ places from where the board had them with "
+        f"nobody having written down why. They lead the view list below."
+    )
 VIEW_DEFAULT = _views[0]
 
 _c1, _c2, _c3 = st.columns([3.2, 2.4, 2.4])
@@ -316,11 +537,6 @@ with _c3:
 
 if sel_pos != "All":
     card = card[card["pos"] == sel_pos]
-
-# Attached after the position filter, which cannot change it: the edge is a
-# within-position number already, so a WR's edge is computed against the same
-# WR population whether or not the page is currently showing only WRs.
-card = card.assign(espn_edge=consensus_edge(card))
 
 if view == "Needs a note":
     shown = needs_note(card)
@@ -357,7 +573,7 @@ else:
     shown = card.sort_values("proj_rank")
     blurb = "The full frozen board in its published order."
 
-st.markdown(f"### 📊 {view}")
+st.markdown(f"**{view}**")
 st.caption(blurb)
 
 if shown.empty:

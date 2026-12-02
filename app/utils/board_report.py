@@ -322,6 +322,70 @@ def rate_outliers(card: pd.DataFrame, direction: str = "miss",
     return frame.reindex(order.index)
 
 
+def _position_ranks(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES):
+    """Within-position ranks for ESPN, our board, and the actual PPG finish.
+
+    Shared by consensus_edge and consensus_scorecard so the per-player column
+    and the page's overall verdict can never end up computed on two different
+    bases. Returns (mask, espn_rank, proj_rank, actual_rank); the three rank
+    Series are indexed by the rows the mask selects.
+    """
+    espn = pd.to_numeric(card["espn_overall"], errors="coerce")
+    ppg = pd.to_numeric(card["actual_ppg"], errors="coerce")
+    proj = pd.to_numeric(card["proj_rank"], errors="coerce")
+    ok = espn.notna() & ppg.notna() & (card["games"] >= min_games)
+    pos = card.loc[ok, "pos"]
+    return (
+        ok,
+        espn[ok].groupby(pos).rank(method="min"),
+        proj[ok].groupby(pos).rank(method="min"),
+        # Descending: more points per game is a better finish, i.e. a lower rank.
+        ppg[ok].groupby(pos).rank(ascending=False, method="min"),
+    )
+
+
+def consensus_scorecard(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> dict:
+    """The board against ESPN's, over every player both of them ranked.
+
+    consensus_edge answers "was this particular call right". This answers the
+    question the engine actually turns on: across the board as a whole, was
+    disagreeing with consensus worth anything? Mean absolute rank error for
+    each side, the head-to-head record, and the same cut by position — because
+    an overall tie is often a real edge at one position cancelling a real
+    deficit at another, and those are different things to fix.
+
+    Within position throughout, for the reason spelled out in consensus_edge.
+    The record is reported alongside the means because they can disagree: one
+    enormous hit flatters a mean that a player-by-player count would not.
+    """
+    if card.empty or "espn_overall" not in card.columns:
+        return {}
+    ok, espn_rk, proj_rk, act_rk = _position_ranks(card, min_games)
+    if not ok.any():
+        return {}
+
+    ours = (proj_rk - act_rk).abs()
+    theirs = (espn_rk - act_rk).abs()
+    edge = theirs - ours          # positive = our board landed closer
+
+    pos = card.loc[ok, "pos"]
+    by_pos = [{"pos": p, "n": int((pos == p).sum()),
+               "ours": round(float(ours[pos == p].mean()), 2),
+               "espn": round(float(theirs[pos == p].mean()), 2)}
+              for p in POS_ORDER if (pos == p).any()]
+
+    return {
+        "n": int(ok.sum()),
+        "ours_mae": round(float(ours.mean()), 2),
+        "espn_mae": round(float(theirs.mean()), 2),
+        "mean_edge": round(float(edge.mean()), 2),
+        "wins": int((edge > 0).sum()),
+        "ties": int((edge == 0).sum()),
+        "losses": int((edge < 0).sum()),
+        "by_pos": by_pos,
+    }
+
+
 def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Series:
     """Rank places the board beat ESPN by on each player, WITHIN HIS POSITION.
 
@@ -352,18 +416,9 @@ def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Se
     if card.empty or "espn_overall" not in card.columns:
         return out
 
-    espn = pd.to_numeric(card["espn_overall"], errors="coerce")
-    ppg = pd.to_numeric(card["actual_ppg"], errors="coerce")
-    proj = pd.to_numeric(card["proj_rank"], errors="coerce")
-    ok = espn.notna() & ppg.notna() & (card["games"] >= min_games)
+    ok, espn_rk, proj_rk, act_rk = _position_ranks(card, min_games)
     if not ok.any():
         return out
-
-    pos = card.loc[ok, "pos"]
-    espn_rk = espn[ok].groupby(pos).rank(method="min")
-    proj_rk = proj[ok].groupby(pos).rank(method="min")
-    # Descending: more points per game is a better finish, i.e. a lower rank.
-    act_rk = ppg[ok].groupby(pos).rank(ascending=False, method="min")
 
     out.loc[ok] = ((espn_rk - act_rk).abs() - (proj_rk - act_rk).abs())
     return out
