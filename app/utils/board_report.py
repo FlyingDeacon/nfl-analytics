@@ -374,6 +374,16 @@ def consensus_scorecard(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> 
                "espn": round(float(theirs[pos == p].mean()), 2)}
               for p in POS_ORDER if (pos == p).any()]
 
+    # The single best and worst disagreement, carried out with the
+    # WITHIN-POSITION ranks they were scored on. The page used to pair this
+    # edge with the two overall ranks, which reads as though a 46-place gap
+    # on the published boards produced a 17-place edge — two different scales
+    # in one sentence, and exactly the misreading the ESPN column warns about.
+    def _call(i) -> dict:
+        return {"player": card.at[i, "player"], "pos": card.at[i, "pos"],
+                "espn_pos": int(espn_rk[i]), "our_pos": int(proj_rk[i]),
+                "act_pos": int(act_rk[i]), "edge": int(edge[i])}
+
     return {
         "n": int(ok.sum()),
         "ours_mae": round(float(ours.mean()), 2),
@@ -383,6 +393,8 @@ def consensus_scorecard(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> 
         "ties": int((edge == 0).sum()),
         "losses": int((edge < 0).sum()),
         "by_pos": by_pos,
+        "best": _call(edge.idxmax()),
+        "worst": _call(edge.idxmin()),
     }
 
 
@@ -517,6 +529,49 @@ def bias_grid(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.DataFra
 
 
 TIER_ORDER = tuple(t[2] for t in BIAS_TIERS)
+
+
+def bias_findings(grid: pd.DataFrame) -> dict:
+    """What the bias grid actually says, derived rather than narrated.
+
+    The caption under the grid used to be a hand-written reading of it, and a
+    hand-written reading goes stale silently while the numbers under it move.
+    By week 13 of 2026 it was still asserting that QB rate was near-unbiased
+    when QB had become the most biased row on the board by some distance — and
+    it hung a recommendation about which projections to flatten off that. So
+    every claim the page makes about this grid is computed here instead.
+
+    Returns, over cells that cleared MIN_CELL:
+        most_biased     position with the largest mean |median error|
+        pos_bias        {position: mean |median error|}
+        optimistic      positions negative in EVERY populated cell, i.e.
+                        systematically over-projected rather than just noisy
+        worst_tier      round band with the largest mean |median error|
+        best_tier       the smallest
+    """
+    if grid.empty:
+        return {}
+    g = grid.dropna(subset=["median_ppg_delta"]).copy()
+    if g.empty:
+        return {}
+    g["median_ppg_delta"] = pd.to_numeric(g["median_ppg_delta"], errors="coerce")
+    g["abs"] = g["median_ppg_delta"].abs()
+
+    pos_bias = g.groupby("pos")["abs"].mean().round(2)
+    tier_bias = g.groupby("tier")["abs"].mean().round(2)
+    # Every populated cell negative. A position with one positive cell is
+    # noisy, not systematically optimistic, and the distinction is the whole
+    # difference between "flatten this curve" and "leave it alone".
+    optimistic = [p for p, sub in g.groupby("pos")
+                  if len(sub) >= 2 and (sub["median_ppg_delta"] < 0).all()]
+
+    return {
+        "most_biased": str(pos_bias.idxmax()),
+        "pos_bias": {str(k): float(v) for k, v in pos_bias.items()},
+        "optimistic": [p for p in POS_ORDER if p in optimistic],
+        "worst_tier": str(tier_bias.idxmax()),
+        "best_tier": str(tier_bias.idxmin()),
+    }
 
 
 def accuracy_summary(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> dict:

@@ -22,7 +22,7 @@ from utils.tables import rank_display, UNRANKED_MARK
 from utils.board_report import (
     report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
     consensus_edge, consensus_scorecard,
-    miss_sources, bias_grid, snapshot_path, notes_path,
+    miss_sources, bias_grid, bias_findings, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
 )
@@ -224,30 +224,42 @@ st.markdown("<br>", unsafe_allow_html=True)
 # matter, in both directions at once, because a board that is only wrong in
 # one direction is a board with a bias and that is a different problem.
 
-st.markdown("### What it found, and what it blew")
+st.markdown("### Where the board was most wrong")
 st.caption(
     f"The board's biggest errors on scoring **rate**, both directions, "
     f"{MIN_RATE_GAMES}+ games. Rate rather than rank, so a player who got hurt "
     f"does not show up here as a bad projection — that is the next section. "
-    f"Misses are scoped to the draftable top 150; finds are not, because a find "
-    f"is usually a player the board itself buried."
+    f"Being too low is scoped to the whole board, since those are usually "
+    f"players the board itself buried; too high is scoped to the draftable top "
+    f"150, where a bad call actually cost a pick."
 )
 
 
 def _name_rows(frame: pd.DataFrame, colour: str) -> str:
-    """Compact name · position · projected rank · rate error rows."""
+    """Compact name · position · our rank vs ESPN's · rate error rows.
+
+    ESPN's number is in here rather than left to the table at the bottom
+    because without it the left-hand column reads as a list of players the
+    board discovered, and several of them are the opposite: players consensus
+    had higher than we did, which makes them our error and somebody else's
+    find. Overall ranks on both sides, matching the table — not comparable
+    place-for-place (see the ESPN column's help there), but enough to show
+    who was already on a player and who was not.
+    """
     if frame.empty:
         return ('<div style="padding:10px 2px;color:#64748b;">'
                 "Nothing clears the games threshold yet.</div>")
     rows = ""
     for _, r in frame.iterrows():
+        espn = r["espn_overall"]
+        espn_txt = f"ESPN {int(espn)}" if pd.notna(espn) else "ESPN never ranked him"
         rows += (
             '<div style="display:flex;justify-content:space-between;gap:10px;'
             'align-items:baseline;padding:8px 2px;'
             'border-bottom:1px solid rgba(148,163,184,0.14);">'
             f'<span style="font-weight:600;">{r["player"]}'
             f'<span style="color:#64748b;font-weight:400;font-size:0.82rem;"> '
-            f'{r["pos"]} · board had him {int(r["proj_rank"])}</span></span>'
+            f'{r["pos"]} · we had {int(r["proj_rank"])}, {espn_txt}</span></span>'
             f'<span style="color:{colour};font-weight:700;white-space:nowrap;">'
             f'{float(r["ppg_delta"]):+.1f} ppg</span></div>')
     return rows
@@ -256,17 +268,41 @@ def _name_rows(frame: pd.DataFrame, colour: str) -> str:
 _finds = rate_outliers(card, direction="find").head(5)
 _misses = rate_outliers(card, direction="miss", max_rank=150).head(5)
 
+# Picked from the data for the "reading the table" note at the foot of the
+# page, rather than typed in. That example named a player and three figures,
+# and one of them ("29 places lower") had quietly drifted to 36. The cleanest
+# illustration of an availability story is whoever fell furthest while still
+# scoring at roughly his projected rate: by construction that gap is games
+# missed and nothing else. Computed here, before the position filter, so the
+# example does not change when somebody filters the table to one position.
+# Three quarters of a point per game is tight enough that the chosen player is
+# genuinely scoring at his projected rate — loosen it and the example picks
+# somebody who was both hurt AND over-projected, which illustrates nothing.
+_avail_eg = card[(card["games"] >= MIN_RATE_GAMES) & (card["missed"] >= 2)
+                 & (pd.to_numeric(card["ppg_delta"], errors="coerce").abs() <= 0.75)]
+_avail_eg = _avail_eg.nlargest(1, "rank_delta")
+
 _fc, _mc = st.columns(2)
 with _fc:
     st.markdown(
         '<div class="stat-card" style="text-align:left;">'
-        '<div class="label" style="color:#4ade80;">Found · it was too low on these</div>'
+        '<div class="label" style="color:#4ade80;">Too LOW on these · they beat the projection</div>'
         + _name_rows(_finds, "#4ade80") + "</div>", unsafe_allow_html=True)
 with _mc:
     st.markdown(
         '<div class="stat-card" style="text-align:left;">'
-        '<div class="label" style="color:#f87171;">Blew it · it was too high on these</div>'
+        '<div class="label" style="color:#f87171;">Too HIGH on these · they missed it</div>'
         + _name_rows(_misses, "#f87171") + "</div>", unsafe_allow_html=True)
+
+st.caption(
+    "Both columns are the board being **wrong**, and neither is a list of "
+    "players it discovered. Underrating a player who then scores is still a "
+    "miss — check ESPN's number beside ours before taking credit for one. "
+    "Where consensus had him higher than we did, the find was theirs and the "
+    "error was ours; where ESPN never ranked him at all, nobody had him and "
+    "it is genuinely the board's. Which way each one went, measured properly "
+    "within his position, is the **Beat ESPN by** column in the table below."
+)
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -276,9 +312,10 @@ st.markdown("<br>", unsafe_allow_html=True)
 # The question the per-player "Beat ESPN by" column cannot answer, because
 # answering it from that column means averaging 170 rows by eye. Cut by
 # position as well as overall, because an overall tie is usually a real edge
-# at one position cancelling a real deficit at another — and the overall
-# number alone would hide that the only position this board genuinely beats
-# consensus at is quarterback.
+# at one position cancelling a real deficit at another, and the headline
+# number alone hides which. Every figure here is computed, including which
+# side was closer: a narrated reading of this comparison is exactly the thing
+# that goes stale and starts claiming the opposite of its own table.
 
 st.markdown("### Head to head against ESPN")
 
@@ -318,17 +355,20 @@ else:
         },
     )
 
-    _edge = pd.to_numeric(card["espn_edge"], errors="coerce")
-    if _edge.notna().any():
-        _best, _worst = card.loc[_edge.idxmax()], card.loc[_edge.idxmin()]
-        st.caption(
-            f"Best call against consensus: **{_best['player']}** "
-            f"({_best['pos']}) — ESPN had him {int(_best['espn_overall'])}, the "
-            f"board had him {int(_best['proj_rank'])}, and the board was "
-            f"{int(_edge.max())} places closer. Worst: **{_worst['player']}** "
-            f"({_worst['pos']}), where ESPN was {abs(int(_edge.min()))} places "
-            f"closer than we were."
-        )
+    # Quoted in within-position places, the same scale the edge is scored on.
+    # Pairing the edge with the two OVERALL ranks reads as though a 46-place
+    # gap on the published boards produced a 17-place edge, which is two
+    # different rulers in one sentence.
+    _b, _w = versus["best"], versus["worst"]
+    st.caption(
+        f"Best call against consensus: **{_b['player']}** — ESPN had him "
+        f"{_b['pos']}{_b['espn_pos']}, we had him {_b['pos']}{_b['our_pos']}, "
+        f"and he is finishing {_b['pos']}{_b['act_pos']}, so the board landed "
+        f"{_b['edge']} places closer. Worst: **{_w['player']}** — ESPN "
+        f"{_w['pos']}{_w['espn_pos']}, us {_w['pos']}{_w['our_pos']}, finishing "
+        f"{_w['pos']}{_w['act_pos']}, where ESPN was {abs(_w['edge'])} places "
+        f"closer than we were."
+    )
 
     st.caption(
         f"Measured **within each position** and on points per game. Within "
@@ -464,16 +504,34 @@ with _bias_expander:
                     f"{t} n={int(_cnt.loc[t, p])}" for t in TIER_ORDER
                     if pd.notna(_cnt.loc[t, p]))) for p in POS_ORDER},
         )
+        # Every claim below is read off the grid at render time. It used to be
+        # a sentence someone typed after looking at it once, and it had drifted
+        # into asserting the opposite of the data: by week 13 it still said QB
+        # rate was near-unbiased when QB was the most biased row on the board.
+        _bf = bias_findings(_bg)
+        _finding = ""
+        if _bf:
+            _opt = _bf["optimistic"]
+            if _opt:
+                _opt_txt = " and ".join(filter(None, [
+                    ", ".join(_opt[:-1]), _opt[-1]])) if len(_opt) > 1 else _opt[0]
+                _finding += (
+                    f"**{_opt_txt}** {'is' if len(_opt) == 1 else 'are'} "
+                    f"optimistic in every round with enough players to show — "
+                    f"that is a curve to flatten, not noise. ")
+            _finding += (
+                f"The largest errors sit at **{_bf['most_biased']}** "
+                f"({_bf['pos_bias'][_bf['most_biased']]:.2f} points/game of "
+                f"median error on average, the biggest of the four), and by "
+                f"round they are worst in **{_bf['worst_tier']}** and smallest "
+                f"in **{_bf['best_tier']}**.")
+
         st.caption(
             f"Median points-per-game error, players with {MIN_RATE_GAMES}+ games. "
             f"**Negative (red) = the board was optimistic**; positive (green) = it "
             f"was too low. Cells with fewer than {MIN_CELL} players are blank rather "
             f"than shown, because a median over one player is that player. "
-            f"The pattern worth acting on: **QB rate is near-unbiased** while "
-            f"**RB and WR run optimistic**, and the error is **worst in the middle "
-            f"rounds, not at the top** — the first two rounds are close to right. "
-            f"That argues for flattening mid-round RB/WR projections rather than "
-            f"touching the elite tier."
+            + _finding
         )
 
 st.markdown("<br>", unsafe_allow_html=True)
@@ -553,11 +611,14 @@ elif view in ("Biggest misses", "Biggest finds"):
     if _find:
         blurb = (
             f"Players the board was too **low** on — they out-scored their "
-            f"projected rate, so you got them cheaper than they turned out to be "
-            f"worth. This is the mirror of Biggest misses, kept separate on "
-            f"purpose: both are model error, but a find and a miss want opposite "
-            f"corrections, and mixed into one list sorted by size the finds sit "
-            f"on top of the misses and the view answers neither question. "
+            f"projected rate. Measured against our own projection and nothing "
+            f"else, so this is **not** a list of players the board found: check "
+            f"the ESPN column before claiming one. Where consensus had him "
+            f"higher than we did, the find was theirs and the miss was ours. "
+            f"Kept separate from Biggest misses on purpose — both are model "
+            f"error, but they want opposite corrections, and mixed into one "
+            f"list sorted by size the bigger surpluses sit on top of the "
+            f"shortfalls and the view answers neither question. "
             f"Ranked by points-per-game surplus. {MIN_RATE_GAMES}+ games, "
             f"{_scope_txt}.")
     else:
@@ -679,10 +740,16 @@ the only thing here that isn't derived from data, so they are the thing worth
 having in git with a diff and an author.
 """)
 
+_reading = ("Reading the table: a large **Δ** with a healthy **Act PPG** and a low "
+            "**G** is an availability story and not a model error")
+if not _avail_eg.empty:
+    _e = _avail_eg.iloc[0]
+    _reading += (
+        f" — **{_e['player']}** is the clean example, projected "
+        f"{float(_e['pred_ppg']):.1f} PPG and scoring "
+        f"{float(_e['actual_ppg']):.1f}, {int(_e['rank_delta'])} places lower "
+        f"only because he played {int(_e['games'])} of {int(_e['team_games'])}")
 st.caption(
-    "Reading the table: a large **Δ** with a healthy **Act PPG** and a low **G** is an "
-    "availability story and not a model error — Puka Nacua is the clean example, "
-    "projected 24.5 PPG and scoring 24.8, 29 places lower only because he played 7 of "
-    "11. A large Δ with **Act PPG well under Proj PPG** is the model actually being "
-    "wrong, and those are the rows worth mining for next season."
+    _reading + ". A large Δ with **Act PPG well under Proj PPG** is the model "
+    "actually being wrong, and those are the rows worth mining for next season."
 )
