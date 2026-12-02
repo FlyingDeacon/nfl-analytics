@@ -21,7 +21,7 @@ from utils.nav import render_sidebar_nav, render_last_updated
 from utils.tables import rank_display, UNRANKED_MARK
 from utils.board_report import (
     report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
-    consensus_edge, consensus_scorecard, edge_outliers,
+    consensus_ranks, consensus_scorecard, edge_outliers,
     miss_sources, bias_grid, bias_findings, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
@@ -86,7 +86,9 @@ if card.empty:
 # Attached once, on the whole board, before anything filters it. The edge is a
 # within-position number already, so a WR's edge is computed against the same
 # WR population whether or not the table at the bottom is showing only WRs.
-card = card.assign(espn_edge=consensus_edge(card))
+# The three ranks come with it so the ESPN views can print the subtraction
+# instead of asking the reader to take a bare +10 on trust.
+card = card.join(consensus_ranks(card))
 
 played_through = team_games_played(sched)
 summary = accuracy_summary(card)
@@ -675,24 +677,48 @@ st.caption(blurb)
 if shown.empty:
     st.success("Nothing here — every notable gap has a note on it.", icon="✅")
 else:
+    # Text, not a NumberColumn: st.dataframe renders a missing number as the
+    # literal "None" whatever the dtype, and a blank here is common and
+    # meaningful (ESPN never ranked him), so it must not shout.
+    _edge_col = [UNRANKED_MARK if pd.isna(v) else f"{int(v):+d}"
+                 for v in shown["espn_edge"]]
+
+    def _pos_rank(col: str) -> list[str]:
+        """Within-position rank as "RB27" — the scale the edge is scored on."""
+        return [UNRANKED_MARK if pd.isna(v) else f"{p}{int(v)}"
+                for p, v in zip(shown["pos"], shown[col])]
+
+    if view in (BEAT, LOST):
+        # The edge's own inputs, and NOT the overall ESPN/Proj/Actual trio.
+        # Showing both sets side by side is what made a correct edge look
+        # broken: RJ Harvey read ESPN 129, Proj 102, Actual 161 — from which
+        # ESPN is plainly closer — beside a +10 saying we were. The overall
+        # actual is banked points over six games played; the edge is per game
+        # within RB, where it is 37 vs 27 against a finish of 24. Both true,
+        # neither checkable against the other. These three columns subtract
+        # to the fourth in front of the reader.
+        _ranks = {
+            "ESPN had": _pos_rank("espn_pos"),
+            "We had": _pos_rank("our_pos"),
+            "Finished": _pos_rank("act_pos"),
+            "Beat ESPN by": _edge_col,
+        }
+    else:
+        _ranks = {
+            # ESPN first, so the row reads consensus -> us -> what happened.
+            "ESPN": rank_display(shown["espn_overall"]),
+            "Proj": rank_display(shown["proj_rank"]),
+            "Actual": rank_display(shown["actual_rank"]),
+            "Δ": shown["rank_delta"],
+            "PPG Rk": rank_display(shown["ppg_rank"]),
+            "Beat ESPN by": _edge_col,
+        }
+
     disp = pd.DataFrame({
         "Player": shown["player"],
         "Pos": shown["pos"],
         "Team": shown["team"],
-        # ESPN first, so the row reads consensus -> us -> what happened.
-        "ESPN": rank_display(shown["espn_overall"]),
-        "Proj": rank_display(shown["proj_rank"]),
-        "Actual": rank_display(shown["actual_rank"]),
-        "Δ": shown["rank_delta"],
-        "PPG Rk": rank_display(shown["ppg_rank"]),
-        # Whether the disagreement with ESPN paid. Sits next to the two ranks
-        # it is derived from so the row reads: they said X, we said Y, and this
-        # is who was closer.
-        # Text, not a NumberColumn: st.dataframe renders a missing number as the
-        # literal "None" whatever the dtype, and a blank here is common and
-        # meaningful (ESPN never ranked him), so it must not shout.
-        "Beat ESPN by": [UNRANKED_MARK if pd.isna(v) else f"{int(v):+d}"
-                         for v in shown["espn_edge"]],
+        **_ranks,
         "Proj PPG": shown["pred_ppg"],
         "Act PPG": shown["actual_ppg"],
         # Against HIS OWN team's games, not the league maximum — byes do not
@@ -724,8 +750,25 @@ else:
                 "read him better than we did. Within position on purpose: "
                 "across the whole board the scarcity convention in ESPN's "
                 "ordering swamps the signal and every QB looks like a genius "
-                "call. Blank where ESPN never ranked him — there is no "
-                "consensus to beat.")),
+                "call. In the two ESPN views the three columns to the left are "
+                "the ones it is computed from, so it subtracts in front of you: "
+                "|ESPN had − Finished| minus |We had − Finished|. Blank where "
+                "ESPN never ranked him — there is no consensus to beat.")),
+            "ESPN had": st.column_config.TextColumn("ESPN had", help=(
+                "Where consensus had him WITHIN HIS POSITION, among the players "
+                "both boards ranked who have played enough to grade. Not his "
+                "overall ESPN rank: that is on a different scale to ours and "
+                "comparing the two is what makes a real 2-place disagreement "
+                "look like 28.")),
+            "We had": st.column_config.TextColumn("We had", help=(
+                "Where the frozen board had him within his position, over the "
+                "same population as ESPN had.")),
+            "Finished": st.column_config.TextColumn("Finished", help=(
+                "Where he actually finished within his position, by points per "
+                "game. Per game rather than banked points, so a player who was "
+                "projected well and then got hurt does not read as a bad call "
+                "— that is what the Over/Under-projected views and the G column "
+                "are for.")),
             "Proj":   st.column_config.TextColumn("Proj", help="Rank on the frozen preseason board"),
             "Actual": st.column_config.TextColumn("Actual", help="Rank by points banked so far, among the same board players"),
             "Δ":      st.column_config.NumberColumn("Δ", help="Actual minus projected rank. Negative = beat the board.", format="%+d"),

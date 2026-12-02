@@ -325,7 +325,7 @@ def rate_outliers(card: pd.DataFrame, direction: str = "miss",
 def _position_ranks(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES):
     """Within-position ranks for ESPN, our board, and the actual PPG finish.
 
-    Shared by consensus_edge and consensus_scorecard so the per-player column
+    Shared by consensus_ranks and consensus_scorecard so the per-player column
     and the page's overall verdict can never end up computed on two different
     bases. Returns (mask, espn_rank, proj_rank, actual_rank); the three rank
     Series are indexed by the rows the mask selects.
@@ -347,14 +347,14 @@ def _position_ranks(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES):
 def consensus_scorecard(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> dict:
     """The board against ESPN's, over every player both of them ranked.
 
-    consensus_edge answers "was this particular call right". This answers the
+    consensus_ranks answers "was this particular call right". This answers the
     question the engine actually turns on: across the board as a whole, was
     disagreeing with consensus worth anything? Mean absolute rank error for
     each side, the head-to-head record, and the same cut by position — because
     an overall tie is often a real edge at one position cancelling a real
     deficit at another, and those are different things to fix.
 
-    Within position throughout, for the reason spelled out in consensus_edge.
+    Within position throughout, for the reason spelled out in consensus_ranks.
     The record is reported alongside the means because they can disagree: one
     enormous hit flatters a mean that a player-by-player count would not.
     """
@@ -398,14 +398,25 @@ def consensus_scorecard(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> 
     }
 
 
-def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Series:
-    """Rank places the board beat ESPN by on each player, WITHIN HIS POSITION.
+def consensus_ranks(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.DataFrame:
+    """The edge on each player, PLUS the three ranks it was computed from.
 
-    Positive = our board landed closer to where he actually finished than the
+    Columns: espn_pos, our_pos, act_pos, espn_edge — all within position.
+
+    The three ranks are returned alongside the edge rather than left private
+    because a page that prints the edge on its own cannot be checked, and when
+    it is printed beside the OVERALL columns it is actively misread. RJ Harvey
+    is the case that forced this: his row showed ESPN 129, our 102 and an
+    actual finish of 161, from which any reader concludes ESPN was closer —
+    and then a +10 claiming we were. Both are "true". The actual 161 is banked
+    points over six games played, while the edge is per-game within RB, where
+    ESPN had him RB37, we had RB27 and he is finishing RB24. Four numbers, four
+    different bases, printed in one row. Showing the edge next to its own
+    inputs makes the subtraction visible: |37-24| - |27-24| = 10.
+
+    Positive edge = our board landed closer to where he actually finished than
     consensus did, so the disagreement paid. Negative = ESPN was closer and we
-    were the ones who got him wrong. This is the "was I right to disagree"
-    number; the raw ESPN and Proj columns beside it show whether we disagreed
-    at all, which is the other half of the question.
+    were the ones who got him wrong.
 
     Within position, always, and never across the whole board. espn_overall is
     a draft-value ordering that prices in positional scarcity, while proj_rank
@@ -418,13 +429,19 @@ def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Se
     this metric claims the board's ten best calls of 2026 were nine quarterbacks
     and a tight end, which is how you can tell it is an artifact.)
 
+    The same convention gap is why a wide overall split can be a narrow real
+    one: ESPN had A.J. Brown 25th and we had him 53rd, which looks like a
+    28-place disagreement and is in fact WR12 against WR14. Two boards that
+    agreed he was a back-end WR1.
+
     Graded on points per game rather than banked points, matching the rest of
     the page: a torn ACL is not evidence that either ranking misread anybody.
 
     NA for players ESPN never ranked or who have not played enough — there is
     no edge to measure against a consensus that never listed them.
     """
-    out = pd.Series(pd.NA, index=card.index, dtype="object")
+    cols = ["espn_pos", "our_pos", "act_pos", "espn_edge"]
+    out = pd.DataFrame(pd.NA, index=card.index, columns=cols, dtype="object")
     if card.empty or "espn_overall" not in card.columns:
         return out
 
@@ -432,7 +449,10 @@ def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Se
     if not ok.any():
         return out
 
-    out.loc[ok] = ((espn_rk - act_rk).abs() - (proj_rk - act_rk).abs())
+    out.loc[ok, "espn_pos"] = espn_rk
+    out.loc[ok, "our_pos"] = proj_rk
+    out.loc[ok, "act_pos"] = act_rk
+    out.loc[ok, "espn_edge"] = ((espn_rk - act_rk).abs() - (proj_rk - act_rk).abs())
     return out
 
 
@@ -450,7 +470,7 @@ def edge_outliers(card: pd.DataFrame, direction: str = "win",
         direction="win"   our board landed closer to his finish than ESPN's
         direction="loss"  ESPN landed closer, and disagreeing cost us
 
-    Reads the espn_edge column the caller attached from consensus_edge rather
+    Reads the espn_edge column the caller attached from consensus_ranks rather
     than recomputing it. The edge is a within-position rank and has to be
     measured on the whole board; recomputing it on an already-filtered frame
     would re-rank a single-position view against itself and quietly change
