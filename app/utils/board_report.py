@@ -436,6 +436,40 @@ def consensus_edge(card: pd.DataFrame, min_games: int = MIN_RATE_GAMES) -> pd.Se
     return out
 
 
+def edge_outliers(card: pd.DataFrame, direction: str = "win",
+                  max_rank: int | None = None) -> pd.DataFrame:
+    """The calls where disagreeing with ESPN paid, or cost — one side at a time.
+
+    rate_outliers measures the board against ITS OWN projection. That is a
+    calibration check and it says nothing about whether anybody else saw the
+    player coming, which is why it must never be read as a list of finds:
+    being too low on a back ESPN had thirty places higher is our error and
+    their find. This ranks the board against ESPN's instead, so every row is
+    a player we genuinely called better — or worse — than consensus did.
+
+        direction="win"   our board landed closer to his finish than ESPN's
+        direction="loss"  ESPN landed closer, and disagreeing cost us
+
+    Reads the espn_edge column the caller attached from consensus_edge rather
+    than recomputing it. The edge is a within-position rank and has to be
+    measured on the whole board; recomputing it on an already-filtered frame
+    would re-rank a single-position view against itself and quietly change
+    every number on screen.
+
+    Players ESPN never ranked fall out on both sides, since there is no
+    disagreement to score against a board that never listed him. Those are
+    the only players the board can claim to have found alone, and they are
+    called out separately on the page.
+    """
+    if card.empty or "espn_edge" not in card.columns:
+        return card.iloc[0:0]
+    frame = card if max_rank is None else card[card["proj_rank"] <= max_rank]
+    edge = pd.to_numeric(frame["espn_edge"], errors="coerce")
+    keep = edge > 0 if direction == "win" else edge < 0
+    order = edge[keep].sort_values(ascending=(direction != "win"))
+    return frame[keep].reindex(order.index)
+
+
 def miss_sources(card: pd.DataFrame, top_n: int = NOTABLE_RANK) -> dict:
     """Split the board's shortfall into the part it could have known and the part it couldn't.
 

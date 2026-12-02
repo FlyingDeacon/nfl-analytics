@@ -21,7 +21,7 @@ from utils.nav import render_sidebar_nav, render_last_updated
 from utils.tables import rank_display, UNRANKED_MARK
 from utils.board_report import (
     report_card, accuracy_summary, needs_note, rate_outliers, team_games_played,
-    consensus_edge, consensus_scorecard,
+    consensus_edge, consensus_scorecard, edge_outliers,
     miss_sources, bias_grid, bias_findings, snapshot_path, notes_path,
     NOTABLE_RANK, NOTABLE_DELTA, UNGRADED_POS, MIN_RATE_GAMES, MIN_CELL,
     POS_ORDER, TIER_ORDER,
@@ -553,7 +553,15 @@ DRAFTABLE, WHOLE = "Draftable (top 150)", "Whole board"
 # is a permanently empty tab. It comes back by itself the week a new miss shows
 # up unexplained, and leads when it does, because that is work waiting to be
 # done.
-_views = ["Biggest misses", "Biggest finds", "Full board"]
+# Ordered so the ESPN question leads. "Biggest finds" used to sit here and it
+# was the wrong organising idea: it ranked the board against its own projection,
+# so a player consensus had thirty places higher than we did still landed in a
+# column captioned as a discovery. Whether a call beat ESPN and whether the
+# board was calibrated are two different questions, and the view names now say
+# which one is on screen.
+BEAT, LOST = "We beat ESPN", "ESPN beat us"
+OVER, UNDER = "Over-projected", "Under-projected"
+_views = [BEAT, LOST, OVER, UNDER, "Full board"]
 if summary["unexplained"] > 0:
     _views.insert(0, "Needs a note")
     st.caption(
@@ -563,14 +571,15 @@ if summary["unexplained"] > 0:
     )
 VIEW_DEFAULT = _views[0]
 
-_c1, _c2, _c3 = st.columns([3.2, 2.4, 2.4])
+_c1, _c2, _c3 = st.columns([5.2, 2.0, 2.4])
 with _c1:
     view = st.segmented_control(
         "View", _views, default=VIEW_DEFAULT, key="rc_view",
-        help="Misses are players the board was too HIGH on; finds are players it "
-             "was too LOW on. Both are model error and they want opposite "
-             "corrections, so they are separate views rather than one list "
-             "sorted by size.") or VIEW_DEFAULT
+        help="The first two rank the board against ESPN's — players we called "
+             "better, and players we called worse. The next two rank it against "
+             "its own projection, which is a calibration check and not a claim "
+             "that anybody was found: being under-projected on a player ESPN "
+             "had higher is our error, not our discovery.") or VIEW_DEFAULT
 with _c2:
     sel_pos = st.segmented_control(
         "Position", ["All", *POS_ORDER], default="All", key="rc_pos",
@@ -580,16 +589,21 @@ with _c3:
     # they are asking opposite questions. A miss matters most among players we
     # actually told someone to draft; a find is usually someone the board
     # buried, so capping it to the draftable range would hide the whole point.
-    if view == "Biggest misses":
+    if view == OVER:
         sel_scope = st.segmented_control(
             "Scope", [DRAFTABLE, WHOLE], default=DRAFTABLE, key="rc_scope_miss",
             help="Draftable answers 'what did the engine get wrong about players "
                  "we actually rated'.") or DRAFTABLE
-    elif view == "Biggest finds":
+    elif view == UNDER:
         sel_scope = st.segmented_control(
             "Scope", [WHOLE, DRAFTABLE], default=WHOLE, key="rc_scope_find",
-            help="Whole board is the point here — the best finds are normally "
-                 "players the board itself ranked too low to draft.") or WHOLE
+            help="Whole board is the point here — the biggest under-projections "
+                 "are normally players the board ranked too low to draft.") or WHOLE
+    elif view in (BEAT, LOST):
+        sel_scope = st.segmented_control(
+            "Scope", [WHOLE, DRAFTABLE], default=WHOLE, key="rc_scope_edge",
+            help="Scopes by OUR rank. ESPN only published ~182 players, so the "
+                 "whole board here is already close to the draftable range.") or WHOLE
     else:
         sel_scope = DRAFTABLE
 
@@ -603,24 +617,45 @@ if view == "Needs a note":
              f"Each one is a lesson the model cannot learn until the reason is "
              f"recorded — an injury, a suspension and a backfield that turned into a "
              f"committee all look like the same low total here.")
-elif view in ("Biggest misses", "Biggest finds"):
-    _find = view == "Biggest finds"
+elif view in (BEAT, LOST):
     _cap = 150 if sel_scope.startswith("Draftable") else None
-    shown = rate_outliers(card, direction="find" if _find else "miss", max_rank=_cap)
+    shown = edge_outliers(card, direction="win" if view == BEAT else "loss",
+                          max_rank=_cap)
+    _scope_txt = (f"our projected top {_cap}" if _cap else "whole board")
+    if view == BEAT:
+        blurb = (
+            f"The calls that **paid**. Every row is a player our board placed "
+            f"closer to where he actually finished than ESPN did, ranked by how "
+            f"many places closer. This is the list that answers 'did I beat "
+            f"consensus', and it is the one to read before taking credit for "
+            f"anybody — unlike Under-projected, it is measured against somebody "
+            f"else's board rather than against our own guess. Scored within "
+            f"position on points per game, so positional convention and injuries "
+            f"cannot flatter it. {MIN_RATE_GAMES}+ games, {_scope_txt}.")
+    else:
+        blurb = (
+            f"The calls that **cost**. ESPN placed these players closer to their "
+            f"actual finish than we did, ranked by how many places we lost by. "
+            f"These are the rows that should drive the next version of the "
+            f"engine: a big shortfall here is not bad luck, it is a player the "
+            f"market read correctly and the model did not. Scored within "
+            f"position on points per game. {MIN_RATE_GAMES}+ games, "
+            f"{_scope_txt}.")
+elif view in (OVER, UNDER):
+    _cap = 150 if sel_scope.startswith("Draftable") else None
+    shown = rate_outliers(card, direction="find" if view == UNDER else "miss",
+                          max_rank=_cap)
     _scope_txt = (f"projected top {_cap}" if _cap else "whole board")
-    if _find:
+    if view == UNDER:
         blurb = (
             f"Players the board was too **low** on — they out-scored their "
-            f"projected rate. Measured against our own projection and nothing "
-            f"else, so this is **not** a list of players the board found: check "
-            f"the ESPN column before claiming one. Where consensus had him "
-            f"higher than we did, the find was theirs and the miss was ours. "
-            f"Kept separate from Biggest misses on purpose — both are model "
-            f"error, but they want opposite corrections, and mixed into one "
-            f"list sorted by size the bigger surpluses sit on top of the "
-            f"shortfalls and the view answers neither question. "
-            f"Ranked by points-per-game surplus. {MIN_RATE_GAMES}+ games, "
-            f"{_scope_txt}.")
+            f"projected rate. A calibration check, measured against our own "
+            f"projection and nothing else, so it is **not** a list of players "
+            f"the board found: where consensus had him higher than we did, the "
+            f"find was theirs and the error was ours. The **Beat ESPN by** "
+            f"column tells you which, and the *We beat ESPN* view is the honest "
+            f"version of this question. Ranked by points-per-game surplus. "
+            f"{MIN_RATE_GAMES}+ games, {_scope_txt}.")
     else:
         blurb = (
             f"Players the board was too **high** on — they scored below their "
