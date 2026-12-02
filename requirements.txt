@@ -1,5 +1,9 @@
 # Runtime dependencies for the Streamlit Cloud deploy.
 # The app (main.py, pages/, model/) imports only these third-party packages.
+# Cloud resolves these on Python 3.13; local dev here is on 3.9. A clean import
+# locally is therefore not proof the deploy will boot, and editing this file is
+# the way to force Cloud to rebuild the environment rather than reuse a warm
+# container holding a stale copy of an already-imported utils module.
 # Heavy/build-fragile extras used by offline scripts (nfl_data_py,
 # scikit-learn, psycopg2, etc.) are intentionally excluded so the cloud build
 # stays reproducible on modern Python — install them locally when running
