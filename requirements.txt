@@ -11,7 +11,8 @@
 # >=1.35 for st.dataframe(on_select=...), which powers the draft simulator's
 # click-a-row-to-draft board (see 8_Draft_Simulator.py).
 # >=1.40 for st.segmented_control, which the report card uses for its on-page
-# view/position/scope controls (see 14_Board_Report_Card.py).
+# view/position/scope controls (see 14_Board_Report_Card.py), and Player Stats
+# for the EPA chart's QB/RB and view switches (see 2_Player_Stats.py).
 streamlit>=1.40.0
 pandas>=2.0
 numpy>=1.26
