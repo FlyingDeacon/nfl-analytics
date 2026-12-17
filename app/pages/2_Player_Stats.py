@@ -6,7 +6,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
+from utils.styles import NFL_CSS, TEAM_COLORS, TEAM_CHART_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_teams, get_logo
 from utils.nav import render_sidebar_nav
 
@@ -194,3 +194,173 @@ st.dataframe(
     hide_index=True,
     use_container_width=True,
 )
+
+
+# ── QB EPA vs. the defense behind him ────────────────────────────────────────
+def _qb_epa_section() -> None:
+    import plotly.graph_objects as go
+    from utils.qb_epa import qb_epa_vs_defense
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f"#### {sel_season} QB EPA — and what his defense gave back")
+
+    qbs = qb_epa_vs_defense(weekly, sel_season)
+    if qbs.empty:
+        st.info("No regular-season games for this season yet.")
+        return
+
+    max_starts = int(qbs["starts"].max())
+    c1, c2, _ = st.columns([1.4, 1.4, 2])
+    with c1:
+        min_starts = st.slider("Minimum starts", 1, max_starts,
+                               max(1, round(max_starts * 0.4)),
+                               key=f"ps_qb_min_starts_{_v}")
+    with c2:
+        sort_by = st.radio("Rank by", ["QB EPA", "Net effect"], horizontal=True,
+                           key=f"ps_qb_sort_{_v}")
+
+    d = qbs[qbs["starts"] >= min_starts].copy()
+    if d.empty:
+        st.info("No QBs meet that many starts.")
+        return
+    d = d.sort_values("qb_epa_pg" if sort_by == "QB EPA" else "net_pg",
+                      ascending=False).reset_index(drop=True)
+
+    # Category key only (unique even for a QB traded mid-season); the axis
+    # itself shows the rank, and the name sits on the column.
+    d["key"] = d["player_id"].astype(str) + "|" + d["team"]
+    d["rank"] = range(1, len(d) + 1)
+    d["last"] = [" ".join(str(n).split()[1:]) or str(n) for n in d["player_display_name"]]
+
+    # Headshots: this season's own photo from weekly.csv, else the current
+    # roster file (rookies / 2026 players who changed photos).
+    season_rows = weekly[weekly["season"] == sel_season]
+    shots = {}
+    if "headshot_url" in season_rows.columns:
+        shots = (season_rows.dropna(subset=["headshot_url"])
+                 .groupby("player_id")["headshot_url"].last().to_dict())
+    hs_path = Path(__file__).resolve().parent.parent.parent / "data" / "raw" / "headshots.csv"
+    if hs_path.exists():
+        for gid, url in pd.read_csv(hs_path, usecols=["gsis_id", "headshot_url"]) \
+                          .dropna().itertuples(index=False):
+            shots.setdefault(gid, url)
+
+    def _face(url: str) -> str:
+        # nfl.com photos are 3400×2450 PNGs (~5 MB) that are mostly backdrop;
+        # its image CDN can crop to the face and shrink to ~8 KB instead.
+        return url.replace("/f_auto,q_auto/", "/f_png,q_auto,c_thumb,g_face,w_96,h_96/")
+
+    custom = d[["player_display_name", "team", "starts", "qb_epa_pg", "qb_epa_per_db",
+                "def_epa_pg", "def_rank", "net_pg", "rank"]].to_numpy()
+    hover = ("<b>#%{customdata[8]} %{customdata[0]}</b> · %{customdata[1]}"
+             " · %{customdata[2]} starts<br>"
+             "QB EPA: <b>%{customdata[3]:+.1f}</b>/game (%{customdata[4]:+.3f}/dropback)<br>"
+             "Defense allowed: <b>%{customdata[5]:+.1f}</b>/game"
+             " (defense rank %{customdata[6]} of 32)<br>"
+             "Net: <b>%{customdata[7]:+.1f}</b>/game<extra></extra>")
+
+    q = d["qb_epa_pg"]
+    def_val = -d["def_epa_pg"]
+    fills = [TEAM_CHART_COLORS.get(t, ("#4f46e5", "#1e1e2e"))[0] for t in d["team"]]
+    trims = [TEAM_CHART_COLORS.get(t, ("#4f46e5", "#1e1e2e"))[1] for t in d["team"]]
+
+    fig = go.Figure()
+    fig.add_bar(
+        x=d["key"], y=q, name="QB EPA / game",
+        marker=dict(color=fills, line=dict(color=trims, width=2.5)),
+        customdata=custom, hovertemplate=hover,
+    )
+    # Plotted as −allowed: a defense that gave up EPA pulls below zero (solid
+    # grey); one that held offenses under zero stacks on top of the QB's bar
+    # instead (hatched), so the two never read as the same thing. Bases are set
+    # by hand (overlay, not plotly's "relative" stacking, which restarts a
+    # trace with gaps from zero).
+    fig.add_bar(
+        x=d["key"], y=def_val.where(def_val < 0), base=q.clip(upper=0),
+        name="Defense gave back",
+        marker=dict(color="#9aa0ae", opacity=0.55),
+        customdata=custom, hovertemplate=hover,
+    )
+    fig.add_bar(
+        x=d["key"], y=def_val.where(def_val >= 0), base=q.clip(lower=0),
+        name="Defense added",
+        marker=dict(color="rgba(154,160,174,0.15)", line=dict(color="#9aa0ae", width=1),
+                    pattern=dict(shape="/", fgcolor="#9aa0ae", size=6)),
+        customdata=custom, hovertemplate=hover,
+    )
+    fig.add_scatter(
+        x=d["key"], y=d["net_pg"], mode="markers", name="Net effect",
+        marker=dict(symbol="diamond", size=10, color="#1e1e2e",
+                    line=dict(color="#ffffff", width=1.5)),
+        customdata=custom, hovertemplate=hover,
+    )
+
+    # Fix the y range so a headshot + name fit above the tallest column. The
+    # plot area is ~PLOT_PX tall; everything below is sized in those pixels.
+    HEIGHT, M_TOP, M_BOT = 680, 70, 40
+    PLOT_PX = HEIGHT - M_TOP - M_BOT
+    SHOT_PX, NAME_PX = 36, 92
+    tops = q.clip(lower=0) + def_val.clip(lower=0)
+    bottoms = q.clip(upper=0) + def_val.clip(upper=0)
+    lo = min(bottoms.min(), 0) * 1.08 - 0.5
+    r = (SHOT_PX + NAME_PX + 14) / PLOT_PX
+    hi = (max(tops.max(), 0) - r * lo) / (1 - r)
+    unit = (hi - lo) / PLOT_PX          # data units per pixel
+
+    for row, top in zip(d.itertuples(), tops):
+        url = shots.get(row.player_id)
+        if url:
+            fig.add_layout_image(dict(
+                source=_face(url), xref="x", yref="y", x=row.key, y=top + 8 * unit,
+                sizex=0.95, sizey=SHOT_PX * unit, sizing="contain",
+                xanchor="center", yanchor="bottom", layer="above",
+            ))
+        fig.add_annotation(
+            x=row.key, y=top, yshift=SHOT_PX + 11, showarrow=False,
+            text=(f"<b>{row.last}</b>" if row.player_display_name == sel_player
+                  else row.last),
+            textangle=-90, xanchor="center", yanchor="bottom",
+            font=dict(size=11, color="#1e1e2e"),
+        )
+
+    layout = dict(PLOTLY_LAYOUT)
+    layout["yaxis"] = dict(PLOTLY_LAYOUT["yaxis"], zeroline=True,
+                           zerolinecolor="#1e1e2e", zerolinewidth=1.5,
+                           title="Expected points per game", range=[lo, hi])
+    layout["xaxis"] = dict(PLOTLY_LAYOUT["xaxis"], title=None, tickangle=0,
+                           tickmode="array", tickvals=d["key"].tolist(),
+                           ticktext=[str(n) for n in d["rank"]],
+                           tickfont=dict(size=10, color="#8a8fa3"))
+    layout["margin"] = dict(l=20, r=20, t=M_TOP, b=M_BOT)
+    fig.update_layout(
+        **layout, barmode="overlay", height=HEIGHT, bargap=0.22,
+        title=f"Ranked by {'QB EPA' if sort_by == 'QB EPA' else 'net effect'} per game",
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1),
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.caption(
+        "Regular season, per game the QB started (the game he led his team in dropbacks). "
+        "**Bars above the line** are the QB's own passing + rushing EPA. **Grey bars below** "
+        "are the EPA opposing offenses produced against his defense in those same games; "
+        "where a defense held offenses under zero, it *added* value, and its hatched bar "
+        "stacks on top of the QB's instead. The **◆** is the net: QB EPA minus what his defense allowed. Defense rank "
+        "in the hover is over the team's whole season. Opposing EPA counts passing and "
+        "rushing plays only, so it is a box-score defense measure, not play-by-play."
+    )
+
+    with st.expander("QB EPA table"):
+        st.dataframe(
+            d[["rank", "player_display_name", "team", "starts", "qb_epa_pg",
+               "qb_epa_per_db", "def_epa_pg", "def_rank", "net_pg"]].rename(columns={
+                "rank": "Rank", "player_display_name": "QB", "team": "Team",
+                "starts": "Starts", "qb_epa_pg": "QB EPA/g", "qb_epa_per_db": "EPA/dropback",
+                "def_epa_pg": "Def EPA allowed/g", "def_rank": "Def rank",
+                "net_pg": "Net/g"}).round({"QB EPA/g": 2, "EPA/dropback": 3,
+                                           "Def EPA allowed/g": 2, "Net/g": 2}),
+            hide_index=True, use_container_width=True,
+        )
+
+
+if stat_type == "Passing":
+    _qb_epa_section()

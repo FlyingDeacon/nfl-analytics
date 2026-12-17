@@ -9,6 +9,30 @@ TEAM_COLORS = {
     "SF":  "#AA0000", "TB":  "#D50A0A", "TEN": "#4B92DB", "WAS": "#5A1414",
 }
 
+# (fill, trim) for charts where every team sits side by side. Fill is the
+# team's primary, trim its secondary, so the seven navy teams still separate
+# (NE red trim, SEA green, DEN/TEN get their brighter colour as the fill). LV
+# fills black, not silver, because silver reads as the grey "defense" bars;
+# LAR uses its current royal/gold, not the old orange.
+TEAM_CHART_COLORS = {
+    "ARI": ("#97233F", "#000000"), "ATL": ("#A71930", "#000000"),
+    "BAL": ("#241773", "#9E7C0C"), "BUF": ("#00338D", "#C60C30"),
+    "CAR": ("#0085CA", "#101820"), "CHI": ("#0B162A", "#E64100"),
+    "CIN": ("#FB4F14", "#000000"), "CLE": ("#311D00", "#FF3C00"),
+    "DAL": ("#041E42", "#869397"), "DEN": ("#FB4F14", "#002244"),
+    "DET": ("#0076B6", "#B0B7BC"), "GB":  ("#203731", "#FFB612"),
+    "HOU": ("#03202F", "#A71930"), "IND": ("#002C5F", "#A5ACAF"),
+    "JAX": ("#006778", "#D7A22A"), "KC":  ("#E31837", "#FFB612"),
+    "LAC": ("#0080C6", "#FFC20E"), "LAR": ("#003594", "#FFD100"),
+    "LV":  ("#000000", "#A5ACAF"), "MIA": ("#008E97", "#FC4C02"),
+    "MIN": ("#4F2683", "#FFC62F"), "NE":  ("#002244", "#C60C30"),
+    "NO":  ("#D3BC8D", "#101820"), "NYG": ("#0B2265", "#A71930"),
+    "NYJ": ("#125740", "#FFFFFF"), "PHI": ("#004C54", "#A5ACAF"),
+    "PIT": ("#FFB612", "#101820"), "SEA": ("#002244", "#69BE28"),
+    "SF":  ("#AA0000", "#B3995D"), "TB":  ("#D50A0A", "#34302B"),
+    "TEN": ("#4B92DB", "#0C2340"), "WAS": ("#5A1414", "#FFB612"),
+}
+
 NFL_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
