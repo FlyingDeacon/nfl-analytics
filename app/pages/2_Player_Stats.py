@@ -202,7 +202,15 @@ def _qb_epa_section() -> None:
     from utils.qb_epa import qb_epa_vs_defense
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f"#### {sel_season} QB EPA — and what his defense gave back")
+    # segmented_control can be deselected (returns None), so fall back.
+    VIEW_DEFAULT = "QB EPA vs defense"
+    view = st.segmented_control(
+        "Chart", ["QB EPA", "QB EPA vs defense"], default=VIEW_DEFAULT,
+        key=f"ps_qb_view_{_v}", label_visibility="collapsed",
+    ) or VIEW_DEFAULT
+    with_def = view == VIEW_DEFAULT
+    st.markdown(f"#### {sel_season} QB EPA" +
+                (" — and what his defense gave back" if with_def else " per game"))
 
     qbs = qb_epa_vs_defense(weekly, sel_season)
     if qbs.empty:
@@ -215,9 +223,11 @@ def _qb_epa_section() -> None:
         min_starts = st.slider("Minimum starts", 1, max_starts,
                                max(1, round(max_starts * 0.4)),
                                key=f"ps_qb_min_starts_{_v}")
-    with c2:
-        sort_by = st.radio("Rank by", ["QB EPA", "Net effect"], horizontal=True,
-                           key=f"ps_qb_sort_{_v}")
+    sort_by = "QB EPA"
+    if with_def:
+        with c2:
+            sort_by = st.radio("Rank by", ["QB EPA", "Net effect"], horizontal=True,
+                               key=f"ps_qb_sort_{_v}")
 
     d = qbs[qbs["starts"] >= min_starts].copy()
     if d.empty:
@@ -254,13 +264,16 @@ def _qb_epa_section() -> None:
                 "def_epa_pg", "def_rank", "net_pg", "rank"]].to_numpy()
     hover = ("<b>#%{customdata[8]} %{customdata[0]}</b> · %{customdata[1]}"
              " · %{customdata[2]} starts<br>"
-             "QB EPA: <b>%{customdata[3]:+.1f}</b>/game (%{customdata[4]:+.3f}/dropback)<br>"
-             "Defense allowed: <b>%{customdata[5]:+.1f}</b>/game"
-             " (defense rank %{customdata[6]} of 32)<br>"
-             "Net: <b>%{customdata[7]:+.1f}</b>/game<extra></extra>")
+             "QB EPA: <b>%{customdata[3]:+.1f}</b>/game (%{customdata[4]:+.3f}/dropback)")
+    if with_def:
+        hover += ("<br>Defense allowed: <b>%{customdata[5]:+.1f}</b>/game"
+                  " (defense rank %{customdata[6]} of 32)<br>"
+                  "Net: <b>%{customdata[7]:+.1f}</b>/game")
+    hover += "<extra></extra>"
 
     q = d["qb_epa_pg"]
-    def_val = -d["def_epa_pg"]
+    # QB-only view: no defense, so nothing stacks on or hangs under the bar.
+    def_val = -d["def_epa_pg"] if with_def else q * 0
     fills = [TEAM_CHART_COLORS.get(t, ("#4f46e5", "#1e1e2e"))[0] for t in d["team"]]
     trims = [TEAM_CHART_COLORS.get(t, ("#4f46e5", "#1e1e2e"))[1] for t in d["team"]]
 
@@ -275,25 +288,26 @@ def _qb_epa_section() -> None:
     # instead (hatched), so the two never read as the same thing. Bases are set
     # by hand (overlay, not plotly's "relative" stacking, which restarts a
     # trace with gaps from zero).
-    fig.add_bar(
-        x=d["key"], y=def_val.where(def_val < 0), base=q.clip(upper=0),
-        name="Defense gave back",
-        marker=dict(color="#9aa0ae", opacity=0.55),
-        customdata=custom, hovertemplate=hover,
-    )
-    fig.add_bar(
-        x=d["key"], y=def_val.where(def_val >= 0), base=q.clip(lower=0),
-        name="Defense added",
-        marker=dict(color="rgba(154,160,174,0.15)", line=dict(color="#9aa0ae", width=1),
-                    pattern=dict(shape="/", fgcolor="#9aa0ae", size=6)),
-        customdata=custom, hovertemplate=hover,
-    )
-    fig.add_scatter(
-        x=d["key"], y=d["net_pg"], mode="markers", name="Net effect",
-        marker=dict(symbol="diamond", size=10, color="#1e1e2e",
-                    line=dict(color="#ffffff", width=1.5)),
-        customdata=custom, hovertemplate=hover,
-    )
+    if with_def:
+        fig.add_bar(
+            x=d["key"], y=def_val.where(def_val < 0), base=q.clip(upper=0),
+            name="Defense gave back",
+            marker=dict(color="#9aa0ae", opacity=0.55),
+            customdata=custom, hovertemplate=hover,
+        )
+        fig.add_bar(
+            x=d["key"], y=def_val.where(def_val >= 0), base=q.clip(lower=0),
+            name="Defense added",
+            marker=dict(color="rgba(154,160,174,0.15)", line=dict(color="#9aa0ae", width=1),
+                        pattern=dict(shape="/", fgcolor="#9aa0ae", size=6)),
+            customdata=custom, hovertemplate=hover,
+        )
+        fig.add_scatter(
+            x=d["key"], y=d["net_pg"], mode="markers", name="Net effect",
+            marker=dict(symbol="diamond", size=10, color="#1e1e2e",
+                        line=dict(color="#ffffff", width=1.5)),
+            customdata=custom, hovertemplate=hover,
+        )
 
     # Fix the y range so a headshot + name fit above the tallest column. The
     # plot area is ~PLOT_PX tall; everything below is sized in those pixels.
@@ -334,25 +348,37 @@ def _qb_epa_section() -> None:
     layout["margin"] = dict(l=20, r=20, t=M_TOP, b=M_BOT)
     fig.update_layout(
         **layout, barmode="overlay", height=HEIGHT, bargap=0.22,
-        title=f"Ranked by {'QB EPA' if sort_by == 'QB EPA' else 'net effect'} per game",
+        title=f"Ranked by {'QB EPA' if sort_by == 'QB EPA' else 'net effect'} per game"
+              + ("" if with_def else " (passing + rushing)"),
         legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1),
+        showlegend=with_def,
     )
     st.plotly_chart(fig, use_container_width=True)
 
-    st.caption(
-        "Regular season, per game the QB started (the game he led his team in dropbacks). "
-        "**Bars above the line** are the QB's own passing + rushing EPA. **Grey bars below** "
-        "are the EPA opposing offenses produced against his defense in those same games; "
-        "where a defense held offenses under zero, it *added* value, and its hatched bar "
-        "stacks on top of the QB's instead. The **◆** is the net: QB EPA minus what his defense allowed. Defense rank "
-        "in the hover is over the team's whole season. Opposing EPA counts passing and "
-        "rushing plays only, so it is a box-score defense measure, not play-by-play."
-    )
+    if with_def:
+        st.caption(
+            "Regular season, per game the QB started (the game he led his team in "
+            "dropbacks). **Bars above the line** are the QB's own passing + rushing EPA. "
+            "**Grey bars below** are the EPA opposing offenses produced against his defense "
+            "in those same games; where a defense held offenses under zero, it *added* "
+            "value, and its hatched bar stacks on top of the QB's instead. The **◆** is the "
+            "net: QB EPA minus what his defense allowed. Defense rank in the hover is over "
+            "the team's whole season. Opposing EPA counts passing and rushing plays only, "
+            "so it is a box-score defense measure, not play-by-play."
+        )
+    else:
+        st.caption(
+            "Regular season, per game the QB started (the game he led his team in "
+            "dropbacks). Each bar is the QB's own passing + rushing EPA: the expected "
+            "points his plays added over what the down, distance and field position "
+            "predicted. Hover for EPA per dropback. Switch to **QB EPA vs defense** to see "
+            "what his defense gave back in the same games."
+        )
 
     with st.expander("QB EPA table"):
         st.dataframe(
-            d[["rank", "player_display_name", "team", "starts", "qb_epa_pg",
-               "qb_epa_per_db", "def_epa_pg", "def_rank", "net_pg"]].rename(columns={
+            d[["rank", "player_display_name", "team", "starts", "qb_epa_pg", "qb_epa_per_db"]
+              + (["def_epa_pg", "def_rank", "net_pg"] if with_def else [])].rename(columns={
                 "rank": "Rank", "player_display_name": "QB", "team": "Team",
                 "starts": "Starts", "qb_epa_pg": "QB EPA/g", "qb_epa_per_db": "EPA/dropback",
                 "def_epa_pg": "Def EPA allowed/g", "def_rank": "Def rank",
