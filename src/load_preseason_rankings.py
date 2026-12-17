@@ -3,7 +3,23 @@ Fetch FantasyPros PPR preseason ADP rankings for each season and save to
 data/raw/preseason_rankings.csv.
 
 Run once (or annually before a new season):
-    python src/load_preseason_rankings.py
+    python src/load_preseason_rankings.py            # all years, overwrites
+    python src/load_preseason_rankings.py 2026       # one year, merged in
+
+Pass a year and only that season is fetched and spliced into the existing
+file, leaving the other seasons byte-identical. That is the annual path, and
+it is the safe one: FantasyPros re-renders its historical pages over time, so
+a full refresh can quietly reshuffle seasons that other code already depends
+on (5_Fantasy.py and scripts/validate_2025_vs_espn.py both read these rows).
+Refetching 2020 to add one 2026 is a bad trade.
+
+TWO NUMBERS PER PLAYER
+
+preseason_rank is the ordering (1, 2, 3 …). adp is the actual average draft
+position behind it — 14.3, 18.9 — and they are not the same information. A
+one-place rank gap can be half a round of real draft capital or none at all,
+and only adp can tell you which. The rank is kept because existing callers
+join on it; adp is the one to show a human.
 """
 
 import re
@@ -29,7 +45,7 @@ HEADERS  = {
     "Accept-Language": "en-US,en;q=0.5",
 }
 
-YEARS = [2020, 2021, 2022, 2023, 2024, 2025]
+YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026]
 
 
 def _normalize_name(name: str) -> str:
@@ -131,9 +147,20 @@ def fetch_year(year: int):
         else:
             rank = i + 1
 
+        # The average draft position itself, kept separate from the ordering.
+        # Blank rather than guessed when the page has no AVG column: an ADP
+        # back-filled from the rank is just the rank wearing a decimal point.
+        adp = pd.NA
+        if avg_col and pd.notna(row[avg_col]):
+            try:
+                adp = float(str(row[avg_col]).replace(",", ""))
+            except ValueError:
+                adp = pd.NA
+
         rows.append({
             "season":          year,
             "preseason_rank":  rank,
+            "adp":             adp,
             "player_name":     name,
             "team":            team,
             "position":        pos,
@@ -150,8 +177,10 @@ def fetch_year(year: int):
 
 
 def main():
+    years = [int(a) for a in sys.argv[1:]] or YEARS
+
     all_frames = []
-    for year in YEARS:
+    for year in years:
         df = fetch_year(year)
         if df is not None:
             all_frames.append(df)
@@ -162,6 +191,17 @@ def main():
         sys.exit(1)
 
     combined = pd.concat(all_frames, ignore_index=True)
+
+    # Splice rather than clobber when only some seasons were asked for. Any
+    # season actually fetched is replaced wholesale; every other season is
+    # carried through from the file exactly as it was.
+    if sys.argv[1:] and OUT_PATH.exists():
+        prior = pd.read_csv(OUT_PATH)
+        kept = prior[~prior["season"].isin(years)]
+        combined = pd.concat([kept, combined], ignore_index=True)
+        combined = combined.sort_values(["season", "preseason_rank"]).reset_index(drop=True)
+        print(f"  Merged: kept {len(kept)} prior rows, replaced seasons {years}")
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     combined.to_csv(OUT_PATH, index=False)
     print(f"\nSaved {len(combined)} rows → {OUT_PATH}")
