@@ -35,7 +35,7 @@ TEAM_CHART_COLORS = {
 
 NFL_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Inter+Tight:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 /* ── Hide ALL Streamlit chrome (toolbar, header, footer, deploy, profile) ── */
 [data-testid="stDecoration"],
@@ -68,24 +68,35 @@ header[data-testid] {
 [data-testid="stToolbar"] { pointer-events: none !important; }
 [data-testid="stExpandSidebarButton"] { pointer-events: auto !important; }
 
+/* ── Design tokens ──
+   Slate neutrals, one indigo accent, one emerald "live/positive" colour.
+   Cards are flat and bordered rather than frosted glass: the page background
+   is a flat colour, so blur had nothing to blur and only muddied the edges. */
 :root {
-    --bg:         #f5f6fa;
-    --surface:    #ffffff;
-    --surface2:   #f0f1f6;
-    --border:     #e2e5ef;
-    --accent:     #4f46e5;
-    --accent-soft:#eef2ff;
-    --accent2:    #10b981;
+    --bg:          #f7f8fa;
+    --surface:     #ffffff;
+    --surface2:    #f1f3f7;
+    --border:      #e4e7ec;
+    --border-strong:#d0d5dd;
+    --accent:      #4f46e5;
+    --accent-hover:#4338ca;
+    --accent-soft: #eef2ff;
+    --accent2:     #10b981;
     --accent2-soft:#ecfdf5;
-    --text:       #1e1e2e;
-    --text-sec:   #4a4e69;
-    --muted:      #8b8fa8;
-    --radius:     14px;
-    --shadow-sm:  0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
-    --shadow-md:  0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
-    --shadow-lg:  0 12px 40px rgba(0,0,0,0.08);
-    --glass:      rgba(255,255,255,0.72);
-    --glass-border: rgba(255,255,255,0.6);
+    --text:        #0f172a;
+    --text-sec:    #475467;
+    --muted:       #667085;
+    --radius:      14px;
+    --radius-sm:   10px;
+    --shadow-xs:   0 1px 2px rgba(16,24,40,0.05);
+    --shadow-sm:   0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+    --shadow-md:   0 4px 8px -2px rgba(16,24,40,0.06), 0 2px 4px -2px rgba(16,24,40,0.04);
+    --shadow-lg:   0 12px 24px -6px rgba(16,24,40,0.10), 0 4px 8px -4px rgba(16,24,40,0.05);
+    --font:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display:'Inter Tight', 'Inter', -apple-system, sans-serif;
+    /* kept for pages that still reference the old glass tokens */
+    --glass:       #ffffff;
+    --glass-border:#e4e7ec;
 }
 
 html, body,
@@ -93,55 +104,82 @@ html, body,
 [data-testid="stApp"] {
     background-color: var(--bg) !important;
     color: var(--text) !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
 }
 
 /* ── Sidebar ── */
 [data-testid="stSidebar"] {
-    background: var(--surface) !important;
+    background: #fbfbfd !important;
     border-right: 1px solid var(--border) !important;
-    box-shadow: 2px 0 12px rgba(0,0,0,0.03) !important;
+    box-shadow: none !important;
 }
 /* Material icons render as ligatures, so forcing Inter on them would print
    the raw glyph name ("keyboard_double_arrow_left") instead of the icon —
    exempt them from the blanket sidebar font override. */
 [data-testid="stSidebar"] *:not([data-testid="stIconMaterial"]) {
-    color: var(--text) !important;
-    font-family: 'Inter', sans-serif !important;
+    color: var(--text);
+    font-family: var(--font) !important;
 }
 [data-testid="stSidebar"] .stSelectbox label,
 [data-testid="stSidebar"] .stRadio label,
 [data-testid="stSidebar"] .stMultiSelect label,
 [data-testid="stSidebar"] .stSlider label {
-    font-size: 0.78rem !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
-    letter-spacing: 0.03em !important;
+    letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
     color: var(--muted) !important;
 }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color: var(--muted) !important;
+    font-size: 0.76rem !important;
+}
 
 [data-testid="stMainBlockContainer"] {
-    padding: 1.5rem clamp(0.5rem, 2vw, 2rem) !important;
+    padding: 2rem clamp(0.75rem, 3vw, 3rem) 3rem !important;
+    max-width: 1480px !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
 }
 
 /* ── Typography ── */
-h1,h2,h3,h4 {
-    font-family: 'DM Sans', 'Inter', sans-serif !important;
-    letter-spacing: -0.01em;
+h1, h2, h3, h4 {
+    font-family: var(--font-display) !important;
+    letter-spacing: -0.02em !important;
     color: var(--text) !important;
     font-weight: 700 !important;
 }
+h2 { font-size: 1.45rem !important; }
+h3 { font-size: 1.2rem !important; }
+[data-testid="stMarkdownContainer"] p { line-height: 1.6; }
 
 /* ── Form elements ── */
 [data-testid="stSelectbox"] > div > div,
-[data-baseweb="select"] > div {
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-baseweb="input"] {
     background: var(--surface) !important;
-    border: 1px solid var(--border) !important;
+    border-color: var(--border) !important;
     color: var(--text) !important;
-    border-radius: 10px !important;
-    box-shadow: var(--shadow-sm) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: var(--shadow-xs) !important;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+[data-baseweb="select"] > div:hover,
+[data-baseweb="input"]:hover { border-color: var(--border-strong) !important; }
+[data-baseweb="select"] > div:focus-within,
+[data-baseweb="input"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.14) !important;
+}
+[data-testid="stWidgetLabel"] p {
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    color: var(--text-sec) !important;
 }
 
 /* ── DataFrame ── */
@@ -152,10 +190,32 @@ h1,h2,h3,h4 {
     box-shadow: var(--shadow-sm) !important;
     background: var(--surface) !important;
 }
+[data-testid="stDataFrame"] > div { border: none !important; }
 
 /* Center the Injury Risk column (5th column in the table) */
 [data-testid="stDataFrame"] tbody tr td:nth-child(5) {
     text-align: center !important;
+}
+
+/* Static HTML tables (st.table / markdown) */
+[data-testid="stTable"] table,
+[data-testid="stMarkdownContainer"] table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+}
+[data-testid="stMarkdownContainer"] th,
+[data-testid="stTable"] th {
+    background: var(--surface2) !important;
+    color: var(--text-sec) !important;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
 }
 
 /* ── Metrics ── */
@@ -163,170 +223,210 @@ h1,h2,h3,h4 {
     background: var(--surface) !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--radius) !important;
-    padding: 1rem !important;
+    padding: 1rem 1.15rem !important;
     box-shadow: var(--shadow-sm) !important;
 }
-[data-testid="stMetricLabel"] {
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p {
     color: var(--muted) !important;
-    font-size: 0.8rem !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
+    letter-spacing: 0.06em !important;
 }
-[data-testid="stMetricValue"] { color: var(--text) !important; font-weight: 700 !important; }
+[data-testid="stMetricValue"] {
+    color: var(--text) !important;
+    font-family: var(--font-display) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+[data-testid="stMetricDelta"] { font-weight: 600 !important; }
 
 /* ── Expander ── */
-[data-testid="stExpander"] {
+[data-testid="stExpander"] details {
     background: var(--surface) !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--radius) !important;
-    box-shadow: var(--shadow-sm) !important;
+    box-shadow: var(--shadow-xs) !important;
+}
+[data-testid="stExpander"] summary {
+    font-weight: 600 !important;
+    border-radius: var(--radius) !important;
+}
+[data-testid="stExpander"] summary:hover { color: var(--accent) !important; }
+
+/* ── Alerts (info / success / warning / error) ── */
+[data-testid="stAlert"] > div,
+[data-testid="stAlertContainer"] {
+    border-radius: var(--radius-sm) !important;
+}
+
+/* ── Plotly / chart containers ── */
+[data-testid="stPlotlyChart"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 6px 4px 2px;
+    overflow: hidden;
 }
 
 hr {
-    border-color: var(--border) !important;
-    margin: 1.8rem 0 !important;
-    opacity: 0.6;
+    border: none !important;
+    border-top: 1px solid var(--border) !important;
+    margin: 2rem 0 !important;
+    opacity: 1;
 }
 
-::-webkit-scrollbar { width:6px; height:6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #c8cdd8; border-radius:3px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: #d0d5dd; border-radius: 8px;
+    border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
 
-/* ── Page header (glass card) ── */
+/* ── Page header ──
+   No card: a big tight title over a hairline reads cleaner than a box inside
+   a box, and lets the content below carry the visual weight. */
 .nfl-page-header {
     display: flex; align-items: center; gap: 16px;
-    margin-bottom: 1.2rem; padding: 1.2rem clamp(0.8rem, 2vw, 1.5rem);
+    margin: 0 0 0.9rem 0; padding: 0.25rem 0 0;
     overflow: hidden; word-break: break-word;
-    background: var(--glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    box-shadow: var(--shadow-md);
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 .nfl-page-header .icon {
-    font-size: 2rem; line-height: 1;
-    background: var(--accent-soft);
-    width: 52px; height: 52px;
+    font-size: 1.55rem; line-height: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    width: 52px; height: 52px; flex: none;
     display: flex; align-items: center; justify-content: center;
     border-radius: 14px;
 }
 .nfl-page-header .title {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.7rem; font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--text); line-height: 1;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem); font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text); line-height: 1.1;
 }
 .nfl-page-header .subtitle {
-    font-size: 0.85rem; color: var(--muted);
-    margin-top: 4px; letter-spacing: 0.01em;
+    font-size: 0.92rem; color: var(--muted);
+    margin-top: 6px; letter-spacing: 0;
+    font-weight: 450;
 }
 
-/* ── Stat card (glass) ── */
+/* ── Stat card ── */
 .stat-card {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 1.3rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.4rem;
     margin: 6px 0;
     text-align: center;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
 }
 .stat-card .label {
-    font-size: 0.72rem; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--muted);
-    font-weight: 600; margin-bottom: 8px;
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    font-weight: 600; margin-bottom: 10px;
 }
 .stat-card .value {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.6rem; font-weight: 700;
-    color: var(--text); line-height: 1;
+    font-family: var(--font-display);
+    font-size: 1.75rem; font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text); line-height: 1.05;
 }
 .stat-card .sub {
     font-size: 0.8rem; color: var(--text-sec);
-    margin-top: 6px; font-weight: 500;
+    margin-top: 8px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
 
-/* ── Accent rule (gradient) ── */
-.accent-rule {
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
-    border: none;
-    border-radius: 2px;
-    margin: 0.4rem 0 1.5rem 0;
-}
-/* Keep backward compat with old class name */
+/* ── Header rule ──
+   A hairline with a short accent lead-in instead of a full-width gradient. */
+.accent-rule,
 .gold-rule {
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent) 0 64px, var(--border) 64px 100%);
     border: none;
     border-radius: 2px;
-    margin: 0.4rem 0 1.5rem 0;
+    margin: 0.2rem 0 1.5rem 0;
 }
 
 /* ── "Data updated" stamp ── */
-/* Pulled up under the gold rule (which carries 1.5rem of bottom margin) so it
-   reads as part of the page header instead of floating above the content. */
+/* Pulled up under the header rule (which carries 1.5rem of bottom margin) so
+   it reads as part of the page header instead of floating above the content. */
 .nfl-updated {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 7px;
-    margin: -1.25rem 0 1.4rem 0;
+    margin: -1.15rem 0 1.4rem 0;
     font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
 }
 .nfl-updated .dot {
-    width: 6px; height: 6px;
+    width: 7px; height: 7px;
     border-radius: 50%;
     background: var(--accent2);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent2-soft);
     flex: none;
 }
 @media (max-width: 768px) {
     .nfl-updated { justify-content: flex-start; font-size: 0.68rem; }
 }
 
-/* ── Sidebar navigation ── */
-[data-testid="stSidebar"] [data-testid="stPageLink"],
-[data-testid="stSidebar"] .stPageLink {
-    border-radius: 10px !important;
-    transition: background 0.2s, border-color 0.2s;
-}
-
+/* ── Sidebar brand ── */
 .sidebar-brand {
     display: flex; align-items: center; gap: 10px;
-    padding: 0.6rem 0 1.2rem 0;
+    padding: 0.4rem 0 1rem 2px;
 }
+.sidebar-brand .logo-mark {
+    width: 32px; height: 32px; flex: none;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    box-shadow: 0 2px 6px rgba(79,70,229,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.sidebar-brand .logo-mark svg { display: block; }
 .sidebar-brand .logo-text {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.35rem; font-weight: 800;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display) !important;
+    font-size: 1.12rem; font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--text); line-height: 1;
 }
-.sidebar-brand .logo-text .accent { color: var(--accent); }
+.sidebar-brand .logo-text .accent { color: var(--accent) !important; }
+.sidebar-brand .logo-sub {
+    font-size: 0.68rem; font-weight: 500;
+    color: var(--muted) !important; margin-top: 3px;
+    letter-spacing: 0.01em;
+}
 .sidebar-brand .logo-icon { font-size: 1.6rem; line-height: 1; }
 
 .sidebar-divider {
     height: 1px; background: var(--border);
-    margin: 0.8rem 0; border: none;
+    margin: 0.75rem 0; border: none;
 }
 
-.sidebar-section-label {
-    font-size: 0.65rem; text-transform: uppercase;
-    letter-spacing: 0.14em; color: var(--muted);
+.sidebar-section-label,
+.sidebar-filters-label {
+    font-size: 0.66rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted) !important;
     font-weight: 600;
-    padding: 0.4rem 0 0.5rem 4px; margin: 0;
+    padding: 0.7rem 0 0.25rem 10px; margin: 0;
 }
 
 /* Hide Streamlit's auto-generated nav — we use manual st.page_link instead */
@@ -334,25 +434,49 @@ hr {
     display: none !important;
 }
 
+/* Tighten the vertical rhythm of the link list */
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {
+    margin-bottom: -0.65rem;
+}
+
 /* Style the manual page_link nav items */
-[data-testid="stSidebar"] [data-testid="stPageLink"],
-[data-testid="stSidebar"] .stPageLink {
-    border-radius: 10px !important;
-    transition: background 0.2s, border-color 0.2s;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 0.88rem !important;
+[data-testid="stSidebar"] [data-testid="stPageLink"] a,
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
+    border-radius: 8px !important;
+    padding: 0.38rem 0.65rem !important;
+    transition: background 0.15s, color 0.15s;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] p,
+[data-testid="stSidebar"] [data-testid="stPageLink"] span:not([data-testid="stIconMaterial"]) {
+    font-size: 0.875rem !important;
     font-weight: 500 !important;
     color: var(--text-sec) !important;
-    padding: 0.45rem 0.75rem !important;
 }
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover {
-    background: var(--accent-soft) !important;
-    color: var(--accent) !important;
+[data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"] {
+    color: #98a2b3 !important;
+    font-size: 1.15rem !important;
 }
-[data-testid="stSidebar"] [data-testid="stPageLink"][aria-current="page"] {
-    background: var(--accent-soft) !important;
-    color: var(--accent) !important;
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover,
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {
+    background: var(--surface2) !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover p,
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover [data-testid="stIconMaterial"] {
+    color: var(--text) !important;
+}
+/* Active page */
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"],
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
+    background: var(--surface) !important;
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border) !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] p,
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] span:not([data-testid="stIconMaterial"]) {
+    color: var(--text) !important;
     font-weight: 600 !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] [data-testid="stIconMaterial"] {
+    color: var(--accent) !important;
 }
 
 /* Hide the collapse control's text label / keyboard-shortcut hint, but NOT the
@@ -378,49 +502,109 @@ hr {
     position: absolute !important;
 }
 
-/* Sidebar filter section */
-.sidebar-filters-label {
-    font-size: 0.65rem; text-transform: uppercase;
-    letter-spacing: 0.14em; color: var(--muted);
-    font-weight: 600;
-    padding: 0.6rem 0 0.3rem 4px; margin: 0;
-}
-
 /* ── Hide Plotly chart toolbar (modebar) ── */
 .modebar-container { display: none !important; }
 
-/* ── Tabs ── */
+/* ── Tabs: segmented "pill" control ── */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 0;
-    border-bottom: 2px solid var(--border);
+    gap: 2px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
 }
 .stTabs [data-baseweb="tab"] {
-    font-family: 'Inter', sans-serif !important;
+    font-family: var(--font) !important;
     font-weight: 600 !important;
+    font-size: 0.85rem !important;
     color: var(--muted) !important;
-    border-bottom: 2px solid transparent !important;
-    padding: 0.6rem 1.2rem !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 9px !important;
+    padding: 0.45rem 1rem !important;
+    height: auto !important;
+    white-space: nowrap;
+    transition: color .15s ease, background .15s ease;
 }
+.stTabs [data-baseweb="tab"] p { font-weight: 600 !important; font-size: 0.85rem !important; }
+.stTabs [data-baseweb="tab"]:hover { color: var(--text) !important; }
 .stTabs [aria-selected="true"] {
-    color: var(--accent) !important;
-    border-bottom-color: var(--accent) !important;
+    color: var(--text) !important;
+    background: var(--surface) !important;
+    box-shadow: var(--shadow-sm) !important;
 }
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] { display: none !important; }
 
-/* ── Buttons ── */
-.stButton > button {
+/* ── Buttons ──
+   Primary = solid accent; everything else is a quiet outlined button, so the
+   one action that matters on a page is the one that stands out. */
+.stButton button,
+.stDownloadButton button,
+.stFormSubmitButton button,
+.stLinkButton > a {
+    font-family: var(--font) !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 0.5rem 1.1rem !important;
+    min-height: 2.5rem;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease !important;
+}
+.stButton button[kind="secondary"],
+.stDownloadButton button[kind="secondary"],
+.stFormSubmitButton button[kind="secondary"],
+.stLinkButton > a[kind="secondary"] {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-xs) !important;
+}
+.stButton button[kind="secondary"]:hover,
+.stDownloadButton button[kind="secondary"]:hover,
+.stFormSubmitButton button[kind="secondary"]:hover,
+.stLinkButton > a[kind="secondary"]:hover {
+    border-color: var(--border-strong) !important;
+    background: #fcfcfd !important;
+    color: var(--accent) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+.stButton button[kind="secondary"] *,
+.stDownloadButton button[kind="secondary"] * { color: inherit !important; }
+.stButton button[kind="primary"],
+.stDownloadButton button[kind="primary"],
+.stFormSubmitButton button[kind="primary"],
+.stLinkButton > a[kind="primary"] {
     background: var(--accent) !important;
     color: #fff !important;
-    border: none !important;
-    border-radius: 10px !important;
-    font-family: 'Inter', sans-serif !important;
-    font-weight: 600 !important;
-    padding: 0.5rem 1.2rem !important;
-    box-shadow: var(--shadow-sm) !important;
-    transition: all 0.2s ease !important;
+    border: 1px solid var(--accent) !important;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.08), inset 0 1px 0 rgba(255,255,255,0.12) !important;
 }
-.stButton > button:hover {
-    box-shadow: var(--shadow-md) !important;
-    transform: translateY(-1px) !important;
+.stButton button[kind="primary"] *,
+.stDownloadButton button[kind="primary"] *,
+.stFormSubmitButton button[kind="primary"] * { color: #fff !important; }
+.stButton button[kind="primary"]:hover,
+.stDownloadButton button[kind="primary"]:hover,
+.stFormSubmitButton button[kind="primary"]:hover,
+.stLinkButton > a[kind="primary"]:hover {
+    background: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+    box-shadow: 0 4px 12px -2px rgba(79,70,229,0.35) !important;
+}
+/* The sidebar is narrow: keep its buttons on one line */
+[data-testid="stSidebar"] .stButton button {
+    font-size: 0.82rem !important;
+    padding: 0.45rem 0.7rem !important;
+    min-height: 2.3rem;
+    white-space: nowrap;
+}
+.stButton button:focus-visible,
+.stDownloadButton button:focus-visible {
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.25) !important;
 }
 
 /* ── Responsive layout ── */
@@ -440,13 +624,15 @@ hr {
     position: fixed;
     bottom: 0;
     left: 0; right: 0;
-    background: #ffffff;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
     border-top: 1px solid var(--border);
     /* Top padding for the tappable items, bottom padding clears Safari bar
-       and Streamlit Cloud badge — white background covers everything below */
+       and Streamlit Cloud badge — the bar's background covers everything below */
     padding: 8px 4px calc(env(safe-area-inset-bottom, 8px) + 52px);
     z-index: 999999;
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.07);
+    box-shadow: 0 -6px 20px rgba(16,24,40,0.06);
     justify-content: space-around;
     align-items: flex-start;
 }
@@ -457,10 +643,10 @@ hr {
     justify-content: center;
     text-decoration: none !important;
     color: var(--muted);
-    font-size: 0.55rem;
+    font-size: 0.58rem;
     font-weight: 600;
-    letter-spacing: 0.03em;
-    gap: 2px;
+    letter-spacing: 0.02em;
+    gap: 3px;
     padding: 4px 2px;
     border-radius: 8px;
     transition: color 0.2s;
@@ -486,9 +672,12 @@ hr {
 
     /* Extra bottom padding so content clears the nav bar */
     [data-testid="stMainBlockContainer"] {
+        padding-top: 1.25rem !important;
         padding-bottom: 160px !important;
         overflow-x: hidden !important;
     }
+
+    .nfl-page-header .icon { width: 44px; height: 44px; font-size: 1.3rem; border-radius: 12px; }
 
     /* ── Force sidebar OFF-SCREEN by default on mobile ── */
     [data-testid="stSidebar"] {
@@ -523,13 +712,13 @@ hr {
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter, DM Sans, sans-serif", color="#1e1e2e", size=12),
-    margin=dict(l=20, r=20, t=48, b=20),
-    xaxis=dict(gridcolor="#e8eaef", linecolor="#e2e5ef",
-               zerolinecolor="#e2e5ef", tickfont=dict(size=11, color="#4a4e69")),
-    yaxis=dict(gridcolor="#e8eaef", linecolor="#e2e5ef",
-               zerolinecolor="#e2e5ef", tickfont=dict(size=11, color="#4a4e69")),
-    hoverlabel=dict(bgcolor="#ffffff", bordercolor="#e2e5ef",
-                    font=dict(family="Inter, sans-serif", color="#1e1e2e")),
-    title_font=dict(family="DM Sans, Inter, sans-serif", size=17, color="#1e1e2e"),
+    font=dict(family="Inter, -apple-system, sans-serif", color="#0f172a", size=12),
+    margin=dict(l=20, r=20, t=52, b=20),
+    xaxis=dict(gridcolor="#eef0f4", linecolor="#e4e7ec",
+               zerolinecolor="#d0d5dd", tickfont=dict(size=11, color="#667085")),
+    yaxis=dict(gridcolor="#eef0f4", linecolor="#e4e7ec",
+               zerolinecolor="#d0d5dd", tickfont=dict(size=11, color="#667085")),
+    hoverlabel=dict(bgcolor="#0f172a", bordercolor="#0f172a",
+                    font=dict(family="Inter, sans-serif", color="#ffffff", size=12)),
+    title_font=dict(family="Inter Tight, Inter, sans-serif", size=16, color="#0f172a"),
 )

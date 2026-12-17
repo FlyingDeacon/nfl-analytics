@@ -1,7 +1,15 @@
 [theme]
 base = "light"
 primaryColor = "#4f46e5"
-backgroundColor = "#f5f6fa"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#1e1e2e"
-font = "sans serif"
+backgroundColor = "#f7f8fa"
+secondaryBackgroundColor = "#f1f3f7"
+textColor = "#0f172a"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter Tight:https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap"
+baseRadius = "0.625rem"
+borderColor = "#e4e7ec"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#fbfbfd"
+secondaryBackgroundColor = "#f1f3f7"

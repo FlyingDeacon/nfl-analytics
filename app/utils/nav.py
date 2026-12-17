@@ -69,8 +69,9 @@ def _render_pull_button() -> None:
         # is actually used; the sidebar should still render.
         status = None
 
-    if st.sidebar.button("⬇️ Get This Week's Scores", key="pull_results_btn",
+    if st.sidebar.button("Get This Week's Scores", key="pull_results_btn",
                          type="primary", use_container_width=True,
+                         icon=":material/download:",
                          help="Downloads final scores from nflverse and rebuilds "
                               "team ratings. Takes about half a minute."):
         try:
@@ -104,28 +105,46 @@ def render_sidebar_nav(current_page: str = ""):
     # ── Brand header ──────────────────────────────────────────────────────────
     st.sidebar.markdown("""
     <div class="sidebar-brand">
-        <span class="logo-text">NFL <span class="accent">Analytics</span></span>
+        <div class="logo-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)"
+                         stroke="#fff" stroke-width="2"/>
+                <path d="M9.2 14.8l5.6-5.6M10.4 11.2l1.4 1.4M12.2 9.4l1.4 1.4M8.6 13l1.4 1.4"
+                      stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div>
+            <div class="logo-text">NFL <span class="accent">Analytics</span></div>
+            <div class="logo-sub">2016 – 2026 · model &amp; market</div>
+        </div>
     </div>
-    <div class="sidebar-divider"></div>
     """, unsafe_allow_html=True)
 
     # ── Page links ────────────────────────────────────────────────────────────
-    st.sidebar.page_link("main.py",                    label="Home",             icon="🏠")
-    st.sidebar.page_link("pages/1_Team_Ratings.py",    label="Team Ratings",     icon="📊")
+    # Material icons rather than emoji: they take the theme colour, so the active
+    # page can tint its icon, and they render identically on every OS.
+    st.sidebar.page_link("main.py",                    label="Home",             icon=":material/home:")
+
+    st.sidebar.markdown('<div class="sidebar-section-label">League</div>',
+                        unsafe_allow_html=True)
+    st.sidebar.page_link("pages/1_Team_Ratings.py",    label="Team Ratings",     icon=":material/leaderboard:")
     # Season Projections is passcode-gated. The link stays visible either way —
     # the gate is what protects the page, and hiding the link only succeeds in
     # locking out the one person who knows the code. A lock icon signals that
     # following it leads to a prompt rather than the page.
     st.sidebar.page_link("pages/9_Record_Predictions.py", label="Season Projections",
-                         icon="🔮" if is_unlocked() else "🔒")
-    st.sidebar.page_link("pages/2_Player_Stats.py",    label="Player Stats",     icon="🏃")
-    st.sidebar.page_link("pages/3_Schedule.py",        label="Schedule",         icon="📅")
-    st.sidebar.page_link("pages/4_Historical.py",      label="Historical Trends",icon="📈")
-    st.sidebar.page_link("pages/5_Fantasy.py",         label="Fantasy Football", icon="🏆")
-    st.sidebar.page_link("pages/11_Player_Comparison.py", label="Player Comparison", icon="⚔️")
-    st.sidebar.page_link("pages/8_Draft_Simulator.py", label="Draft Simulator",  icon="🏈")
-    st.sidebar.page_link("pages/14_Board_Report_Card.py", label="Board Report Card", icon="📋")
-    st.sidebar.page_link("pages/10_Fantasy_Football_League.py", label="My League", icon="👑")
+                         icon=":material/insights:" if is_unlocked() else ":material/lock:")
+    st.sidebar.page_link("pages/2_Player_Stats.py",    label="Player Stats",     icon=":material/sprint:")
+    st.sidebar.page_link("pages/3_Schedule.py",        label="Schedule",         icon=":material/calendar_month:")
+    st.sidebar.page_link("pages/4_Historical.py",      label="Historical Trends",icon=":material/show_chart:")
+
+    st.sidebar.markdown('<div class="sidebar-section-label">Fantasy</div>',
+                        unsafe_allow_html=True)
+    st.sidebar.page_link("pages/5_Fantasy.py",         label="Fantasy Football", icon=":material/emoji_events:")
+    st.sidebar.page_link("pages/11_Player_Comparison.py", label="Player Comparison", icon=":material/compare_arrows:")
+    st.sidebar.page_link("pages/8_Draft_Simulator.py", label="Draft Simulator",  icon=":material/sports_football:")
+    st.sidebar.page_link("pages/14_Board_Report_Card.py", label="Board Report Card", icon=":material/fact_check:")
+    st.sidebar.page_link("pages/10_Fantasy_Football_League.py", label="My League", icon=":material/groups:")
 
     st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
 
@@ -140,7 +159,8 @@ def render_sidebar_nav(current_page: str = ""):
     # Data", which read like the downloader and was pressed in its place.
     _render_pull_button()
 
-    if st.sidebar.button("🔄 Reload From Disk", key="clear_cache_btn",
+    if st.sidebar.button("Reload From Disk", key="clear_cache_btn",
+                         icon=":material/refresh:", use_container_width=True,
                          help="Clears the cache and rereads the local files. Does "
                               "not download anything — use Get This Week's Scores "
                               "for that."):
@@ -186,7 +206,7 @@ def render_sidebar_nav(current_page: str = ""):
             'right:14px',
             'bottom:calc(120px + env(safe-area-inset-bottom, 8px))',
             'z-index:999998',
-            'background:#6b7280',
+            'background:#0f172a',
             'color:#fff',
             'border:none',
             'border-radius:20px',
