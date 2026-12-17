@@ -1,4 +1,5 @@
 """Shared sidebar navigation component for all pages."""
+import re
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -6,6 +7,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 import streamlit.components.v1 as components
 
+from utils.art import PAGE_ICONS, icon, icon_uri
 from utils.gate import is_unlocked
 
 # Streamlit Community Cloud runs its containers in UTC, so an unqualified
@@ -120,6 +122,47 @@ def render_sidebar_nav(current_page: str = ""):
     </div>
     """, unsafe_allow_html=True)
 
+    # ── Vintage icons + active-page highlight ─────────────────────────────────
+    # page_link only accepts emoji or Material icons, so the links keep a
+    # Material placeholder and CSS paints our own hand-drawn icon over it,
+    # matched by the link's href. The page header's badge gets the same art.
+    #
+    # Streamlit marks the current page link only with a generated class name, so
+    # CSS cannot single it out either. Each page already tells us who it is;
+    # turn that into the link's href ("1_Team_Ratings" -> "Team_Ratings").
+    def _link(slug):
+        return ('a[data-testid="stPageLink-NavLink"]:is([href=""], [href="/"])' if slug == "Home"
+                else f'a[data-testid="stPageLink-NavLink"][href$="{slug}"]')
+
+    sidebar_slugs = ["Home", "Team_Ratings", "Record_Predictions", "Player_Stats", "Schedule",
+                     "Historical", "Fantasy", "Player_Comparison", "Draft_Simulator",
+                     "Board_Report_Card", "Fantasy_Football_League"]
+    css = []
+    for slug in sidebar_slugs:
+        name = PAGE_ICONS[slug]
+        if slug == "Record_Predictions" and not is_unlocked():
+            name = "lock"
+        css.append(f'[data-testid="stSidebar"] {_link(slug)} [data-testid="stIconMaterial"] '
+                   f'{{ background-image: {icon_uri(name)}; }}')
+
+    slug = re.sub(r"^\d+_", "", current_page) if current_page else ""
+    if slug in PAGE_ICONS:
+        css.append(f'.nfl-page-header .icon {{ background-image: {icon_uri(PAGE_ICONS[slug])} !important; '
+                   f'font-size: 0 !important; color: transparent !important; }}')
+    if slug in sidebar_slugs:
+        sel = _link(slug)
+        css.append(f"""
+        [data-testid="stSidebar"] {sel} {{
+            background: var(--stock-light) !important;
+            border-color: var(--ink) !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }}
+        [data-testid="stSidebar"] {sel} p,
+        [data-testid="stSidebar"] {sel} span:not([data-testid="stIconMaterial"]) {{
+            color: var(--ink) !important; font-weight: 700 !important;
+        }}""")
+    st.sidebar.markdown("<style>" + "\n".join(css) + "</style>", unsafe_allow_html=True)
+
     # ── Page links ────────────────────────────────────────────────────────────
     # Material icons rather than emoji: they take the theme colour, so the active
     # page can tint its icon, and they render identically on every OS.
@@ -170,14 +213,14 @@ def render_sidebar_nav(current_page: str = ""):
     st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
 
     # ── Mobile bottom nav (rendered via st.markdown — pure HTML, no JS) ───────
-    st.markdown("""
+    st.markdown(f"""
     <div class="mobile-nav-bar">
-      <a href="/"             class="mobile-nav-item"><span class="nav-emoji">🏠</span><span>Home</span></a>
-      <a href="/Team_Ratings" class="mobile-nav-item"><span class="nav-emoji">📊</span><span>Ratings</span></a>
-      <a href="/Player_Stats" class="mobile-nav-item"><span class="nav-emoji">🏃</span><span>Players</span></a>
-      <a href="/Schedule"     class="mobile-nav-item"><span class="nav-emoji">📅</span><span>Schedule</span></a>
-      <a href="/Historical"   class="mobile-nav-item"><span class="nav-emoji">📈</span><span>History</span></a>
-      <a href="/Fantasy"      class="mobile-nav-item"><span class="nav-emoji">🏆</span><span>Fantasy</span></a>
+      <a href="/"             class="mobile-nav-item"><span class="nav-emoji">{icon("home", 24)}</span><span>Home</span></a>
+      <a href="/Team_Ratings" class="mobile-nav-item"><span class="nav-emoji">{icon("ratings", 24)}</span><span>Ratings</span></a>
+      <a href="/Player_Stats" class="mobile-nav-item"><span class="nav-emoji">{icon("jersey", 24)}</span><span>Players</span></a>
+      <a href="/Schedule"     class="mobile-nav-item"><span class="nav-emoji">{icon("schedule", 24)}</span><span>Schedule</span></a>
+      <a href="/Historical"   class="mobile-nav-item"><span class="nav-emoji">{icon("trends", 24)}</span><span>History</span></a>
+      <a href="/Fantasy"      class="mobile-nav-item"><span class="nav-emoji">{icon("trophy", 24)}</span><span>Fantasy</span></a>
     </div>
     """, unsafe_allow_html=True)
 
@@ -206,19 +249,19 @@ def render_sidebar_nav(current_page: str = ""):
             'right:14px',
             'bottom:calc(120px + env(safe-area-inset-bottom, 8px))',
             'z-index:999998',
-            'background:#0f172a',
+            'background:#c8322b',
             'color:#fff',
-            'border:none',
+            'border:2px solid #2a2119',
             'border-radius:20px',
             'padding:8px 14px 8px 11px',
             'font-size:0.78rem',
             'font-weight:600',
             'cursor:pointer',
-            'box-shadow:0 2px 10px rgba(0,0,0,0.22)',
+            'box-shadow:3px 3px 0 #2a2119',
             'display:flex',
             'align-items:center',
             'gap:5px',
-            'font-family:Inter,sans-serif',
+            'font-family:Oswald,sans-serif','text-transform:uppercase',
             '-webkit-tap-highlight-color:transparent',
             'letter-spacing:0.02em',
         ].join(';');

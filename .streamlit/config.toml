@@ -1,15 +1,17 @@
 [theme]
 base = "light"
-primaryColor = "#4f46e5"
-backgroundColor = "#f7f8fa"
-secondaryBackgroundColor = "#f1f3f7"
-textColor = "#0f172a"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-headingFont = "Inter Tight:https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap"
-baseRadius = "0.625rem"
-borderColor = "#e4e7ec"
+primaryColor = "#c8322b"
+backgroundColor = "#f1e6cb"
+secondaryBackgroundColor = "#e7d8b1"
+textColor = "#2a2119"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap"
+headingFont = "Oswald:https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap"
+baseRadius = "0.3rem"
+borderColor = "#6b5638"
 showWidgetBorder = true
 
 [theme.sidebar]
-backgroundColor = "#fbfbfd"
-secondaryBackgroundColor = "#f1f3f7"
+backgroundColor = "#1f6b37"
+secondaryBackgroundColor = "#185a2d"
+textColor = "#f8efd6"
+borderColor = "#0f3b1d"

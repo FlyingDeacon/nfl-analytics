@@ -35,7 +35,7 @@ TEAM_CHART_COLORS = {
 
 NFL_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Inter+Tight:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@400;500;600;700&family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@500;600;700&family=Yellowtail&display=swap');
 
 /* ── Hide ALL Streamlit chrome (toolbar, header, footer, deploy, profile) ── */
 [data-testid="stDecoration"],
@@ -68,75 +68,76 @@ header[data-testid] {
 [data-testid="stToolbar"] { pointer-events: none !important; }
 [data-testid="stExpandSidebarButton"] { pointer-events: auto !important; }
 
-/* ── Design tokens ──
-   Slate neutrals, one indigo accent, one emerald "live/positive" colour.
-   Cards are flat and bordered rather than frosted glass: the page background
-   is a flat colour, so blur had nothing to blur and only muddied the edges. */
+/* ══════════════════════════════════════════════════════════════════════════
+   VINTAGE CARD THEME
+   The whole site is printed on 1970s/80s football-card stock: cream board,
+   one warm brown-black ink, and the spot colours Topps and Score leaned on —
+   red, mustard, kelly green, royal blue. Shapes come from the cards too:
+   ribbon name banners, oval photo windows, round card-number badges, the
+   striped green border of the '86 set and hard offset "printed" shadows.
+   ══════════════════════════════════════════════════════════════════════════ */
 :root {
-    --bg:          #f7f8fa;
-    --surface:     #ffffff;
-    --surface2:    #f1f3f7;
-    --border:      #e4e7ec;
-    --border-strong:#d0d5dd;
-    --accent:      #4f46e5;
-    --accent-hover:#4338ca;
-    --accent-soft: #eef2ff;
-    --accent2:     #10b981;
-    --accent2-soft:#ecfdf5;
-    --text:        #0f172a;
-    --text-sec:    #475467;
-    --muted:       #667085;
-    --radius:      14px;
-    --radius-sm:   10px;
-    --shadow-xs:   0 1px 2px rgba(16,24,40,0.05);
-    --shadow-sm:   0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
-    --shadow-md:   0 4px 8px -2px rgba(16,24,40,0.06), 0 2px 4px -2px rgba(16,24,40,0.04);
-    --shadow-lg:   0 12px 24px -6px rgba(16,24,40,0.10), 0 4px 8px -4px rgba(16,24,40,0.05);
-    --font:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display:'Inter Tight', 'Inter', -apple-system, sans-serif;
-    /* kept for pages that still reference the old glass tokens */
-    --glass:       #ffffff;
-    --glass-border:#e4e7ec;
+    --ink:         #2a2119;
+    --ink-soft:    #4a3b2b;
+    --stock:       #f1e6cb;   /* card board */
+    --stock-light: #f8f0dc;   /* printed panel */
+    --stock-dark:  #e7d8b1;
+    --red:         #c8322b;
+    --red-dark:    #9e231e;
+    --mustard:     #e8b43a;
+    --mustard-soft:#f4d98d;
+    --kelly:       #1f6b37;
+    --kelly-light: #2e8a49;
+    --royal:       #1f4f9a;
+    --orange:      #e0702a;
+    --salmon:      #eaa67a;   /* 1970 card-back stock */
+
+    /* Names the pages already use, remapped onto the card palette */
+    --bg:          var(--stock);
+    --surface:     var(--stock-light);
+    --surface2:    var(--stock-dark);
+    --card-bg:     var(--stock-dark);
+    --border:      #b9a57d;
+    --border-strong: var(--ink);
+    --accent:      var(--red);
+    --accent-hover:var(--red-dark);
+    --accent-soft: #f6dcc9;
+    --accent2:     var(--kelly);
+    --accent2-soft:#d9ead0;
+    --text:        var(--ink);
+    --text-sec:    var(--ink-soft);
+    --muted:       #7a6447;
+    --radius:      7px;
+    --radius-sm:   5px;
+    --shadow-xs:   1px 1px 0 rgba(42,33,25,0.55);
+    --shadow-sm:   3px 3px 0 var(--ink);
+    --shadow-md:   4px 4px 0 var(--ink);
+    --shadow-lg:   6px 6px 0 var(--ink);
+    --font:        'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --font-label:  'Oswald', 'Archivo Narrow', 'Arial Narrow', sans-serif;
+    --font-display:'Alfa Slab One', 'Rockwell', Georgia, serif;
+    --font-script: 'Yellowtail', 'Brush Script MT', cursive;
+    --glass:       var(--stock-light);
+    --glass-border:var(--border);
+
+    /* Ben-Day halftone dots, as on cheap four-colour card printing */
+    --halftone: radial-gradient(rgba(42,33,25,0.16) 1.1px, transparent 1.5px);
+
+    /* Fine paper grain, tinted brown, laid over every board surface */
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .13  0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 html, body,
 [data-testid="stAppViewContainer"],
 [data-testid="stApp"] {
-    background-color: var(--bg) !important;
-    color: var(--text) !important;
+    background-color: var(--stock) !important;
+    color: var(--ink) !important;
     font-family: var(--font);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss01";
 }
-
-/* ── Sidebar ── */
-[data-testid="stSidebar"] {
-    background: #fbfbfd !important;
-    border-right: 1px solid var(--border) !important;
-    box-shadow: none !important;
-}
-/* Material icons render as ligatures, so forcing Inter on them would print
-   the raw glyph name ("keyboard_double_arrow_left") instead of the icon —
-   exempt them from the blanket sidebar font override. */
-[data-testid="stSidebar"] *:not([data-testid="stIconMaterial"]) {
-    color: var(--text);
-    font-family: var(--font) !important;
-}
-[data-testid="stSidebar"] .stSelectbox label,
-[data-testid="stSidebar"] .stRadio label,
-[data-testid="stSidebar"] .stMultiSelect label,
-[data-testid="stSidebar"] .stSlider label {
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-    color: var(--muted) !important;
-}
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
-    color: var(--muted) !important;
-    font-size: 0.76rem !important;
+[data-testid="stAppViewContainer"] {
+    background-image: var(--grain),
+        radial-gradient(ellipse at 50% 0%, rgba(255,250,235,0.7), transparent 60%) !important;
+    background-attachment: fixed !important;
 }
 
 [data-testid="stMainBlockContainer"] {
@@ -147,48 +148,138 @@ html, body,
 }
 
 /* ── Typography ── */
-h1, h2, h3, h4 {
+h1, h2 {
     font-family: var(--font-display) !important;
-    letter-spacing: -0.02em !important;
-    color: var(--text) !important;
-    font-weight: 700 !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: uppercase;
+    color: var(--ink) !important;
 }
-h2 { font-size: 1.45rem !important; }
-h3 { font-size: 1.2rem !important; }
+h3, h4, h5 {
+    font-family: var(--font-label) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em !important;
+    color: var(--ink) !important;
+}
+h2 { font-size: 1.5rem !important; }
+h3 {
+    font-size: 1.25rem !important;
+    display: flex; align-items: center; gap: 10px;
+}
+/* A short red-over-mustard tab in front of section headings, like the
+   colour bars that ran across card backs */
+h3::before {
+    content: ''; flex: none;
+    width: 22px; height: 12px;
+    background: linear-gradient(var(--red) 0 6px, var(--mustard) 6px 12px);
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+}
+h4 { font-size: 1.02rem !important; color: var(--red) !important; }
 [data-testid="stMarkdownContainer"] p { line-height: 1.6; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+    color: var(--muted) !important;
+}
+a { color: var(--royal); }
+
+/* ── Sidebar: the striped kelly-green border of the '86 set ── */
+[data-testid="stSidebar"] {
+    background-color: var(--kelly) !important;
+    background-image:
+        repeating-linear-gradient(-58deg, transparent 0 26px,
+            rgba(255,255,255,0.07) 26px 34px),
+        var(--grain) !important;
+    border-right: 4px solid var(--ink) !important;
+    box-shadow: inset -6px 0 0 var(--mustard) !important;
+}
+/* Material icons render as ligatures, so forcing a text font on them would
+   print the raw glyph name ("keyboard_double_arrow_left") instead of the
+   icon — exempt them from the blanket sidebar font override. */
+[data-testid="stSidebar"] *:not([data-testid="stIconMaterial"]) {
+    font-family: var(--font) !important;
+}
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stRadio label,
+[data-testid="stSidebar"] .stMultiSelect label,
+[data-testid="stSidebar"] .stSlider label {
+    font-family: var(--font-label) !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: var(--mustard) !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color: #d7e8cf !important;
+    font-size: 0.76rem !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background: var(--stock-light) !important;
+    border: 2px solid var(--ink) !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] * { color: var(--ink) !important; }
+[data-testid="stSidebar"] [data-baseweb="select"] svg { fill: var(--ink) !important; }
 
 /* ── Form elements ── */
 [data-testid="stSelectbox"] > div > div,
 [data-baseweb="select"] > div,
-[data-baseweb="input"] > div,
 [data-baseweb="input"] {
-    background: var(--surface) !important;
-    border-color: var(--border) !important;
-    color: var(--text) !important;
+    background: var(--stock-light) !important;
+    border: 2px solid var(--ink) !important;
+    color: var(--ink) !important;
     border-radius: var(--radius-sm) !important;
-    box-shadow: var(--shadow-xs) !important;
-    transition: border-color .15s ease, box-shadow .15s ease;
+    box-shadow: none !important;
 }
-[data-baseweb="select"] > div:hover,
-[data-baseweb="input"]:hover { border-color: var(--border-strong) !important; }
+[data-baseweb="input"] > div { background: transparent !important; border: none !important; }
 [data-baseweb="select"] > div:focus-within,
 [data-baseweb="input"]:focus-within {
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 3px rgba(79,70,229,0.14) !important;
+    box-shadow: 3px 3px 0 var(--red) !important;
 }
 [data-testid="stWidgetLabel"] p {
+    font-family: var(--font-label) !important;
     font-weight: 600 !important;
     font-size: 0.82rem !important;
-    color: var(--text-sec) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft) !important;
 }
+/* Dropdown menus are portalled to <body>: give them the card look too */
+[data-baseweb="popover"] ul,
+[data-baseweb="menu"] {
+    background: var(--stock-light) !important;
+    border: 2px solid var(--ink) !important;
+}
+[data-baseweb="popover"] li { color: var(--ink) !important; }
 
-/* ── DataFrame ── */
+/* Segmented controls / pills: pennant buttons */
+[data-testid="stButtonGroup"] button {
+    font-family: var(--font-label) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600 !important;
+    background: var(--stock-light) !important;
+    border: 2px solid var(--ink) !important;
+    color: var(--ink) !important;
+}
+[data-testid="stButtonGroup"] button[kind$="Active"] {
+    background: var(--red) !important;
+    color: var(--stock-light) !important;
+}
+[data-testid="stButtonGroup"] button[kind$="Active"] * { color: var(--stock-light) !important; }
+
+/* Radio dots and checkboxes in ink */
+[data-baseweb="radio"] div:first-child { border-color: var(--ink) !important; }
+
+/* ── DataFrame: a printed stat box ── */
 [data-testid="stDataFrame"] {
-    border: 1px solid var(--border) !important;
+    border: 2px solid var(--ink) !important;
     border-radius: var(--radius) !important;
     overflow: hidden;
     box-shadow: var(--shadow-sm) !important;
-    background: var(--surface) !important;
+    background: var(--stock-light) !important;
 }
 [data-testid="stDataFrame"] > div { border: none !important; }
 
@@ -202,70 +293,81 @@ h3 { font-size: 1.2rem !important; }
 [data-testid="stMarkdownContainer"] table {
     border-collapse: separate !important;
     border-spacing: 0;
-    border: 1px solid var(--border);
+    border: 2px solid var(--ink);
     border-radius: var(--radius);
     overflow: hidden;
-    background: var(--surface);
+    background: var(--stock-light);
     font-variant-numeric: tabular-nums;
 }
 [data-testid="stMarkdownContainer"] th,
 [data-testid="stTable"] th {
-    background: var(--surface2) !important;
-    color: var(--text-sec) !important;
-    font-size: 0.72rem;
+    background: var(--ink) !important;
+    color: var(--stock-light) !important;
+    font-family: var(--font-label);
+    font-size: 0.74rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     font-weight: 600;
 }
 
-/* ── Metrics ── */
+/* ── Metrics: stat boxes from the back of the card ── */
 [data-testid="stMetric"] {
-    background: var(--surface) !important;
-    border: 1px solid var(--border) !important;
+    background: var(--stock-light) !important;
+    background-image: var(--grain) !important;
+    border: 2px solid var(--ink) !important;
+    border-top: 8px solid var(--red) !important;
     border-radius: var(--radius) !important;
-    padding: 1rem 1.15rem !important;
+    padding: 0.85rem 1.1rem 0.95rem !important;
     box-shadow: var(--shadow-sm) !important;
 }
 [data-testid="stMetricLabel"],
 [data-testid="stMetricLabel"] p {
-    color: var(--muted) !important;
-    font-size: 0.72rem !important;
+    color: var(--ink-soft) !important;
+    font-family: var(--font-label) !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.1em !important;
 }
-[data-testid="stMetricValue"] {
-    color: var(--text) !important;
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] div {
+    color: var(--ink) !important;
     font-family: var(--font-display) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.02em;
+    font-weight: 400 !important;
+    letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
 }
-[data-testid="stMetricDelta"] { font-weight: 600 !important; }
+[data-testid="stMetricDelta"] { font-family: var(--font-label) !important; font-weight: 600 !important; }
 
 /* ── Expander ── */
 [data-testid="stExpander"] details {
-    background: var(--surface) !important;
-    border: 1px solid var(--border) !important;
+    background: var(--stock-light) !important;
+    border: 2px solid var(--ink) !important;
     border-radius: var(--radius) !important;
     box-shadow: var(--shadow-xs) !important;
 }
 [data-testid="stExpander"] summary {
+    font-family: var(--font-label) !important;
     font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     border-radius: var(--radius) !important;
 }
-[data-testid="stExpander"] summary:hover { color: var(--accent) !important; }
+[data-testid="stExpander"] summary p { font-family: var(--font-label) !important; font-weight: 600 !important; }
+[data-testid="stExpander"] summary:hover { color: var(--red) !important; }
 
-/* ── Alerts (info / success / warning / error) ── */
+/* ── Alerts ── */
 [data-testid="stAlert"] > div,
 [data-testid="stAlertContainer"] {
     border-radius: var(--radius-sm) !important;
+    border: 2px solid var(--ink) !important;
 }
 
-/* ── Plotly / chart containers ── */
+/* ── Chart containers: printed panel with a hard shadow ── */
 [data-testid="stPlotlyChart"] {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--stock-light);
+    background-image: var(--grain);
+    border: 2px solid var(--ink);
     border-radius: var(--radius);
     box-shadow: var(--shadow-sm);
     padding: 6px 4px 2px;
@@ -274,159 +376,195 @@ h3 { font-size: 1.2rem !important; }
 
 hr {
     border: none !important;
-    border-top: 1px solid var(--border) !important;
+    height: 6px !important;
+    background: linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 6px) !important;
     margin: 2rem 0 !important;
-    opacity: 1;
+    opacity: 0.85;
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--stock-dark); }
 ::-webkit-scrollbar-thumb {
-    background: #d0d5dd; border-radius: 8px;
-    border: 2px solid var(--bg);
+    background: var(--ink-soft); border-radius: 0;
+    border: 2px solid var(--stock-dark);
 }
-::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
 
-/* ── Page header ──
-   No card: a big tight title over a hairline reads cleaner than a box inside
-   a box, and lets the content below carry the visual weight. */
+/* ── Page header: a card-front name banner ──
+   The icon sits in a round mustard "card number" badge; the title is a red
+   swallowtail ribbon in slab caps with a mis-registered ink shadow, the way
+   cheap four-colour printing drifted. */
 .nfl-page-header {
-    display: flex; align-items: center; gap: 16px;
+    display: flex; align-items: center; gap: 14px;
     margin: 0 0 0.9rem 0; padding: 0.25rem 0 0;
-    overflow: hidden; word-break: break-word;
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    overflow: visible; word-break: break-word;
+    background: transparent; border: none; box-shadow: none;
 }
 .nfl-page-header .icon {
-    font-size: 1.55rem; line-height: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    font-size: 1.7rem; line-height: 1;
+    background-color: var(--mustard);
+    border: 3px solid var(--ink);
     box-shadow: var(--shadow-sm);
-    width: 52px; height: 52px; flex: none;
+    width: 62px; height: 62px; flex: none;
     display: flex; align-items: center; justify-content: center;
-    border-radius: 14px;
+    border-radius: 50%;
+    background-position: center; background-repeat: no-repeat; background-size: 64%;
 }
 .nfl-page-header .title {
+    display: inline-block;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.6vw, 2.15rem); font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--text); line-height: 1.1;
+    font-size: clamp(1.45rem, 2.7vw, 2.25rem); font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--stock-light);
+    background: var(--red);
+    padding: 0.28em 1.5em 0.22em 0.55em;
+    line-height: 1.1;
+    text-shadow: 2px 2px 0 var(--ink);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.75em) 50%, 100% 100%, 0 100%);
+    filter: drop-shadow(3px 3px 0 var(--ink));
 }
 .nfl-page-header .subtitle {
-    font-size: 0.92rem; color: var(--muted);
-    margin-top: 6px; letter-spacing: 0;
-    font-weight: 450;
+    font-family: var(--font-label);
+    font-size: 0.86rem; color: var(--ink-soft);
+    margin-top: 8px; padding-left: 2px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-weight: 500;
 }
 
-/* ── Stat card ── */
+/* ── Stat card: a little printed panel ── */
 .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--stock-light);
+    background-image: var(--grain);
+    border: 2px solid var(--ink);
     border-radius: var(--radius);
-    padding: 1.25rem 1.4rem;
+    padding: 1.15rem 1.3rem;
     margin: 6px 0;
     text-align: center;
     box-shadow: var(--shadow-sm);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
 }
 .stat-card:hover {
-    border-color: var(--border-strong);
+    transform: translate(-1px, -1px);
     box-shadow: var(--shadow-md);
 }
 .stat-card .label {
-    font-size: 0.7rem; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--muted);
+    display: inline-block;
+    font-family: var(--font-label);
+    font-size: 0.74rem; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--stock-light);
+    background: var(--ink);
+    padding: 2px 10px;
     font-weight: 600; margin-bottom: 10px;
+    border-radius: 2px;
 }
 .stat-card .value {
     font-family: var(--font-display);
-    font-size: 1.75rem; font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 1.8rem; font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
-    color: var(--text); line-height: 1.05;
+    color: var(--red); line-height: 1.05;
+    text-shadow: 1px 1px 0 var(--ink);
 }
 .stat-card .sub {
-    font-size: 0.8rem; color: var(--text-sec);
+    font-family: var(--font-label);
+    font-size: 0.82rem; color: var(--ink-soft);
     margin-top: 8px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
 }
 
-/* ── Header rule ──
-   A hairline with a short accent lead-in instead of a full-width gradient. */
+/* ── Header rule: red and mustard print stripes ── */
 .accent-rule,
 .gold-rule {
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent) 0 64px, var(--border) 64px 100%);
+    height: 10px;
+    background: linear-gradient(var(--red) 0 4px, transparent 4px 6px, var(--mustard) 6px 10px);
     border: none;
-    border-radius: 2px;
-    margin: 0.2rem 0 1.5rem 0;
+    border-radius: 0;
+    margin: 0.35rem 0 1.5rem 0;
 }
 
 /* ── "Data updated" stamp ── */
-/* Pulled up under the header rule (which carries 1.5rem of bottom margin) so
-   it reads as part of the page header instead of floating above the content. */
 .nfl-updated {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 7px;
-    margin: -1.15rem 0 1.4rem 0;
+    margin: -1.05rem 0 1.4rem 0;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
 }
 .nfl-updated .dot {
-    width: 7px; height: 7px;
+    width: 8px; height: 8px;
     border-radius: 50%;
-    background: var(--accent2);
-    box-shadow: 0 0 0 3px var(--accent2-soft);
+    background: var(--kelly-light);
+    border: 1.5px solid var(--ink);
     flex: none;
 }
 @media (max-width: 768px) {
-    .nfl-updated { justify-content: flex-start; font-size: 0.68rem; }
+    .nfl-updated { justify-content: flex-start; font-size: 0.66rem; }
 }
 
-/* ── Sidebar brand ── */
+/* ── Sidebar brand: a mustard nameplate ── */
 .sidebar-brand {
     display: flex; align-items: center; gap: 10px;
-    padding: 0.4rem 0 1rem 2px;
+    padding: 0.7rem 0.7rem 0.75rem;
+    margin: 0.2rem 0 0.6rem;
+    background: var(--stock-light);
+    background-image: var(--grain);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 4px 4px 0 var(--ink);
 }
 .sidebar-brand .logo-mark {
-    width: 32px; height: 32px; flex: none;
-    border-radius: 9px;
+    width: 40px; height: 40px; flex: none;
+    border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-    box-shadow: 0 2px 6px rgba(79,70,229,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    background: var(--red);
+    border: 2.5px solid var(--ink);
 }
 .sidebar-brand .logo-mark svg { display: block; }
 .sidebar-brand .logo-text {
     font-family: var(--font-display) !important;
-    font-size: 1.12rem; font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--text); line-height: 1;
+    font-size: 1.12rem; font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink) !important; line-height: 1;
 }
-.sidebar-brand .logo-text .accent { color: var(--accent) !important; }
+.sidebar-brand .logo-text,
+.sidebar-brand .logo-text .accent { font-family: var(--font-display) !important; }
+.sidebar-brand .logo-text .accent { color: var(--red) !important; }
 .sidebar-brand .logo-sub {
+    font-family: var(--font-label) !important;
     font-size: 0.68rem; font-weight: 500;
-    color: var(--muted) !important; margin-top: 3px;
-    letter-spacing: 0.01em;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--ink-soft) !important; margin-top: 4px;
 }
 .sidebar-brand .logo-icon { font-size: 1.6rem; line-height: 1; }
 
 .sidebar-divider {
-    height: 1px; background: var(--border);
-    margin: 0.75rem 0; border: none;
+    height: 6px;
+    background: linear-gradient(var(--mustard) 0 2px, transparent 2px 4px, var(--mustard) 4px 6px);
+    margin: 0.9rem 0; border: none; opacity: 0.85;
 }
 
+/* Section labels: little pennants */
 .sidebar-section-label,
 .sidebar-filters-label {
-    font-size: 0.66rem; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--muted) !important;
-    font-weight: 600;
-    padding: 0.7rem 0 0.25rem 10px; margin: 0;
+    display: inline-block;
+    font-family: var(--font-label) !important;
+    font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink) !important;
+    background: var(--mustard);
+    font-weight: 700;
+    padding: 2px 18px 2px 8px; margin: 0.8rem 0 0.35rem 2px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
 }
 
 /* Hide Streamlit's auto-generated nav — we use manual st.page_link instead */
@@ -436,47 +574,54 @@ hr {
 
 /* Tighten the vertical rhythm of the link list */
 [data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {
-    margin-bottom: -0.65rem;
+    margin-bottom: -0.7rem;
 }
 
-/* Style the manual page_link nav items */
+/* Page links */
 [data-testid="stSidebar"] [data-testid="stPageLink"] a,
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
-    border-radius: 8px !important;
-    padding: 0.38rem 0.65rem !important;
-    transition: background 0.15s, color 0.15s;
+    border-radius: 4px !important;
+    padding: 0.36rem 0.6rem !important;
+    border: 2px solid transparent;
+    transition: background 0.12s, border-color 0.12s;
 }
 [data-testid="stSidebar"] [data-testid="stPageLink"] p,
 [data-testid="stSidebar"] [data-testid="stPageLink"] span:not([data-testid="stIconMaterial"]) {
-    font-size: 0.875rem !important;
+    font-family: var(--font-label) !important;
+    font-size: 0.95rem !important;
     font-weight: 500 !important;
-    color: var(--text-sec) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #f8efd6 !important;
 }
+/* Our own hand-drawn icons are painted over the Material placeholder glyph
+   (see nav.py), so the glyph itself is hidden */
 [data-testid="stSidebar"] [data-testid="stPageLink"] [data-testid="stIconMaterial"] {
-    color: #98a2b3 !important;
-    font-size: 1.15rem !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    width: 26px !important; height: 26px !important; min-width: 26px;
+    display: inline-block !important;
+    background-position: center; background-repeat: no-repeat; background-size: contain;
+    filter: drop-shadow(1.5px 1.5px 0 rgba(0,0,0,0.35));
 }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover,
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {
-    background: var(--surface2) !important;
+    background: rgba(0,0,0,0.18) !important;
 }
-[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover p,
-[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover [data-testid="stIconMaterial"] {
-    color: var(--text) !important;
-}
-/* Active page */
+/* Active page: a cream name plate */
 [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"],
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
-    background: var(--surface) !important;
-    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border) !important;
+    background: var(--stock-light) !important;
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink) !important;
 }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] p,
 [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] span:not([data-testid="stIconMaterial"]) {
-    color: var(--text) !important;
-    font-weight: 600 !important;
+    color: var(--ink) !important;
+    font-weight: 700 !important;
 }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] [data-testid="stIconMaterial"] {
-    color: var(--accent) !important;
+    color: var(--red) !important;
 }
 
 /* Hide the collapse control's text label / keyboard-shortcut hint, but NOT the
@@ -489,6 +634,9 @@ hr {
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] span[data-testid="stIconMaterial"],
 [data-testid="stSidebarCollapsedControl"] span[data-testid="stIconMaterial"] {
     font-size: 20px !important;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] span[data-testid="stIconMaterial"] {
+    color: var(--mustard) !important;
 }
 /* Also target any stray tooltip/title text in the sidebar header area */
 [data-testid="stSidebar"] > div:first-child > div:first-child > span,
@@ -505,107 +653,116 @@ hr {
 /* ── Hide Plotly chart toolbar (modebar) ── */
 .modebar-container { display: none !important; }
 
-/* ── Tabs: segmented "pill" control ── */
+/* ── Tabs: a row of pennant buttons ── */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 2px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 4px;
-    width: fit-content;
-    max-width: 100%;
+    gap: 6px;
+    background: transparent;
+    border-bottom: 3px solid var(--ink);
+    padding: 0;
     overflow-x: auto;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
 }
 .stTabs [data-baseweb="tab"] {
-    font-family: var(--font) !important;
+    font-family: var(--font-label) !important;
     font-weight: 600 !important;
-    font-size: 0.85rem !important;
-    color: var(--muted) !important;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 9px !important;
-    padding: 0.45rem 1rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink) !important;
+    background: var(--stock-dark) !important;
+    border: 2px solid var(--ink) !important;
+    border-bottom: none !important;
+    border-radius: 6px 6px 0 0 !important;
+    padding: 0.45rem 1.05rem !important;
     height: auto !important;
     white-space: nowrap;
-    transition: color .15s ease, background .15s ease;
 }
-.stTabs [data-baseweb="tab"] p { font-weight: 600 !important; font-size: 0.85rem !important; }
-.stTabs [data-baseweb="tab"]:hover { color: var(--text) !important; }
+.stTabs [data-baseweb="tab"] p {
+    font-family: var(--font-label) !important;
+    font-weight: 600 !important; font-size: 0.9rem !important;
+}
+.stTabs [data-baseweb="tab"]:hover { background: var(--mustard-soft) !important; }
 .stTabs [aria-selected="true"] {
-    color: var(--text) !important;
-    background: var(--surface) !important;
-    box-shadow: var(--shadow-sm) !important;
+    color: var(--stock-light) !important;
+    background: var(--red) !important;
 }
+.stTabs [aria-selected="true"] p { color: var(--stock-light) !important; }
 .stTabs [data-baseweb="tab-highlight"],
 .stTabs [data-baseweb="tab-border"] { display: none !important; }
 
-/* ── Buttons ──
-   Primary = solid accent; everything else is a quiet outlined button, so the
-   one action that matters on a page is the one that stands out. */
+/* ── Buttons: printed tickets that press down when clicked ── */
 .stButton button,
 .stDownloadButton button,
 .stFormSubmitButton button,
 .stLinkButton > a {
-    font-family: var(--font) !important;
+    font-family: var(--font-label) !important;
     font-weight: 600 !important;
-    font-size: 0.875rem !important;
+    font-size: 0.92rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
     border-radius: var(--radius-sm) !important;
-    padding: 0.5rem 1.1rem !important;
+    padding: 0.45rem 1.1rem !important;
     min-height: 2.5rem;
-    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: 3px 3px 0 var(--ink) !important;
+    transition: transform .08s ease, box-shadow .08s ease, background .12s ease !important;
+}
+.stButton button p,
+.stDownloadButton button p,
+.stFormSubmitButton button p {
+    font-family: var(--font-label) !important;
+    font-weight: 600 !important;
+}
+.stButton button:hover,
+.stDownloadButton button:hover,
+.stFormSubmitButton button:hover,
+.stLinkButton > a:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink) !important;
+}
+.stButton button:active,
+.stDownloadButton button:active,
+.stFormSubmitButton button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 .stButton button[kind="secondary"],
 .stDownloadButton button[kind="secondary"],
 .stFormSubmitButton button[kind="secondary"],
 .stLinkButton > a[kind="secondary"] {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--border) !important;
-    box-shadow: var(--shadow-xs) !important;
+    background: var(--stock-light) !important;
+    color: var(--ink) !important;
 }
 .stButton button[kind="secondary"]:hover,
-.stDownloadButton button[kind="secondary"]:hover,
-.stFormSubmitButton button[kind="secondary"]:hover,
-.stLinkButton > a[kind="secondary"]:hover {
-    border-color: var(--border-strong) !important;
-    background: #fcfcfd !important;
-    color: var(--accent) !important;
-    box-shadow: var(--shadow-sm) !important;
-}
+.stDownloadButton button[kind="secondary"]:hover { background: var(--mustard-soft) !important; }
 .stButton button[kind="secondary"] *,
-.stDownloadButton button[kind="secondary"] * { color: inherit !important; }
+.stDownloadButton button[kind="secondary"] * { color: var(--ink) !important; }
 .stButton button[kind="primary"],
 .stDownloadButton button[kind="primary"],
 .stFormSubmitButton button[kind="primary"],
 .stLinkButton > a[kind="primary"] {
-    background: var(--accent) !important;
-    color: #fff !important;
-    border: 1px solid var(--accent) !important;
-    box-shadow: 0 1px 2px rgba(16,24,40,0.08), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+    background: var(--red) !important;
+    color: var(--stock-light) !important;
 }
 .stButton button[kind="primary"] *,
 .stDownloadButton button[kind="primary"] *,
-.stFormSubmitButton button[kind="primary"] * { color: #fff !important; }
+.stFormSubmitButton button[kind="primary"] * { color: var(--stock-light) !important; }
 .stButton button[kind="primary"]:hover,
 .stDownloadButton button[kind="primary"]:hover,
-.stFormSubmitButton button[kind="primary"]:hover,
-.stLinkButton > a[kind="primary"]:hover {
-    background: var(--accent-hover) !important;
-    border-color: var(--accent-hover) !important;
-    box-shadow: 0 4px 12px -2px rgba(79,70,229,0.35) !important;
-}
+.stFormSubmitButton button[kind="primary"]:hover { background: var(--red-dark) !important; }
+
 /* The sidebar is narrow: keep its buttons on one line */
+[data-testid="stSidebar"] .stButton button,
+[data-testid="stSidebar"] .stButton button p {
+    font-size: 0.8rem !important;
+    letter-spacing: 0.03em !important;
+}
 [data-testid="stSidebar"] .stButton button {
-    font-size: 0.82rem !important;
-    padding: 0.45rem 0.7rem !important;
+    padding: 0.4rem 0.5rem !important;
     min-height: 2.3rem;
     white-space: nowrap;
 }
-.stButton button:focus-visible,
-.stDownloadButton button:focus-visible {
-    box-shadow: 0 0 0 3px rgba(79,70,229,0.25) !important;
-}
+[data-testid="stSidebar"] .stButton button[kind="primary"] { background: var(--red) !important; }
+[data-testid="stSidebar"] .stButton button[kind="secondary"] { background: var(--stock-light) !important; }
 
 /* ── Responsive layout ── */
 
@@ -624,15 +781,14 @@ hr {
     position: fixed;
     bottom: 0;
     left: 0; right: 0;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
-    border-top: 1px solid var(--border);
+    background: var(--stock-light);
+    background-image: var(--grain);
+    border-top: 3px solid var(--ink);
+    box-shadow: 0 -5px 0 var(--red);
     /* Top padding for the tappable items, bottom padding clears Safari bar
        and Streamlit Cloud badge — the bar's background covers everything below */
     padding: 8px 4px calc(env(safe-area-inset-bottom, 8px) + 52px);
     z-index: 999999;
-    box-shadow: 0 -6px 20px rgba(16,24,40,0.06);
     justify-content: space-around;
     align-items: flex-start;
 }
@@ -642,21 +798,24 @@ hr {
     align-items: center;
     justify-content: center;
     text-decoration: none !important;
-    color: var(--muted);
-    font-size: 0.58rem;
+    color: var(--ink);
+    font-family: var(--font-label);
+    font-size: 0.62rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     gap: 3px;
     padding: 4px 2px;
-    border-radius: 8px;
+    border-radius: 4px;
     transition: color 0.2s;
     min-width: 44px;
     flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
 }
 .mobile-nav-item:hover,
-.mobile-nav-item.active { color: var(--accent) !important; }
+.mobile-nav-item.active { color: var(--red) !important; }
 .mobile-nav-item .nav-emoji { font-size: 1.15rem; line-height: 1; }
+.mobile-nav-item .nav-emoji svg { display: block; }
 
 /* ── Mobile overrides ── */
 @media (max-width: 768px) {
@@ -677,7 +836,8 @@ hr {
         overflow-x: hidden !important;
     }
 
-    .nfl-page-header .icon { width: 44px; height: 44px; font-size: 1.3rem; border-radius: 12px; }
+    .nfl-page-header { gap: 10px; }
+    .nfl-page-header .icon { width: 48px; height: 48px; font-size: 1.3rem; }
 
     /* ── Force sidebar OFF-SCREEN by default on mobile ── */
     [data-testid="stSidebar"] {
@@ -689,12 +849,11 @@ hr {
         width: 85vw !important;
         max-width: 300px !important;
         z-index: 999997 !important;
-        background: var(--surface) !important;
     }
     /* When our JS adds this class, slide it in */
     [data-testid="stSidebar"].sidebar-open {
         transform: translateX(0) !important;
-        box-shadow: 4px 0 24px rgba(0,0,0,0.25) !important;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.35) !important;
     }
     /* Hide Streamlit's own sidebar toggles — we use our filter button. The
        off-canvas rules above are driven by the .sidebar-open class, so
@@ -712,13 +871,15 @@ hr {
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter, -apple-system, sans-serif", color="#0f172a", size=12),
+    font=dict(family="Archivo, Arial, sans-serif", color="#2a2119", size=12),
     margin=dict(l=20, r=20, t=52, b=20),
-    xaxis=dict(gridcolor="#eef0f4", linecolor="#e4e7ec",
-               zerolinecolor="#d0d5dd", tickfont=dict(size=11, color="#667085")),
-    yaxis=dict(gridcolor="#eef0f4", linecolor="#e4e7ec",
-               zerolinecolor="#d0d5dd", tickfont=dict(size=11, color="#667085")),
-    hoverlabel=dict(bgcolor="#0f172a", bordercolor="#0f172a",
-                    font=dict(family="Inter, sans-serif", color="#ffffff", size=12)),
-    title_font=dict(family="Inter Tight, Inter, sans-serif", size=16, color="#0f172a"),
+    xaxis=dict(gridcolor="#dccba3", linecolor="#2a2119",
+               zerolinecolor="#2a2119", tickfont=dict(family="Oswald, Arial Narrow, sans-serif",
+                                                      size=12, color="#4a3b2b")),
+    yaxis=dict(gridcolor="#dccba3", linecolor="#2a2119",
+               zerolinecolor="#2a2119", tickfont=dict(family="Oswald, Arial Narrow, sans-serif",
+                                                      size=12, color="#4a3b2b")),
+    hoverlabel=dict(bgcolor="#2a2119", bordercolor="#e8b43a",
+                    font=dict(family="Archivo, sans-serif", color="#f8f0dc", size=12)),
+    title_font=dict(family="Oswald, Arial Narrow, sans-serif", size=18, color="#2a2119"),
 )

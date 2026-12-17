@@ -2,6 +2,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import html
+
 import streamlit as st
 import pandas as pd
 
@@ -9,6 +11,7 @@ from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import (load_weekly, load_teams, load_headshots, get_logo,
                                get_base_dir, _file_mtime, _normalize_name)
 from utils.nav import render_sidebar_nav
+from utils.art import cartoon, cartoon_for_position
 
 st.set_page_config(page_title="Player Search · NFL", page_icon="🔍", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -24,10 +27,10 @@ st.markdown("<style>div[data-testid='stButton']:has(button:contains('Back')) { m
 
 st.markdown("""
 <div class="nfl-page-header">
-    <div class="icon">🔍</div>
+    <div class="icon">🃏</div>
     <div>
-        <div class="title">Player Search</div>
-        <div class="subtitle">Detailed individual player stats and rankings</div>
+        <div class="title">Player Card</div>
+        <div class="subtitle">Flip it over · career stat lines, ranks and the week-by-week log</div>
     </div>
 </div>
 <div class="gold-rule"></div>
@@ -101,129 +104,312 @@ if not player_pic and "headshot_url" in player_row.index:
 # Get team logo
 team_logo_url = get_logo(player_team, teams)
 
-st.markdown("### Player Card")
+# ── Card back ────────────────────────────────────────────────────────────────
+# Laid out like the back of a 1970s Topps card: salmon board printed in one
+# dark ink, the name in script, a bio box, the year-by-year stat lines with a
+# totals row, and a "did you know" panel where the cartoon used to go.
 
 # Calculate fantasy position rank before rendering
 pos_players = season_data[season_data[pos_col] == player_pos].copy() if pos_col else pd.DataFrame()
 fantasy_rank = "—"
+rank_no = "—"
 
 if not pos_players.empty and "fantasy_points_ppr" in player_data_all.columns:
     player_totals = pos_players.groupby(name_col_detect)["fantasy_points_ppr"].sum().sort_values(ascending=False)
     if player_name in player_totals.index:
-        fantasy_rank = list(player_totals.index).index(player_name) + 1
-        total_at_pos = len(player_totals)
-        fantasy_rank = f"{fantasy_rank}/{total_at_pos}"
+        rank_no = list(player_totals.index).index(player_name) + 1
+        fantasy_rank = f"{rank_no} of {len(player_totals)}"
 
-# Build player image HTML
+# Career lines: every season on file for this player, regular season only.
+if "player_id" in weekly.columns and pd.notna(player_row.get("player_id")):
+    career = weekly[weekly["player_id"] == player_row["player_id"]].copy()
+else:
+    career = weekly[weekly[name_col_detect] == player_name].copy()
+if "season_type" in career.columns:
+    career = career[career["season_type"] == "REG"]
+
+
+def _sum(df, col):
+    return float(df[col].fillna(0).sum()) if col in df.columns else 0.0
+
+
+def _line(df):
+    """One stat line (a season, or the career) from weekly rows."""
+    att, cmp_ = _sum(df, "attempts"), _sum(df, "completions")
+    car, rec = _sum(df, "carries"), _sum(df, "receptions")
+    rush_y, rec_y = _sum(df, "rushing_yards"), _sum(df, "receiving_yards")
+    return {
+        "G": len(df),
+        "CMP": cmp_, "ATT": att,
+        "PCT": f"{100 * cmp_ / att:.1f}" if att else "—",
+        "PASS YDS": _sum(df, "passing_yards"), "PASS TD": _sum(df, "passing_tds"),
+        "INT": _sum(df, "interceptions"),
+        "CAR": car, "RUSH YDS": rush_y,
+        "RUSH AVG": f"{rush_y / car:.1f}" if car else "—",
+        "RUSH TD": _sum(df, "rushing_tds"),
+        "REC": rec, "TGT": _sum(df, "targets"), "REC YDS": rec_y,
+        "REC AVG": f"{rec_y / rec:.1f}" if rec else "—",
+        "REC TD": _sum(df, "receiving_tds"),
+        "FPTS": _sum(df, "fantasy_points_ppr"),
+    }
+
+
+STAT_COLS = {
+    "QB": ["G", "CMP", "ATT", "PCT", "PASS YDS", "PASS TD", "INT", "RUSH YDS", "FPTS"],
+    "RB": ["G", "CAR", "RUSH YDS", "RUSH AVG", "RUSH TD", "REC", "REC YDS", "REC TD", "FPTS"],
+}
+cols = STAT_COLS.get(str(player_pos), ["G", "REC", "TGT", "REC YDS", "REC AVG", "REC TD", "RUSH YDS", "FPTS"])
+
+
+def _fmt(v):
+    if isinstance(v, str):
+        return v
+    return f"{v:,.1f}" if v != int(v) else f"{int(v):,}"
+
+
+stat_rows = []
+for season, grp in career.groupby("season"):
+    team = grp[team_col].dropna().iloc[-1] if team_col and grp[team_col].notna().any() else "—"
+    stat_rows.append((str(int(season)), str(team), _line(grp)))
+
+head_html = "".join(f"<th>{c.replace(' ', '<br>')}</th>" for c in ["YEAR", "TEAM"] + cols)
+body_html = "".join(
+    f"<tr><td>{yr}</td><td>{tm}</td>" + "".join(f"<td>{_fmt(line[c])}</td>" for c in cols) + "</tr>"
+    for yr, tm, line in stat_rows
+)
+n_seasons = len(stat_rows)
+if n_seasons > 1:
+    total = _line(career)
+    body_html += (f'<tr class="tot"><td colspan="2">{n_seasons} YRS</td>'
+                  + "".join(f"<td>{_fmt(total[c])}</td>" for c in cols) + "</tr>")
+
+# "Did you know?" — the best single game of the selected season
+fact = "Stats are regular season only and come from nflverse play-by-play."
+if ("fantasy_points_ppr" in player_data_all.columns
+        and player_data_all["fantasy_points_ppr"].fillna(0).max() > 0):
+    best = player_data_all.loc[player_data_all["fantasy_points_ppr"].idxmax()]
+    opp = best.get("opponent_team", "")
+    wk = best.get("week", "")
+    first = html.escape(str(player_name).split(" ")[0])
+    fact = (f"{first}'s best day of {sel_season} came in Week {int(wk)}"
+            f"{f' against {html.escape(str(opp))}' if opp and pd.notna(opp) else ''}: "
+            f"<b>{best['fantasy_points_ppr']:.1f}</b> PPR fantasy points.")
+
+team_full = player_team
+if "team_name" in teams.columns:
+    abbr_c = "team_abbr" if "team_abbr" in teams.columns else "team"
+    m = teams[teams[abbr_c] == player_team]
+    if not m.empty and pd.notna(m.iloc[0]["team_name"]):
+        team_full = m.iloc[0]["team_name"]
+
+season_line = _line(player_data_all[player_data_all["season_type"] == "REG"]
+                    if "season_type" in player_data_all.columns else player_data_all)
+
 if player_pic and pd.notna(player_pic):
-    player_img_html = f'<img src="{player_pic}" style="width: 100%; height: 100%; max-width: 30vw; object-fit: cover; display: block; border-radius: 8px;">'
+    photo_html = f'<img src="{html.escape(str(player_pic))}" alt="">'
 else:
-    player_img_html = f'<div style="width: 100%; max-width: 30vw; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); background: var(--card-bg); border-radius: 8px;">No photo</div>'
+    photo_html = '<div class="cb-nophoto">NO<br>PHOTO</div>'
+logo_html = f'<img class="cb-logo" src="{team_logo_url}" alt="">' if team_logo_url else ""
 
-# Build team logo HTML
-if team_logo_url:
-    team_logo_html = f'<img src="{team_logo_url}" style="width: 60px; height: 60px; object-fit: contain; margin-top: 6px;">'
-else:
-    team_logo_html = f'<span style="font-size: 1rem; font-weight: 600; color: var(--text);">{player_team}</span>'
+st.markdown("""
+<style>
+.cb {
+    --cb-stock: #eeb487;
+    --cb-ink:   #4a1d12;
+    --cb-light: #f6cfa9;
+    max-width: 900px;
+    margin: 0.4rem auto 2.2rem;
+    background: var(--cb-stock);
+    background-image: var(--grain);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 8px 8px 0 var(--ink);
+    color: var(--cb-ink);
+    font-family: var(--font-label);
+}
+.cb-frame {
+    border: 2.5px solid var(--cb-ink);
+    border-radius: 5px;
+    padding: clamp(12px, 2.4vw, 22px);
+}
+.cb-head {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 16px; align-items: center;
+    border-bottom: 3px solid var(--cb-ink);
+    padding-bottom: 12px; margin-bottom: 14px;
+}
+.cb-no {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: var(--cb-ink); color: var(--cb-stock);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; border: 3px solid var(--cb-light);
+    outline: 2.5px solid var(--cb-ink);
+}
+.cb-no small { font-size: 0.6rem; letter-spacing: 0.15em; font-weight: 600; }
+.cb-no b { font-family: var(--font-display); font-weight: 400; font-size: 1.55rem; }
+.cb-name {
+    font-family: var(--font-script);
+    font-size: clamp(2.3rem, 6vw, 3.8rem);
+    line-height: 1; color: var(--cb-ink);
+    transform: rotate(-2.5deg);
+    transform-origin: left bottom;
+    padding-bottom: 4px;
+    text-shadow: 2px 2px 0 var(--cb-light);
+}
+.cb-team {
+    margin-top: 12px;
+    font-size: 0.95rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+}
+.cb-team .pos {
+    display: inline-block; background: var(--cb-ink); color: var(--cb-stock);
+    padding: 1px 9px; margin-right: 8px; border-radius: 2px;
+}
+.cb-logo { width: 72px; height: 72px; object-fit: contain;
+    filter: drop-shadow(2px 2px 0 rgba(74,29,18,0.45)); }
 
-card_style = "padding: 16px 12px; text-align: center; min-height: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center;"
-label_style = "font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;"
-value_style = "font-size: 1.2rem; font-weight: 700; color: var(--text); line-height: 1.3; word-break: break-word;"
+.cb-body {
+    display: grid; grid-template-columns: 170px 1fr;
+    gap: 16px; margin-bottom: 16px;
+}
+.cb-photo {
+    border: 3px solid var(--cb-ink);
+    background: var(--halftone) 0 0 / 6px 6px, var(--cb-light);
+    aspect-ratio: 4 / 5; overflow: hidden;
+    display: flex; align-items: flex-end; justify-content: center;
+}
+.cb-photo img { width: 125%; max-width: none; display: block;
+    filter: sepia(0.35) contrast(1.05) saturate(0.85); }
+.cb-nophoto { margin: auto; font-family: var(--font-display); text-align: center; opacity: 0.6; }
+.cb-bio {
+    border: 2.5px solid var(--cb-ink);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+}
+.cb-bio div {
+    padding: 8px 12px;
+    border-right: 1.5px solid var(--cb-ink);
+    border-bottom: 1.5px solid var(--cb-ink);
+}
+.cb-bio div:nth-child(3n) { border-right: none; }
+.cb-bio div:nth-last-child(-n+3) { border-bottom: none; }
+.cb-bio small {
+    display: block; font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85;
+}
+.cb-bio b {
+    display: block; margin-top: 3px;
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem); letter-spacing: 0.01em;
+}
 
-st.markdown(f"""
-<div style="display: flex; gap: 20px; align-items: stretch; margin-bottom: 24px;">
-    <!-- Player photo -->
-    <div style="flex: 0 0 auto; display: flex;">
-        {player_img_html}
-    </div>
-    <!-- Info cards -->
-    <div style="flex: 1; display: flex; flex-direction: column; gap: 12px;">
-        <!-- Row 1: Name and Position -->
-        <div style="display: flex; gap: 12px;">
-            <div class="stat-card" style="flex: 1; {card_style}">
-                <div style="{label_style}">Name</div>
-                <div style="{value_style}">{player_name}</div>
-            </div>
-            <div class="stat-card" style="flex: 1; {card_style}">
-                <div style="{label_style}">Position</div>
-                <div style="{value_style}">{player_pos}</div>
-            </div>
-        </div>
-        <!-- Row 2: Team (fixed small width) and Pos Rank -->
-        <div style="display: flex; gap: 12px;">
-            <div class="stat-card" style="flex: 0 0 130px; {card_style}">
-                <div style="{label_style}">Team</div>
-                {team_logo_html}
-            </div>
-            <div class="stat-card" style="flex: 1; {card_style}">
-                <div style="{label_style}">Pos. Rank (PPR)</div>
-                <div style="font-size: 1.4rem; font-weight: 700; color: var(--text);">{fantasy_rank}</div>
-            </div>
-        </div>
-    </div>
-</div>
+.cb-statwrap { overflow-x: auto; border: 2.5px solid var(--cb-ink); margin-bottom: 16px; }
+table.cb-stats {
+    width: 100%; border-collapse: collapse !important; border: none !important;
+    border-radius: 0 !important; background: transparent !important;
+    font-family: var(--font-label); font-variant-numeric: tabular-nums;
+    color: var(--cb-ink);
+}
+table.cb-stats th {
+    background: var(--cb-ink) !important; color: var(--cb-stock) !important;
+    font-size: 0.7rem !important; letter-spacing: 0.1em; font-weight: 600;
+    padding: 6px 8px; text-align: right; line-height: 1.1; vertical-align: bottom;
+    border: none !important;
+}
+table.cb-stats td {
+    padding: 5px 8px; text-align: right; font-size: 0.95rem; font-weight: 500;
+    border: none !important; border-bottom: 1px dotted rgba(74,29,18,0.5) !important;
+}
+table.cb-stats th:nth-child(-n+2), table.cb-stats td:nth-child(-n+2) { text-align: left; }
+table.cb-stats tr:nth-child(even) td { background: rgba(246,207,169,0.55); }
+table.cb-stats tr.tot td {
+    font-weight: 700; border-top: 2.5px solid var(--cb-ink) !important;
+    border-bottom: none !important; background: var(--cb-light);
+    letter-spacing: 0.04em;
+}
+
+.cb-foot { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+.cb-fact {
+    display: flex; gap: 14px; align-items: center;
+    background: var(--cb-light);
+    border: 2.5px solid var(--cb-ink);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: var(--font); font-size: 0.95rem; line-height: 1.45;
+    color: var(--cb-ink);
+}
+.cb-fact .toon {
+    flex: none; width: 150px;
+    background: var(--cb-stock);
+    border: 2px solid var(--cb-ink); border-radius: 4px;
+    padding: 2px;
+}
+.cb-fact .toon svg { display: block; width: 100%; height: auto; }
+.cb-fact .q {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    background: var(--cb-ink); color: var(--cb-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.5rem;
+    transform: rotate(-8deg);
+}
+.cb-fact .k {
+    display: block; font-family: var(--font-label); font-weight: 700;
+    font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.cb-print {
+    font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+    text-align: right; line-height: 1.5; opacity: 0.85;
+}
+@media (max-width: 680px) {
+    .cb { padding: 10px; }
+    .cb-head { grid-template-columns: auto 1fr; }
+    .cb-logo { display: none; }
+    .cb-body { grid-template-columns: 1fr; }
+    .cb-photo { max-width: 170px; }
+    .cb-bio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cb-bio div:nth-child(3n) { border-right: 1.5px solid var(--cb-ink); }
+    .cb-bio div:nth-child(2n) { border-right: none; }
+    .cb-bio div:nth-last-child(-n+3) { border-bottom: 1.5px solid var(--cb-ink); }
+    .cb-bio div:nth-last-child(-n+2) { border-bottom: none; }
+    .cb-foot { grid-template-columns: 1fr; }
+    .cb-print { text-align: left; }
+}
+</style>
 """, unsafe_allow_html=True)
 
-st.markdown("<br>", unsafe_allow_html=True)
+bio = [
+    ("Season", sel_season), ("Team", player_team), ("Position", player_pos),
+    ("Games", season_line["G"]), ("PPR Points", _fmt(round(season_line["FPTS"], 1))),
+    ("Pos. Rank", fantasy_rank),
+]
+bio_html = "".join(f"<div><small>{k}</small><b>{html.escape(str(v))}</b></div>" for k, v in bio)
 
-# ── Aggregate Stats ──────────────────────────────────────────────────────────
-st.markdown("### Season Statistics")
+# The cartoon panel: a little figure for the player's position, in his team colour
+toon_html = cartoon(cartoon_for_position(player_pos), TEAM_COLORS.get(str(player_team), "#c8322b"), 150)
 
-# Group by player to get season totals
-group_cols = [name_col_detect]
-if team_col:
-    group_cols.append(team_col)
-if pos_col:
-    group_cols.append(pos_col)
-
-# Identify stat columns available
-passing_cols = [c for c in ["passing_yards", "passing_tds", "interceptions", "attempts", "completions"] if c in player_data_all.columns]
-rushing_cols = [c for c in ["rushing_yards", "rushing_tds", "carries"] if c in player_data_all.columns]
-receiving_cols = [c for c in ["receiving_yards", "receiving_tds", "receptions", "targets"] if c in player_data_all.columns]
-
-agg_player = player_data_all[group_cols + passing_cols + rushing_cols + receiving_cols].sum()
-
-# Display stats in columns
-if passing_cols:
-    st.markdown("#### Passing")
-    col1, col2, col3 = st.columns(3)
-    try:
-        with col1:
-            st.metric("Passing Yards", f"{int(agg_player.get('passing_yards', 0)):,}")
-        with col2:
-            st.metric("Touchdowns", int(agg_player.get("passing_tds", 0)))
-        with col3:
-            st.metric("Interceptions", int(agg_player.get("interceptions", 0)))
-    except:
-        pass
-
-if rushing_cols:
-    st.markdown("#### Rushing")
-    col1, col2, col3 = st.columns(3)
-    try:
-        with col1:
-            st.metric("Rushing Yards", f"{int(agg_player.get('rushing_yards', 0)):,}")
-        with col2:
-            st.metric("Touchdowns", int(agg_player.get("rushing_tds", 0)))
-        with col3:
-            st.metric("Carries", int(agg_player.get("carries", 0)))
-    except:
-        pass
-
-if receiving_cols:
-    st.markdown("#### Receiving")
-    col1, col2, col3 = st.columns(3)
-    try:
-        with col1:
-            st.metric("Receiving Yards", f"{int(agg_player.get('receiving_yards', 0)):,}")
-        with col2:
-            st.metric("Touchdowns", int(agg_player.get("receiving_tds", 0)))
-        with col3:
-            st.metric("Receptions", int(agg_player.get("receptions", 0)))
-    except:
-        pass
-
-st.markdown("<br>", unsafe_allow_html=True)
+card_back = f"""
+<div class="cb"><div class="cb-frame">
+<div class="cb-head">
+<div class="cb-no"><small>NO.</small><b>{rank_no}</b></div>
+<div>
+<div class="cb-name">{html.escape(str(player_name))}</div>
+<div class="cb-team"><span class="pos">{html.escape(str(player_pos))}</span>{html.escape(str(team_full))}</div>
+</div>
+{logo_html}
+</div>
+<div class="cb-body">
+<div class="cb-photo">{photo_html}</div>
+<div class="cb-bio">{bio_html}</div>
+</div>
+<div class="cb-statwrap"><table class="cb-stats"><thead><tr>{head_html}</tr></thead><tbody>{body_html}</tbody></table></div>
+<div class="cb-foot">
+<div class="cb-fact"><div class="toon">{toon_html}</div><div><span class="k">★ Did you know? ★</span>{fact}</div></div>
+<div class="cb-print">Regular season · PPR scoring<br>© 2026 NFL Analytics · Printed in U.S.A.</div>
+</div>
+</div></div>
+"""
+st.markdown(card_back, unsafe_allow_html=True)
 
 # ── Player Rankings ──────────────────────────────────────────────────────────
 st.markdown("### Player Rankings (vs. Position Group)")
