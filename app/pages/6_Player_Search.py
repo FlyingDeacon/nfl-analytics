@@ -12,6 +12,7 @@ from utils.data_loader import (load_weekly, load_teams, load_headshots, get_logo
                                get_base_dir, _file_mtime, _normalize_name)
 from utils.nav import render_sidebar_nav
 from utils.art import cartoon, cartoon_for_position
+from utils.helmets import helmet_svg
 
 st.set_page_config(page_title="Player Search · NFL", page_icon="🔍", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -209,7 +210,7 @@ if player_pic and pd.notna(player_pic):
     photo_html = f'<img src="{html.escape(str(player_pic))}" alt="">'
 else:
     photo_html = '<div class="cb-nophoto">NO<br>PHOTO</div>'
-logo_html = f'<img class="cb-logo" src="{team_logo_url}" alt="">' if team_logo_url else ""
+logo_html = f'<div class="cb-logo">{helmet_svg(player_team, team_logo_url, size=110)}</div>'
 
 st.markdown("""
 <style>
@@ -266,8 +267,8 @@ st.markdown("""
     display: inline-block; background: var(--cb-ink); color: var(--cb-stock);
     padding: 1px 9px; margin-right: 8px; border-radius: 2px;
 }
-.cb-logo { width: 72px; height: 72px; object-fit: contain;
-    filter: drop-shadow(2px 2px 0 rgba(74,29,18,0.45)); }
+.cb-logo { filter: drop-shadow(3px 3px 0 rgba(74,29,18,0.4)); }
+.cb-logo svg { display: block; }
 
 .cb-body {
     display: grid; grid-template-columns: 170px 1fr;
@@ -363,8 +364,8 @@ table.cb-stats tr.tot td {
 }
 @media (max-width: 680px) {
     .cb { padding: 10px; }
-    .cb-head { grid-template-columns: auto 1fr; }
-    .cb-logo { display: none; }
+    .cb-head { grid-template-columns: auto 1fr auto; gap: 10px; }
+    .cb-logo svg { width: 72px; height: auto; }
     .cb-body { grid-template-columns: 1fr; }
     .cb-photo { max-width: 170px; }
     .cb-bio { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_teams, get_logo, get_base_dir, _file_mtime
+from utils.helmets import helmet_svg
 from utils.projection import season_projection
 from utils.nav import render_sidebar_nav
 from utils.gate import require_passcode
@@ -143,7 +144,8 @@ for i, dv in enumerate(div_order):
     html += '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.9rem;margin-bottom:18px;">'
     for place, (_, r) in enumerate(d.iterrows(), start=1):
         url = get_logo(r["team"], teams_df)
-        logo = f'<img src="{url}" width="22" style="vertical-align:middle;margin-right:6px;">' if url else ""
+        logo = (f'<span style="display:inline-block;vertical-align:middle;margin-right:8px;">'
+                f'{helmet_svg(r["team"], url, size=46)}</span>')
         lead = "font-weight:700;" if place == 1 else ""
         html += (
             f'<tr style="border-bottom:1px solid #eceef4;{lead}">'

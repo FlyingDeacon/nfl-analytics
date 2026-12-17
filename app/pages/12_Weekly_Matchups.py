@@ -6,6 +6,7 @@ import streamlit as st
 
 from utils.styles import NFL_CSS, TEAM_COLORS
 from utils.data_loader import load_teams, load_schedules, get_logo, get_base_dir, _file_mtime
+from utils.helmets import helmet_svg
 from utils.survivor import MARKET_WEIGHT
 from utils.projection import matchup_tables, input_paths
 from utils.nav import render_sidebar_nav, render_last_updated
@@ -56,6 +57,7 @@ st.markdown("""
 .mu-side { flex: 1; display: flex; flex-direction: column; align-items: center;
            gap: 5px; min-width: 0; }
 .mu-side img { width: 42px; height: 42px; object-fit: contain; }
+.mu-side svg.helmet { display: block; filter: drop-shadow(2px 3px 0 rgba(42,33,25,0.25)); }
 .mu-noimg { width: 42px; height: 42px; display: flex; align-items: center;
             justify-content: center; font-weight: 800; color: var(--muted); }
 .mu-abbr { font-size: 0.82rem; font-weight: 700; color: var(--text-sec);
@@ -120,10 +122,10 @@ def _kickoff(row) -> str:
     return " · ".join(parts) if parts else f"Week {int(row['week'])}"
 
 
-def _crest(abbr: str) -> str:
-    url = get_logo(abbr, teams_df)
-    return (f'<img src="{url}" alt="{abbr}">' if url
-            else f'<div class="mu-noimg">{abbr}</div>')
+def _crest(abbr: str, home: bool = False) -> str:
+    """The team's 80s-style helmet; the home side is mirrored so the two
+    helmets face each other across the card."""
+    return helmet_svg(abbr, get_logo(abbr, teams_df), size=78, flip=home)
 
 
 def _card(row) -> str:
@@ -145,10 +147,10 @@ def _card(row) -> str:
     else:
         foot_right = "No line yet"
 
-    def side(abbr: str, p: float, colour: str) -> str:
+    def side(abbr: str, p: float, colour: str, home: bool = False) -> str:
         # Mute the underdog so the favourite is the number the eye lands on.
         strong = p >= 0.5
-        return (f'<div class="mu-side">{_crest(abbr)}'
+        return (f'<div class="mu-side">{_crest(abbr, home)}'
                 f'<div class="mu-abbr">{abbr}</div>'
                 f'<div class="mu-pct" style="color:{colour if strong else "var(--muted)"};'
                 f'opacity:{1 if strong else 0.75};">{p:.0%}</div></div>')
@@ -158,7 +160,7 @@ def _card(row) -> str:
         f'<div class="mu-head"><span class="mu-kick">{_kickoff(row)}</span>'
         f'<span class="mu-badge" style="background:{colour};">{label}</span></div>'
         f'<div class="mu-teams">{side(away, p_away, c_away)}'
-        f'<span class="mu-at">@</span>{side(home, p_home, c_home)}</div>'
+        f'<span class="mu-at">@</span>{side(home, p_home, c_home, home=True)}</div>'
         f'<div class="mu-bar">'
         f'<div style="width:{p_away:.4%};background:{c_away};"></div>'
         f'<div style="width:{p_home:.4%};background:{c_home};"></div></div>'
