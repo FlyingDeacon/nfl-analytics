@@ -24,6 +24,21 @@ def _play_epa(df: pd.DataFrame) -> pd.Series:
     return df["passing_epa"].fillna(0) + df["rushing_epa"].fillna(0)
 
 
+def _defense_allowed(w: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    """EPA each defense allowed per (week, team), and its season rank.
+
+    Allowed = everything the opponent's players produced on passes and runs.
+    Rank 1 = fewest EPA allowed per game, over all of the team's games.
+    """
+    epa = _play_epa(w)
+    allowed = (w.assign(epa=epa)
+                 .groupby(["week", "opponent_team"], as_index=False)["epa"].sum()
+                 .rename(columns={"opponent_team": "team", "epa": "def_epa_allowed"}))
+    def_season = allowed.groupby("team")["def_epa_allowed"].mean()
+    def_rank = def_season.rank(method="min").astype(int).rename("def_rank")
+    return allowed, def_rank
+
+
 def qb_epa_vs_defense(weekly: pd.DataFrame, season: int,
                       season_type: str = "REG") -> pd.DataFrame:
     """One row per (QB, team) with per-game QB EPA, defense EPA allowed and net."""
@@ -31,14 +46,7 @@ def qb_epa_vs_defense(weekly: pd.DataFrame, season: int,
     if w.empty:
         return pd.DataFrame()
     w["epa"] = _play_epa(w)
-
-    # EPA each defense allowed, per game: everything the opponent's players produced.
-    allowed = (w.groupby(["week", "opponent_team"], as_index=False)["epa"].sum()
-                 .rename(columns={"opponent_team": "team", "epa": "def_epa_allowed"}))
-
-    # Season-long defensive rank (1 = fewest EPA allowed per game), over all games.
-    def_season = allowed.groupby("team")["def_epa_allowed"].mean()
-    def_rank = def_season.rank(method="min").astype(int).rename("def_rank")
+    allowed, def_rank = _defense_allowed(w)
 
     # Starters: the QB with the most dropbacks for his team that week.
     qb = w[w["position"] == "QB"].copy()
@@ -63,7 +71,8 @@ def qb_epa_vs_defense(weekly: pd.DataFrame, season: int,
 
 
 def rb_epa(weekly: pd.DataFrame, season: int, season_type: str = "REG") -> pd.DataFrame:
-    """One row per (RB, team) with rushing, receiving and total EPA per game.
+    """One row per (RB, team): rushing, receiving and total EPA per game, plus
+    his defense's EPA allowed in the same games and the net, as for QBs.
 
     A game counts if the back had at least one carry or target in it, so a
     healthy scratch or a special-teams-only week doesn't dilute his per-game
@@ -71,24 +80,31 @@ def rb_epa(weekly: pd.DataFrame, season: int, season_type: str = "REG") -> pd.Da
     expected points); receiving is where most backs make it back, which is why
     the two are kept apart.
     """
-    w = weekly[(weekly["season"] == season) & (weekly["season_type"] == season_type)
-               & (weekly["position"] == "RB")].copy()
+    season_rows = weekly[(weekly["season"] == season)
+                         & (weekly["season_type"] == season_type)]
+    w = season_rows[season_rows["position"] == "RB"].copy()
     if w.empty:
         return pd.DataFrame()
+    allowed, def_rank = _defense_allowed(season_rows)
     w["carries"] = w["carries"].fillna(0)
     w["targets"] = w["targets"].fillna(0)
     w = w[(w["carries"] + w["targets"]) > 0]
     w["rush_epa"] = w["rushing_epa"].fillna(0)
     w["rec_epa"] = w["receiving_epa"].fillna(0)
+    w = (w.rename(columns={"recent_team": "team"})
+           .merge(allowed, on=["week", "team"], how="left"))
 
-    out = (w.rename(columns={"recent_team": "team"})
-             .groupby(["player_id", "player_display_name", "team"], as_index=False)
+    out = (w.groupby(["player_id", "player_display_name", "team"], as_index=False)
              .agg(games=("week", "count"), carries=("carries", "sum"),
                   targets=("targets", "sum"), rush_epa=("rush_epa", "sum"),
-                  rec_epa=("rec_epa", "sum")))
+                  rec_epa=("rec_epa", "sum"),
+                  def_epa_allowed=("def_epa_allowed", "sum")))
     out["epa"] = out["rush_epa"] + out["rec_epa"]
     out["rush_epa_pg"] = out["rush_epa"] / out["games"]
     out["rec_epa_pg"] = out["rec_epa"] / out["games"]
     out["epa_pg"] = out["epa"] / out["games"]
     out["epa_per_touch"] = out["epa"] / (out["carries"] + out["targets"])
+    out["def_epa_pg"] = out["def_epa_allowed"] / out["games"]
+    out["net_pg"] = out["epa_pg"] - out["def_epa_pg"]
+    out = out.merge(def_rank, left_on="team", right_index=True, how="left")
     return out
