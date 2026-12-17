@@ -199,20 +199,29 @@ st.dataframe(
 # ── EPA per game: QBs (vs. their defense) and RBs (rushing vs. receiving) ───
 def _epa_section() -> None:
     import plotly.graph_objects as go
-    from utils.qb_epa import qb_epa_vs_defense, rb_epa
+    from utils.qb_epa import qb_epa_vs_defense, skill_epa
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # Each view is plain (one bar) or a split: a second component stacked on
     # (or hung under) the main bar, with a ◆ at the sum. "def" splits against
-    # the player's own defense; "rr" splits an RB into rushing and receiving.
+    # the player's own defense; "rr" splits an RB into rushing and receiving
+    # (WRs and TEs get no such split: their rushing is a few gadget plays).
     VIEWS = {"QB": {"QB EPA": "plain", "QB EPA vs defense": "def"},
              "RB": {"RB EPA": "plain", "Rushing vs receiving": "rr",
-                    "RB EPA vs defense": "def"}}
-    VIEW_DEFAULT = {"QB": "QB EPA vs defense", "RB": "RB EPA"}
+                    "RB EPA vs defense": "def"},
+             "WR": {"WR EPA": "plain", "WR EPA vs defense": "def"},
+             "TE": {"TE EPA": "plain", "TE EPA vs defense": "def"}}
+    VIEW_DEFAULT = {"QB": "QB EPA vs defense", "RB": "RB EPA",
+                    "WR": "WR EPA", "TE": "TE EPA"}
+    # Volume floor per game played that keeps each chart to real starters:
+    # (column, label, per-game default).
+    MIN_VOLUME = {"RB": ("carries", "Minimum carries", 7),
+                  "WR": ("targets", "Minimum targets", 5),
+                  "TE": ("targets", "Minimum targets", 3.5)}
     # segmented_control can be deselected (returns None), so each falls back.
-    pos_default = "RB" if stat_type == "Rushing" else "QB"
-    cp, cv = st.columns([1, 6])
+    pos_default = {"Rushing": "RB", "Receiving": "WR"}.get(stat_type, "QB")
+    cp, cv = st.columns([1.6, 5])
     with cp:
         pos = st.segmented_control(
             "Position", list(VIEWS), default=pos_default,
@@ -230,7 +239,8 @@ def _epa_section() -> None:
     st.markdown(f"#### {sel_season} {pos} EPA" + {
         "plain": " per game", "def": " — and what his defense gave back",
         "rr": " — rushing vs. receiving"}[mode])
-    base = qb_epa_vs_defense(weekly, sel_season) if pos == "QB" else rb_epa(weekly, sel_season)
+    base = (qb_epa_vs_defense(weekly, sel_season) if pos == "QB"
+            else skill_epa(weekly, sel_season, pos))
     if base.empty:
         st.info("No regular-season games for this season yet.")
         return
@@ -250,18 +260,18 @@ def _epa_section() -> None:
                             key=f"ps_qb_sort_{_v}") == "Net effect":
                     sort_col = "net_pg"
     else:
-        max_car = int(base["carries"].max())
+        vol_col, vol_label, per_game = MIN_VOLUME[pos]
+        max_vol = int(base[vol_col].max())
         with c1:
-            # ~7 carries a game over the season so far keeps it to real backs.
-            min_car = st.slider("Minimum carries", 1, max_car,
-                                min(max_car, max(1, round(base["games"].max() * 7))),
-                                key=f"ps_rb_min_car_{_v}")
-        d = base[base["carries"] >= min_car].copy()
+            min_vol = st.slider(vol_label, 1, max_vol,
+                                min(max_vol, max(1, round(base["games"].max() * per_game))),
+                                key=f"ps_{pos.lower()}_min_vol_{_v}")
+        d = base[base[vol_col] >= min_vol].copy()
         sort_col = "epa_pg"
         if mode == "def":
             with c2:
-                if st.radio("Rank by", ["RB EPA", "Net effect"], horizontal=True,
-                            key=f"ps_rb_def_sort_{_v}") == "Net effect":
+                if st.radio("Rank by", [f"{pos} EPA", "Net effect"], horizontal=True,
+                            key=f"ps_{pos.lower()}_def_sort_{_v}") == "Net effect":
                     sort_col = "net_pg"
         elif mode == "rr":
             with c2:
@@ -318,12 +328,19 @@ def _epa_section() -> None:
     else:
         custom = d[["player_display_name", "team", "games", "carries", "targets",
                     "epa_pg", "epa_per_touch", "rush_epa_pg", "rec_epa_pg", "rank",
-                    "def_epa_pg", "def_rank", "net_pg"]].to_numpy()
+                    "def_epa_pg", "def_rank", "net_pg", "receptions"]].to_numpy()
         hover = ("<b>#%{customdata[9]} %{customdata[0]}</b> · %{customdata[1]}"
-                 " · %{customdata[2]} games<br>"
-                 "%{customdata[3]:.0f} carries · %{customdata[4]:.0f} targets<br>"
-                 "RB EPA: <b>%{customdata[5]:+.1f}</b>/game (%{customdata[6]:+.3f}/touch)<br>"
-                 "Rushing %{customdata[7]:+.1f} · Receiving %{customdata[8]:+.1f} per game")
+                 " · %{customdata[2]} games<br>")
+        if pos == "RB":
+            hover += ("%{customdata[3]:.0f} carries · %{customdata[4]:.0f} targets<br>"
+                      "RB EPA: <b>%{customdata[5]:+.1f}</b>/game"
+                      " (%{customdata[6]:+.3f}/touch)<br>"
+                      "Rushing %{customdata[7]:+.1f} · Receiving %{customdata[8]:+.1f} per game")
+        else:
+            hover += (f"%{{customdata[4]:.0f}} targets · %{{customdata[13]:.0f}} catches<br>"
+                      f"{pos} EPA: <b>%{{customdata[5]:+.1f}}</b>/game"
+                      " (%{customdata[6]:+.3f}/touch)<br>"
+                      "Receiving %{customdata[8]:+.1f} · Rushing %{customdata[7]:+.1f} per game")
         def_hover = def_hover.replace("[D]", "[10]").replace("[R]", "[11]").replace("[N]", "[12]")
         if mode == "rr":
             main, main_name = d["rush_epa_pg"], "Rushing EPA / game"
@@ -336,10 +353,11 @@ def _epa_section() -> None:
             neg_name = pos_name = "Receiving EPA / game"
             neg_marker = pos_marker = rec_marker
         else:
-            main, main_name = d["epa_pg"], "RB EPA / game"
-        label = {"epa_pg": "RB EPA", "rush_epa_pg": "rushing EPA",
+            main, main_name = d["epa_pg"], f"{pos} EPA / game"
+        label = {"epa_pg": f"{pos} EPA", "rush_epa_pg": "rushing EPA",
                  "rec_epa_pg": "receiving EPA", "net_pg": "net effect"}[sort_col]
-        title = f"Ranked by {label} per game" + ("" if split else " (rushing + receiving)")
+        what = " (rushing + receiving)" if pos == "RB" else " (receiving + rushing)"
+        title = f"Ranked by {label} per game" + ("" if split else what)
 
     if mode == "def":
         hover += def_hover
@@ -449,6 +467,25 @@ def _epa_section() -> None:
             "predicted. Hover for EPA per dropback. Switch to **QB EPA vs defense** to see "
             "what his defense gave back in the same games."
         )
+    elif pos in ("WR", "TE") and mode == "def":
+        st.caption(
+            "Regular season, per game played (at least one target or carry). **Bars above "
+            f"the line** are the {pos}'s own receiving + rushing EPA. **Grey bars below** are "
+            "the EPA opposing offenses produced against his defense in those same games; "
+            "where a defense held offenses under zero, its hatched bar stacks on top instead. "
+            f"The **◆** is the net: {pos} EPA minus what his defense allowed. A pass catcher's "
+            "own EPA is small next to a defense's, so the net leans on the defense; rank by "
+            f"**{pos} EPA** to see the players themselves in order."
+        )
+    elif pos in ("WR", "TE"):
+        st.caption(
+            "Regular season, per game played (at least one target or carry). Each bar is "
+            f"the {pos}'s receiving EPA plus the odd carry: the expected points his targets "
+            "added over what the down, distance and field position predicted. Targets that "
+            "fall incomplete or are intercepted count against him, so volume alone doesn't "
+            f"carry a {pos} up this chart. Switch to **{pos} EPA vs defense** to see what his "
+            "defense gave back in the same games."
+        )
     elif mode == "def":
         st.caption(
             "Regular season, per game the back played (at least one carry or target). "
@@ -480,25 +517,29 @@ def _epa_section() -> None:
     if pos == "QB":
         cols = (["rank", "player_display_name", "team", "starts", "qb_epa_pg", "qb_epa_per_db"]
                 + (["def_epa_pg", "def_rank", "net_pg"] if split else []))
-    else:
+    elif pos == "RB":
         cols = (["rank", "player_display_name", "team", "games", "carries", "targets",
                  "epa_pg", "epa_per_touch", "rush_epa_pg", "rec_epa_pg"]
+                + (["def_epa_pg", "def_rank", "net_pg"] if mode == "def" else []))
+    else:
+        cols = (["rank", "player_display_name", "team", "games", "targets", "receptions",
+                 "epa_pg", "epa_per_touch", "rec_epa_pg", "rush_epa_pg"]
                 + (["def_epa_pg", "def_rank", "net_pg"] if mode == "def" else []))
     with st.expander(f"{pos} EPA table"):
         st.dataframe(
             d[cols].rename(columns={
                 "rank": "Rank", "player_display_name": pos, "team": "Team",
                 "starts": "Starts", "games": "Games", "carries": "Carries",
-                "targets": "Targets", "qb_epa_pg": "QB EPA/g",
+                "targets": "Targets", "receptions": "Catches", "qb_epa_pg": "QB EPA/g",
                 "qb_epa_per_db": "EPA/dropback", "def_epa_pg": "Def EPA allowed/g",
-                "def_rank": "Def rank", "net_pg": "Net/g", "epa_pg": "RB EPA/g",
+                "def_rank": "Def rank", "net_pg": "Net/g", "epa_pg": f"{pos} EPA/g",
                 "epa_per_touch": "EPA/touch", "rush_epa_pg": "Rush EPA/g",
                 "rec_epa_pg": "Rec EPA/g"}).round({
                 "QB EPA/g": 2, "EPA/dropback": 3, "Def EPA allowed/g": 2, "Net/g": 2,
-                "RB EPA/g": 2, "EPA/touch": 3, "Rush EPA/g": 2, "Rec EPA/g": 2}),
+                f"{pos} EPA/g": 2, "EPA/touch": 3, "Rush EPA/g": 2, "Rec EPA/g": 2}),
             hide_index=True, use_container_width=True,
         )
 
 
-if stat_type in ("Passing", "Rushing"):
+if stat_type in ("Passing", "Rushing", "Receiving"):
     _epa_section()
