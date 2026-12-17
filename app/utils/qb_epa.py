@@ -1,6 +1,6 @@
-"""QB EPA against the EPA his own defense gave back, in the same games.
+"""EPA per game for the Player Stats charts: QBs (against their defense) and RBs.
 
-Both sides come out of weekly.csv, so they share one unit — expected points:
+For QBs, both sides come out of weekly.csv, so they share one unit — expected points:
 
   * QB side: the starter's passing_epa + rushing_epa in the games he started.
   * Defense side: passing_epa + rushing_epa produced by every opposing player
@@ -59,4 +59,36 @@ def qb_epa_vs_defense(weekly: pd.DataFrame, season: int,
     out["def_epa_pg"] = out["def_epa_allowed"] / out["starts"]
     out["net_pg"] = out["qb_epa_pg"] - out["def_epa_pg"]
     out = out.merge(def_rank, left_on="team", right_index=True, how="left")
+    return out
+
+
+def rb_epa(weekly: pd.DataFrame, season: int, season_type: str = "REG") -> pd.DataFrame:
+    """One row per (RB, team) with rushing, receiving and total EPA per game.
+
+    A game counts if the back had at least one carry or target in it, so a
+    healthy scratch or a special-teams-only week doesn't dilute his per-game
+    number. Rushing EPA is usually negative league-wide (an average run loses
+    expected points); receiving is where most backs make it back, which is why
+    the two are kept apart.
+    """
+    w = weekly[(weekly["season"] == season) & (weekly["season_type"] == season_type)
+               & (weekly["position"] == "RB")].copy()
+    if w.empty:
+        return pd.DataFrame()
+    w["carries"] = w["carries"].fillna(0)
+    w["targets"] = w["targets"].fillna(0)
+    w = w[(w["carries"] + w["targets"]) > 0]
+    w["rush_epa"] = w["rushing_epa"].fillna(0)
+    w["rec_epa"] = w["receiving_epa"].fillna(0)
+
+    out = (w.rename(columns={"recent_team": "team"})
+             .groupby(["player_id", "player_display_name", "team"], as_index=False)
+             .agg(games=("week", "count"), carries=("carries", "sum"),
+                  targets=("targets", "sum"), rush_epa=("rush_epa", "sum"),
+                  rec_epa=("rec_epa", "sum")))
+    out["epa"] = out["rush_epa"] + out["rec_epa"]
+    out["rush_epa_pg"] = out["rush_epa"] / out["games"]
+    out["rec_epa_pg"] = out["rec_epa"] / out["games"]
+    out["epa_pg"] = out["epa"] / out["games"]
+    out["epa_per_touch"] = out["epa"] / (out["carries"] + out["targets"])
     return out
