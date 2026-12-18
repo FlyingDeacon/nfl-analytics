@@ -515,12 +515,25 @@ label.flipcard { display: block; cursor: pointer; perspective: 2200px; }
 label.flipcard > input { position: absolute; opacity: 0; pointer-events: none; }
 /* minmax(0, 1fr): without it the cell grows to the wide stat table and the
    card runs off a phone screen; the table scrolls inside the card instead */
-.flip-inner { display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d;
+.flip-inner { display: grid; grid-template-columns: minmax(0, 1fr);
+    -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
     transition: transform 0.9s cubic-bezier(.3,.1,.2,1); }
-.flip-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flip-face.front { transform: rotateY(180deg); }
+.flip-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    transform: rotateY(0deg) translateZ(1px); }
+.flip-face.front { transform: rotateY(180deg) translateZ(1px); }
 label.flipcard > input:checked + .flip-inner { transform: rotateY(180deg); }
-label.flipcard:hover .cb, label.flipcard:hover .cfx { translate: -2px -2px; }
+/* Phone browsers (Safari above all) don't always honor backface-visibility: a
+   scrolling stat table or a transformed child on a face gets painted through it,
+   so both sides show. Backstop: each face hides itself at the flip's midpoint,
+   when the card is edge-on, so only one side is ever drawn. The 0.27s delay is
+   where the eased 0.9s turn passes 90 degrees. */
+.flip-face { transition: visibility 0s linear 0.27s; }
+.flip-face.front, label.flipcard > input:checked + .flip-inner > .flip-face.back { visibility: hidden; }
+label.flipcard > input:checked + .flip-inner > .flip-face.front { visibility: visible; }
+/* A tap leaves :hover stuck on touch screens; only nudge the card for a mouse */
+@media (hover: hover) {
+    label.flipcard:hover .cb, label.flipcard:hover .cfx { translate: -2px -2px; }
+}
 @media (max-width: 680px) { .cfx { box-shadow: 5px 5px 0 var(--ink); } }
 </style>""", unsafe_allow_html=True)
     st.markdown(
