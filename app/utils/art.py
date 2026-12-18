@@ -144,6 +144,7 @@ PAGE_ICONS = {
     "Board_Report_Card": "report", "Fantasy_Football_League": "crown",
     "Player_Search": "card", "Weekly_Matchups": "scoreboard", "Chopped_Survivor": "axe",
     "Team_Profile": "helmet", "Fantasy_Predictions": "projections",
+    "Current_Standings": "trophy",
 }
 
 

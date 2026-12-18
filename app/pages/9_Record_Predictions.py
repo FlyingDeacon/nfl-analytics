@@ -8,11 +8,13 @@ import streamlit as st
 import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
-from utils.data_loader import load_teams, get_logo, get_base_dir, _file_mtime
+from utils.data_loader import load_teams, load_schedules, get_logo, get_base_dir, _file_mtime
 from utils.helmets import helmet_img
 from utils.projection import season_projection
 from utils.nav import render_sidebar_nav
 from utils.gate import require_passcode
+from utils.bracket import render_bracket, flip_css, seed_conferences, postseason_results
+from utils.record_model import HOME_ADV, GAME_SD
 
 st.set_page_config(page_title="Season Projections · NFL", page_icon="🔮", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -63,102 +65,143 @@ def _rec(w):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# LEAGUE PROJECTIONS TABLE
+# FLIP: projections tables ↔ projected playoff bracket
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 🏆 League Projections")
+def _toggle_bracket():
+    st.session_state["rp_bracket"] = not st.session_state.get("rp_bracket", False)
 
-conf_opt = st.radio("Conference", ["All", "AFC", "NFC"], horizontal=True, key="rp_conf")
-league = table if conf_opt == "All" else table[table["conference"] == conf_opt]
-league = league.reset_index(drop=True)
 
-disp = pd.DataFrame({
-    "Logo": [get_logo(t, teams_df) for t in league["team"]],
-    "Team": league["team"],
-    "Division": league["division"],
-    "Proj Record": [_rec(w) for w in league["proj_wins"]],
-    "Proj Wins": league["proj_wins"].round(1),
-    "Proj Off PPG": league["proj_off_ppg"].round(1),
-    "Off Δ vs '25": league["off_change"].round(1),
-    "Proj Def PPG": league["proj_def_ppg"].round(1),
-    "Def Δ vs '25": league["def_change"].round(1),
-    "Power": league["power"].round(1),
-    **({"Δ Power": (league["power"] - league["preseason_power"]).round(1)}
-       if "preseason_power" in league.columns else {}),
-    "Make Playoffs": league["playoff_pct"].round(0),
-    "Win Division": league["div_title_pct"].round(0),
-    "Proj Finish": league["exp_finish"].round(2),
-})
-st.dataframe(
-    disp,
-    hide_index=True,
-    use_container_width=True,
-    column_config={
-        "Logo": st.column_config.ImageColumn("", width="small"),
-        "Proj Wins": st.column_config.NumberColumn("Proj Wins", format="%.1f"),
-        "Proj Off PPG": st.column_config.NumberColumn("Proj Off PPG", format="%.1f",
-                    help="Offense projected from the 2026 roster (calibrated to 2025)"),
-        "Off Δ vs '25": st.column_config.NumberColumn("Off Δ vs '25", format="%+.1f",
-                    help="Predicted offensive PPG shift from offseason roster changes"),
-        "Proj Def PPG": st.column_config.NumberColumn("Proj Def PPG", format="%.1f",
-                    help="Projected points allowed per game (2025 results adjusted for roster turnover; lower = better)"),
-        "Def Δ vs '25": st.column_config.NumberColumn("Def Δ vs '25", format="%+.1f",
-                    help="Points-allowed shift from defensive roster changes (negative = improved defense)"),
-        "Power": st.column_config.NumberColumn("Power", format="%+.1f",
-                    help="Projected point margin vs a league-average team"),
-        "Δ Power": st.column_config.NumberColumn("Δ Power", format="%+.1f",
-                    help="How far 2026 results have moved this team off its "
-                         "preseason rating, opponent-adjusted"),
-        "Make Playoffs": st.column_config.NumberColumn("Playoffs %", format="%d%%"),
-        "Win Division": st.column_config.NumberColumn("Div Title %", format="%d%%"),
-        "Proj Finish": st.column_config.NumberColumn("Avg Div Finish", format="%.2f",
-                    help="Average finishing place within the division across simulations"),
-    },
-)
-_anchor = (f"power blended {int(_market.get('weight', 0)*100)}% to market win totals · "
-           if _market.get("used") else "")
-_inseason = table.attrs.get("inseason", {})
-_season_note = (
-    f"{int(_inseason['games'])} games played carry "
-    f"{_inseason['weight']:.0%} of the rating · "
-    if _inseason.get("games") else "")
-st.caption(
-    f"Sorted by projected wins · 20,000 simulated seasons · {_anchor}"
-    f"{_season_note}"
-    f"model rating = 2025 points scored & allowed, regressed toward the mean and "
-    f"adjusted for offseason roster turnover"
-)
-st.markdown("---")
+_show_bracket = st.session_state.get("rp_bracket", False)
+_, _flip = st.columns([2, 1])
+_flip.button("📋 Flip back to projections" if _show_bracket else "🏆 Flip to projected bracket",
+             key="rp_flip", on_click=_toggle_bracket, use_container_width=True, type="primary")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PROJECTED DIVISION STANDINGS
-# ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 📋 Projected Division Standings")
+if _show_bracket:
+    from math import erf, sqrt
 
-div_order = ["AFC East", "AFC North", "AFC South", "AFC West",
-             "NFC East", "NFC North", "NFC South", "NFC West"]
-grid = st.columns(2)
-for i, dv in enumerate(div_order):
-    d = table[table["division"] == dv].sort_values("proj_wins", ascending=False).reset_index(drop=True)
-    if d.empty:
-        continue
-    html = f'<div style="margin-bottom:6px;"><b style="color:#4a4e69;">{dv}</b></div>'
-    html += '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.9rem;margin-bottom:18px;">'
-    for place, (_, r) in enumerate(d.iterrows(), start=1):
-        logo = (f'<span style="display:inline-block;vertical-align:middle;margin-right:8px;">'
-                f'{helmet_img(r["team"], size=50)}</span>')
-        lead = "font-weight:700;" if place == 1 else ""
-        html += (
-            f'<tr style="border-bottom:1px solid #eceef4;{lead}">'
-            f'<td style="padding:6px 4px;color:#8b8fa8;width:28px;">{ORD[place]}</td>'
-            f'<td style="padding:6px 4px;">{logo}{r["team"]}</td>'
-            f'<td style="padding:6px 4px;text-align:right;">{_rec(r["proj_wins"])}</td>'
-            f'<td style="padding:6px 4px;text-align:right;color:#4f46e5;">{r["playoff_pct"]:.0f}% PO</td>'
-            f'</tr>'
+    _power = dict(zip(table["team"], table["power"]))
+
+    def _p_home(home, away, neutral):
+        """The model's game odds: P(home wins) from the power gap."""
+        margin = _power[home] - _power[away] + (0 if neutral else HOME_ADV)
+        return 0.5 * (1 + erf(margin / (GAME_SD * sqrt(2))))
+
+    _sched = load_schedules()
+    _season = int(_sched.loc[_sched["game_type"] == "REG", "season"].max())
+    st.markdown(render_bracket(
+        seed_conferences(table, ["proj_wins", "power"]), _season,
+        notes={t: _rec(w) for t, w in zip(table["team"], table["proj_wins"])},
+        results=postseason_results(_sched, _season),
+        predict=_p_home,
+        caption=("Records are projected 17-game records. Seeds come from projected "
+                 "wins: division leaders 1–4, then the three best records as wild "
+                 "cards. Each game goes to the model's favourite (power rating plus "
+                 "home field; the Super Bowl is neutral), and the red percentage is "
+                 "each side's chance to win that game. Real playoff "
+                 "results replace the forecast once they are played.")),
+        unsafe_allow_html=True)
+    st.markdown("---")
+else:
+    st.markdown(flip_css("rp_front"), unsafe_allow_html=True)
+    _front = st.container(key="rp_front")
+    with _front:
+        # ══════════════════════════════════════════════════════════════════════════════
+        # LEAGUE PROJECTIONS TABLE
+        # ══════════════════════════════════════════════════════════════════════════════
+        st.markdown("### 🏆 League Projections")
+
+        conf_opt = st.radio("Conference", ["All", "AFC", "NFC"], horizontal=True, key="rp_conf")
+        league = table if conf_opt == "All" else table[table["conference"] == conf_opt]
+        league = league.reset_index(drop=True)
+
+        disp = pd.DataFrame({
+            "Logo": [get_logo(t, teams_df) for t in league["team"]],
+            "Team": league["team"],
+            "Division": league["division"],
+            "Proj Record": [_rec(w) for w in league["proj_wins"]],
+            "Proj Wins": league["proj_wins"].round(1),
+            "Proj Off PPG": league["proj_off_ppg"].round(1),
+            "Off Δ vs '25": league["off_change"].round(1),
+            "Proj Def PPG": league["proj_def_ppg"].round(1),
+            "Def Δ vs '25": league["def_change"].round(1),
+            "Power": league["power"].round(1),
+            **({"Δ Power": (league["power"] - league["preseason_power"]).round(1)}
+               if "preseason_power" in league.columns else {}),
+            "Make Playoffs": league["playoff_pct"].round(0),
+            "Win Division": league["div_title_pct"].round(0),
+            "Proj Finish": league["exp_finish"].round(2),
+        })
+        st.dataframe(
+            disp,
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "Logo": st.column_config.ImageColumn("", width="small"),
+                "Proj Wins": st.column_config.NumberColumn("Proj Wins", format="%.1f"),
+                "Proj Off PPG": st.column_config.NumberColumn("Proj Off PPG", format="%.1f",
+                            help="Offense projected from the 2026 roster (calibrated to 2025)"),
+                "Off Δ vs '25": st.column_config.NumberColumn("Off Δ vs '25", format="%+.1f",
+                            help="Predicted offensive PPG shift from offseason roster changes"),
+                "Proj Def PPG": st.column_config.NumberColumn("Proj Def PPG", format="%.1f",
+                            help="Projected points allowed per game (2025 results adjusted for roster turnover; lower = better)"),
+                "Def Δ vs '25": st.column_config.NumberColumn("Def Δ vs '25", format="%+.1f",
+                            help="Points-allowed shift from defensive roster changes (negative = improved defense)"),
+                "Power": st.column_config.NumberColumn("Power", format="%+.1f",
+                            help="Projected point margin vs a league-average team"),
+                "Δ Power": st.column_config.NumberColumn("Δ Power", format="%+.1f",
+                            help="How far 2026 results have moved this team off its "
+                                 "preseason rating, opponent-adjusted"),
+                "Make Playoffs": st.column_config.NumberColumn("Playoffs %", format="%d%%"),
+                "Win Division": st.column_config.NumberColumn("Div Title %", format="%d%%"),
+                "Proj Finish": st.column_config.NumberColumn("Avg Div Finish", format="%.2f",
+                            help="Average finishing place within the division across simulations"),
+            },
         )
-    html += "</table>"
-    grid[i % 2].markdown(html, unsafe_allow_html=True)
+        _anchor = (f"power blended {int(_market.get('weight', 0)*100)}% to market win totals · "
+                   if _market.get("used") else "")
+        _inseason = table.attrs.get("inseason", {})
+        _season_note = (
+            f"{int(_inseason['games'])} games played carry "
+            f"{_inseason['weight']:.0%} of the rating · "
+            if _inseason.get("games") else "")
+        st.caption(
+            f"Sorted by projected wins · 20,000 simulated seasons · {_anchor}"
+            f"{_season_note}"
+            f"model rating = 2025 points scored & allowed, regressed toward the mean and "
+            f"adjusted for offseason roster turnover"
+        )
+        st.markdown("---")
 
-st.markdown("---")
+        # ══════════════════════════════════════════════════════════════════════════════
+        # PROJECTED DIVISION STANDINGS
+        # ══════════════════════════════════════════════════════════════════════════════
+        st.markdown("### 📋 Projected Division Standings")
+
+        div_order = ["AFC East", "AFC North", "AFC South", "AFC West",
+                     "NFC East", "NFC North", "NFC South", "NFC West"]
+        grid = st.columns(2)
+        for i, dv in enumerate(div_order):
+            d = table[table["division"] == dv].sort_values("proj_wins", ascending=False).reset_index(drop=True)
+            if d.empty:
+                continue
+            html = f'<div style="margin-bottom:6px;"><b style="color:#4a4e69;">{dv}</b></div>'
+            html += '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.9rem;margin-bottom:18px;">'
+            for place, (_, r) in enumerate(d.iterrows(), start=1):
+                logo = (f'<span style="display:inline-block;vertical-align:middle;margin-right:8px;">'
+                        f'{helmet_img(r["team"], size=50)}</span>')
+                lead = "font-weight:700;" if place == 1 else ""
+                html += (
+                    f'<tr style="border-bottom:1px solid #eceef4;{lead}">'
+                    f'<td style="padding:6px 4px;color:#8b8fa8;width:28px;">{ORD[place]}</td>'
+                    f'<td style="padding:6px 4px;">{logo}{r["team"]}</td>'
+                    f'<td style="padding:6px 4px;text-align:right;">{_rec(r["proj_wins"])}</td>'
+                    f'<td style="padding:6px 4px;text-align:right;color:#4f46e5;">{r["playoff_pct"]:.0f}% PO</td>'
+                    f'</tr>'
+                )
+            html += "</table>"
+            grid[i % 2].markdown(html, unsafe_allow_html=True)
+
+        st.markdown("---")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TEAM FOCUS
