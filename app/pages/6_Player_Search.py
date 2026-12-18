@@ -482,6 +482,11 @@ CARD_PHOTOS = {
     "Jalen Coker": dict(rel="photos/jalen_coker.jpg", pos="center top"),
     "Brycen Tremayne": dict(rel="photos/brycen_tremayne.jpg", pos="center top"),
     "Chuba Hubbard": dict(rel="photos/chuba_hubbard.jpg", pos="center top"),
+    "Jahmyr Gibbs": dict(rel="photos/jahmyr_gibbs.jpg", pos="center top"),
+    "Sam LaPorta": dict(rel="photos/sam_laporta.jpg", pos="center top"),
+    "Amon-Ra St. Brown": dict(rel="photos/amon_ra_st_brown.jpg", pos="center top"),
+    "Jameson Williams": dict(rel="photos/jameson_williams.jpg", pos="center top"),
+    "Isaac TeSlaa": dict(rel="photos/isaac_teslaa.jpg", pos="center top"),
 }
 _credits_csv = get_base_dir() / "app" / "static" / "photos" / "credits.csv"
 _credit = None
