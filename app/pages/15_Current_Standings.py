@@ -222,7 +222,7 @@ with st.container(key="cs_front"):
         d = table[table["division"] == dv].sort_values("div_place").reset_index(drop=True)
         if d.empty:
             continue
-        html = f'<div style="margin-bottom:6px;"><b style="color:#4a4e69;">{dv}</b></div>'
+        html = f'<div style="margin-bottom:6px;font-family:var(--font-label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);">{dv}</div>'
         html += '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.9rem;margin-bottom:18px;">'
         for place, (_, r) in enumerate(d.iterrows(), start=1):
             logo = (f'<span style="display:inline-block;vertical-align:middle;margin-right:8px;">'
@@ -232,11 +232,11 @@ with st.container(key="cs_front"):
             seed = (f'<span style="color:#c8322b;font-weight:700;">#{int(r["seed"])} seed</span>'
                     if pd.notna(r["seed"]) else "")
             html += (
-                f'<tr style="border-bottom:1px solid #eceef4;{lead}">'
-                f'<td style="padding:6px 4px;color:#8b8fa8;width:28px;">{ORD[place]}</td>'
+                f'<tr style="border-bottom:1.5px dashed #b9a57e;{lead}">'
+                f'<td style="padding:6px 4px;color:var(--muted);width:28px;">{ORD[place]}</td>'
                 f'<td style="padding:6px 4px;">{logo}{r["team"]}</td>'
                 f'<td style="padding:6px 4px;text-align:right;">{_record(r)}</td>'
-                f'<td style="padding:6px 4px;text-align:right;color:#8b8fa8;">{gb}</td>'
+                f'<td style="padding:6px 4px;text-align:right;color:var(--muted);">{gb}</td>'
                 f'<td style="padding:6px 4px;text-align:right;width:80px;">{seed}</td>'
                 f'</tr>'
             )

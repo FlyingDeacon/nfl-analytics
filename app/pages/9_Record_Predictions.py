@@ -26,8 +26,29 @@ st.markdown(NFL_CSS, unsafe_allow_html=True)
 render_sidebar_nav(current_page="9_Record_Predictions")
 require_passcode("2026 Season Projections")
 
-if st.button("← Back to Team Ratings", key="back_to_ratings"):
-    st.switch_page("pages/1_Team_Ratings.py")
+# ── Toolbar: back, the companion page and the bracket flip, on one row ──────
+# (The CHOPPED Survivor planner is hidden: no link to it from here.)
+def _toggle_bracket():
+    st.session_state["rp_bracket"] = not st.session_state.get("rp_bracket", False)
+
+
+_show_bracket = st.session_state.get("rp_bracket", False)
+st.markdown("""<style>
+@media (min-width: 640px) {
+  .st-key-rp_toolbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+  .st-key-rp_toolbar [data-testid="stColumn"] { min-width: 0 !important; flex: 1 1 0 !important; }
+}
+</style>""", unsafe_allow_html=True)
+with st.container(key="rp_toolbar"):
+    _tb_back, _tb_mid, _tb_flip = st.columns(3, vertical_alignment="center")
+    if _tb_back.button("← Back to Team Ratings", key="back_to_ratings", use_container_width=True):
+        st.switch_page("pages/1_Team_Ratings.py")
+    if _tb_mid.button("🗓️ Weekly Matchups", key="rp_to_matchups", use_container_width=True,
+                      help="Every game this week with win probabilities and Vegas lines"):
+        st.switch_page("pages/12_Weekly_Matchups.py")
+    _tb_flip.button("📋 Flip back to projections" if _show_bracket else "🏆 Flip to projected bracket",
+                    key="rp_flip", on_click=_toggle_bracket, use_container_width=True,
+                    type="primary")
 
 st.markdown("""
 <div class="nfl-page-header">
@@ -46,13 +67,9 @@ teams_df = load_teams(mtime=_file_mtime(_base / "data/raw/teams.csv"))
 
 table, games, changes = season_projection()
 _market = table.attrs.get("market", {})
-
-# ── Companion pages ──────────────────────────────────────────────────────────
-# (The CHOPPED Survivor planner is hidden: no link to it from here.)
-_nav_l, _ = st.columns(2)
-if _nav_l.button("🗓️ Weekly Matchups", key="rp_to_matchups", use_container_width=True,
-                 help="Every game this week with win probabilities and Vegas lines"):
-    st.switch_page("pages/12_Weekly_Matchups.py")
+# Read here, not in the table view: the notes at the foot of the page use it
+# whichever side of the card is showing
+_inseason = table.attrs.get("inseason", {})
 
 ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 
@@ -65,15 +82,6 @@ def _rec(w):
 # ══════════════════════════════════════════════════════════════════════════════
 # FLIP: projections tables ↔ projected playoff bracket
 # ══════════════════════════════════════════════════════════════════════════════
-def _toggle_bracket():
-    st.session_state["rp_bracket"] = not st.session_state.get("rp_bracket", False)
-
-
-_show_bracket = st.session_state.get("rp_bracket", False)
-_, _flip = st.columns([2, 1])
-_flip.button("📋 Flip back to projections" if _show_bracket else "🏆 Flip to projected bracket",
-             key="rp_flip", on_click=_toggle_bracket, use_container_width=True, type="primary")
-
 if _show_bracket:
     from math import erf, sqrt
 
@@ -157,7 +165,6 @@ else:
         )
         _anchor = (f"power blended {int(_market.get('weight', 0)*100)}% to market win totals · "
                    if _market.get("used") else "")
-        _inseason = table.attrs.get("inseason", {})
         _season_note = (
             f"{int(_inseason['games'])} games played carry "
             f"{_inseason['weight']:.0%} of the rating · "
@@ -182,18 +189,18 @@ else:
             d = table[table["division"] == dv].sort_values("proj_wins", ascending=False).reset_index(drop=True)
             if d.empty:
                 continue
-            html = f'<div style="margin-bottom:6px;"><b style="color:#4a4e69;">{dv}</b></div>'
+            html = f'<div style="margin-bottom:6px;font-family:var(--font-label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);">{dv}</div>'
             html += '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.9rem;margin-bottom:18px;">'
             for place, (_, r) in enumerate(d.iterrows(), start=1):
                 logo = (f'<span style="display:inline-block;vertical-align:middle;margin-right:8px;">'
                         f'{helmet_img(r["team"], size=50)}</span>')
                 lead = "font-weight:700;" if place == 1 else ""
                 html += (
-                    f'<tr style="border-bottom:1px solid #eceef4;{lead}">'
-                    f'<td style="padding:6px 4px;color:#8b8fa8;width:28px;">{ORD[place]}</td>'
+                    f'<tr style="border-bottom:1.5px dashed #b9a57e;{lead}">'
+                    f'<td style="padding:6px 4px;color:var(--muted);width:28px;">{ORD[place]}</td>'
                     f'<td style="padding:6px 4px;">{logo}{r["team"]}</td>'
                     f'<td style="padding:6px 4px;text-align:right;">{_rec(r["proj_wins"])}</td>'
-                    f'<td style="padding:6px 4px;text-align:right;color:#4f46e5;">{r["playoff_pct"]:.0f}% PO</td>'
+                    f'<td style="padding:6px 4px;text-align:right;color:var(--red);font-weight:700;">{r["playoff_pct"]:.0f}% PO</td>'
                     f'</tr>'
                 )
             html += "</table>"
@@ -212,24 +219,26 @@ sel = st.selectbox("Select a team", team_names,
                    index=team_names.index(default) if default in team_names else 0,
                    key="rp_team")
 trow = table[table["team"] == sel].iloc[0]
-tcolor = TEAM_COLORS.get(sel, "#4f46e5")
+tcolor = TEAM_COLORS.get(sel, "#c8322b")
 
-m1, m2, m3, m4 = st.columns(4)
 cards = [
-    (m1, "Projected Record", _rec(trow["proj_wins"]), f"{trow['proj_wins']:.1f} expected wins"),
-    (m2, "Power Rating", f"{trow['power']:+.1f}", "pts vs avg team"),
-    (m3, "Make Playoffs", f"{trow['playoff_pct']:.0f}%", "across 20k sims"),
-    (m4, "Win Division", f"{trow['div_title_pct']:.0f}%", f"proj finish {ORD.get(int(round(trow['exp_finish'])), '—')}"),
+    ("Projected Record", _rec(trow["proj_wins"]), f"{trow['proj_wins']:.1f} expected wins"),
+    ("Power Rating", f"{trow['power']:+.1f}", "pts vs avg team"),
+    ("Make Playoffs", f"{trow['playoff_pct']:.0f}%", "across 20k sims"),
+    ("Win Division", f"{trow['div_title_pct']:.0f}%", f"proj finish {ORD.get(int(round(trow['exp_finish'])), '—')}"),
 ]
-for col, label, val, sub in cards:
-    with col:
-        st.markdown(f"""
-        <div class="stat-card" style="text-align:center;padding:18px 12px;">
-            <div class="label">{label}</div>
-            <div class="value" style="font-size:2rem;font-weight:800;color:{tcolor};margin:6px 0 4px;">{val}</div>
-            <div class="sub">{sub}</div>
-        </div>
-        """, unsafe_allow_html=True)
+# One grid rather than st.columns(4): four columns would wrap 3 + 1 under the
+# site-wide 320px column minimum. Four across on desktop, two by two on phones.
+st.markdown(
+    '<style>.rp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }'
+    '@media (max-width: 760px) { .rp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'
+    '.rp-cards .stat-card { text-align: center; padding: 18px 12px; margin: 0; }'
+    '.rp-cards .value { font-family: var(--font-display); font-size: 2rem; margin: 6px 0 4px; }</style>'
+    '<div class="rp-cards">'
+    + "".join(f'<div class="stat-card"><div class="label">{label}</div>'
+              f'<div class="value" style="color:{tcolor};">{val}</div>'
+              f'<div class="sub">{sub}</div></div>' for label, val, sub in cards)
+    + '</div>', unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -241,9 +250,9 @@ off_ch, def_ch = ch.get("off", _empty), ch.get("def", _empty)
 o_delta = trow["off_change"]           # + = more points scored (good)
 d_delta = trow["def_change"]           # + = more points allowed (bad)
 o_arrow = "▲" if o_delta >= 0 else "▼"
-o_color = "#16a34a" if o_delta >= 0 else "#dc2626"
+o_color = "#1f6b37" if o_delta >= 0 else "#c8322b"
 d_arrow = "▼" if d_delta <= 0 else "▲"  # fewer points allowed = green
-d_color = "#16a34a" if d_delta <= 0 else "#dc2626"
+d_color = "#1f6b37" if d_delta <= 0 else "#c8322b"
 st.markdown(
     f"#### 🔄 Offseason Impact &nbsp; "
     f"<span style='color:{o_color};font-weight:700;'>{o_arrow} {o_delta:+.1f} off. PPG</span> &nbsp;·&nbsp; "
@@ -313,10 +322,10 @@ with left:
         marker_color=tcolor,
         hovertemplate="%{x} wins: %{y:.1f}%<extra></extra>",
     ))
-    fig.update_layout(**PLOTLY_LAYOUT, showlegend=False,
+    fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, title_text="",
                       xaxis_title="Wins", yaxis_title="Probability (%)")
     fig.add_vline(x=float(trow["proj_wins"]), line_dash="dot",
-                  line_color="rgba(79,70,229,0.5)")
+                  line_color="rgba(42,33,25,0.6)")
     st.plotly_chart(fig, use_container_width=True)
 
 # ── Game-by-game schedule with win probability ───────────────────────────────
