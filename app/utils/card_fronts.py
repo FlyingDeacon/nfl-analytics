@@ -10,7 +10,7 @@ A player with no action photo yet gets plain halftone card stock in the window.
 import html
 from pathlib import Path
 
-from utils.card_frames import COLORS, H, W, frame
+from utils.card_frames import COLORS, H, RADIUS, W, frame
 from utils.helmets import helmet_img
 
 _STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -77,7 +77,7 @@ def card_front_html(team, name, pos, photo: str = "", photo_pos: str = "center 2
 CARD_FRONT_CSS = """<style>
 /* Card front: the photo window, the team frame over it, then the lettering */
 .cfx { position: relative; width: min(420px, 100%); margin: 0.4rem auto 2.2rem;
-    container-type: inline-size; border-radius: 3cqw; box-shadow: 8px 8px 0 var(--ink); }
+    container-type: inline-size; border-radius: RADIUS_CQ; box-shadow: 8px 8px 0 var(--ink); }
 .cfx-window { position: absolute; overflow: hidden; background: #f6f0de;
     background-image: radial-gradient(rgba(42,33,25,.13) 1px, transparent 1.2px);
     background-size: 7px 7px; }
@@ -102,4 +102,4 @@ CARD_FRONT_CSS = """<style>
     letter-spacing: .1em; padding: .12em .35em; border: .12em solid currentColor;
     border-radius: .2em; }
 .cfx-plate.dark { color: #ffffff; text-shadow: .08em .08em 0 rgba(0,0,0,.55); }
-</style>"""
+</style>""".replace("RADIUS_CQ", f"{RADIUS / W * 100:.3f}cqw")

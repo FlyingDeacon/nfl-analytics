@@ -141,6 +141,26 @@ def load_headshots(mtime: float = 0.0) -> dict:
 
 
 @st.cache_data(show_spinner=False)  # mtime arg handles invalidation
+def load_jerseys(mtime: float = 0.0) -> dict:
+    """Map gsis id and normalized player name → current jersey number (str).
+
+    Read from data/raw/headshots.csv, which scripts/update_2026_data.py fills
+    from the current-season roster. Returns {} if the file or column is missing.
+    """
+    path = get_base_dir() / "data" / "raw" / "headshots.csv"
+    if not path.exists():
+        return {}
+    df = pd.read_csv(path)
+    if "jersey_number" not in df.columns:
+        return {}
+    df = df.dropna(subset=["jersey_number"])
+    nums = df["jersey_number"].astype(int).astype(str)
+    out = dict(zip(df["player_name"].map(_normalize_name), nums))
+    out.update(zip(df["gsis_id"], nums))
+    return out
+
+
+@st.cache_data(show_spinner=False)  # mtime arg handles invalidation
 def load_depth_charts(mtime: float = 0.0) -> pd.DataFrame:
     """Load depth charts from local cache or nflverse GitHub releases.
 

@@ -14,6 +14,9 @@ from utils.data_loader import (
     get_base_dir, _file_mtime,
 )
 from utils.nav import render_sidebar_nav
+from utils.card_frames import COLORS
+from utils.helmets import helmet_img
+import html as _html
 
 st.set_page_config(page_title="Team Profile · NFL", page_icon="🏟️", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -41,7 +44,8 @@ rating_seasons   = set(ratings["season"].dropna().unique().astype(int).tolist())
 schedule_seasons = set(schedules["season"].dropna().unique().astype(int).tolist())
 seasons = sorted(rating_seasons | schedule_seasons, reverse=True)
 
-default_season = st.session_state.get("profile_season", 2025 if 2025 in seasons else seasons[0])
+# Opens on the newest season (2026); a season picked here is kept for the visit
+default_season = st.session_state.get("profile_season", seasons[0])
 if default_season not in seasons:
     default_season = seasons[0]
 sel_season = default_season
@@ -55,18 +59,6 @@ if default_team not in team_list:
     default_team = team_list[0] if team_list else ""
 sel_team = default_team
 st.session_state["profile_team"] = sel_team
-
-# ── Page header (year reflects the season filter below) ──────────────────────
-st.markdown(f"""
-<div class="nfl-page-header">
-    <div class="icon">🏟️</div>
-    <div>
-        <div class="title">{sel_season} Team Profile</div>
-        <div class="subtitle">Roster, depth chart & season results</div>
-    </div>
-</div>
-<div class="gold-rule"></div>
-""", unsafe_allow_html=True)
 
 # ── Team + season selectors ───────────────────────────────────────────────────
 sel_col, season_col, _ = st.columns([1, 1, 1.5])
@@ -108,18 +100,129 @@ team_div  = team_row.iloc[0]["team_division"]  if not team_row.empty else ""
 logo_url  = get_logo(sel_team, teams_df)
 team_color = TEAM_COLORS.get(sel_team, "#4f46e5")
 
-# ── Page header ──────────────────────────────────────────────────────────────
-logo_html = f'<img src="{logo_url}" width="72" style="margin-right:18px;object-fit:contain;">' if logo_url else ""
-st.markdown(f"""
-<div class="nfl-page-header" style="align-items:center;">
-    {logo_html}
-    <div>
-        <div class="title">{team_name}</div>
-        <div class="subtitle">{team_div} &nbsp;·&nbsp; Current roster · {sel_season} results</div>
-    </div>
-</div>
-<div class="gold-rule"></div>
-""", unsafe_allow_html=True)
+
+# ── Team theme ───────────────────────────────────────────────────────────────
+# Everything below the pickers is printed in the club's own colors: the
+# primary as the board, the secondary/trim as the accent, and whichever of
+# them reads best on the primary for lettering.
+def _lum(hex_c):
+    h = hex_c.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def _contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+T_PRI, T_SEC, T_TRIM = COLORS.get(sel_team, (team_color, "#2a2119", "#ffffff"))
+# Accent: the club's secondary color, else its trim, if it shows on the primary.
+# A near-black secondary only reads as an accent on a light primary (Bengals);
+# on a darker one the trim (Jaguars gold, Panthers silver) carries the colors.
+_acc_order = (T_TRIM, T_SEC) if _lum(T_SEC) < 0.02 and _lum(T_PRI) < 0.25 else (T_SEC, T_TRIM)
+T_ACC = next((c for c in _acc_order if _contrast(c, T_PRI) >= 1.8), "#ffffff")
+# Lettering on the primary board: white unless the accent reads better
+T_ON = T_ACC if _contrast(T_ACC, T_PRI) > _contrast("#ffffff", T_PRI) + 1.5 else "#ffffff"
+# Ink for numbers on the cream page: the primary if it is dark enough, else ink
+T_INK = next((c for c in (T_PRI, T_SEC) if _contrast(c, "#f3ead2") >= 3.0), "#2a2119")
+
+st.markdown(f"""<style>
+.tp {{ --tp-pri:{T_PRI}; --tp-acc:{T_ACC}; --tp-on:{T_ON}; --tp-ink:{T_INK}; }}
+.tp-hero {{ position:relative; overflow:hidden; display:flex; align-items:center; gap:22px;
+  background:var(--tp-pri); color:var(--tp-on); border:3px solid var(--ink); border-radius:6px;
+  box-shadow:6px 6px 0 var(--ink); padding:18px 24px; margin:6px 0 22px; }}
+.tp-hero::before {{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255,255,255,0.05) 22px 44px); }}
+.tp-hero::after {{ content:""; position:absolute; left:0; right:0; bottom:0; height:10px;
+  background:linear-gradient(var(--tp-acc) 0 4px, transparent 4px 6px, var(--tp-acc) 6px); }}
+.tp-hero .helmet {{ width:112px !important; height:auto; position:relative; flex:none;
+  filter:drop-shadow(3px 3px 0 rgba(0,0,0,0.35)); }}
+.tp-hero .logo {{ width:64px; height:64px; object-fit:contain; position:relative; flex:none; margin-left:auto;
+  background:rgba(255,255,255,0.92); border-radius:50%; padding:8px; border:3px solid var(--tp-acc); }}
+.tp-hero .txt {{ position:relative; min-width:0; }}
+.tp-hero .kick {{ font-family:var(--font-label); font-weight:600; letter-spacing:0.22em;
+  text-transform:uppercase; font-size:0.78rem; color:var(--tp-acc); }}
+.tp-hero .nm {{ font-family:var(--font-display); font-size:clamp(1.7rem,4.2vw,2.9rem); line-height:1.02;
+  color:var(--tp-on); text-shadow:3px 3px 0 rgba(0,0,0,0.35); margin:2px 0 4px; }}
+.tp-hero .sub {{ font-family:var(--font-label); letter-spacing:0.08em; text-transform:uppercase;
+  font-size:0.86rem; opacity:0.92; }}
+.tp-sec {{ display:flex; align-items:center; gap:10px; margin:26px 0 12px; }}
+.tp-sec span {{ background:var(--tp-pri); color:var(--tp-on); font-family:var(--font-display);
+  font-size:1.15rem; padding:6px 16px 5px; border:2.5px solid var(--ink); border-radius:3px;
+  box-shadow:3px 3px 0 var(--ink); letter-spacing:0.02em; }}
+.tp-sec::after {{ content:""; flex:1; height:6px; border-top:2px solid var(--tp-pri);
+  border-bottom:2px solid var(--tp-acc); }}
+.tp-sub {{ font-family:var(--font-label); font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  font-size:0.85rem; color:var(--tp-ink); border-left:6px solid var(--tp-acc); padding-left:8px; margin:14px 0 6px; }}
+.tp-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }}
+.tp-stat {{ background:var(--stock, #fbf4e2); border:2.5px solid var(--ink); border-radius:5px;
+  box-shadow:4px 4px 0 var(--ink); overflow:hidden; text-align:center; }}
+.tp-stat .hd {{ background:var(--tp-pri); color:var(--tp-on); font-family:var(--font-label); font-weight:600;
+  letter-spacing:0.16em; text-transform:uppercase; font-size:0.78rem; padding:7px 8px;
+  border-bottom:4px solid var(--tp-acc); }}
+.tp-stat .v {{ font-family:var(--font-display); font-size:2.3rem; color:var(--tp-ink); padding:12px 6px 2px; line-height:1.1; }}
+.tp-stat .s {{ font-family:var(--font-label); letter-spacing:0.08em; text-transform:uppercase;
+  font-size:0.8rem; color:#5b4a3a; padding:0 8px 12px; }}
+.tp-tbl-wrap {{ overflow-x:auto; border:2.5px solid var(--ink); border-radius:4px; box-shadow:4px 4px 0 var(--ink);
+  margin-bottom:14px; background:var(--stock, #fbf4e2); }}
+table.tp-tbl {{ width:100%; border-collapse:collapse !important; border:none !important; margin:0 !important;
+  font-family:var(--font-label); font-variant-numeric:tabular-nums; color:var(--ink); font-size:0.95rem; }}
+table.tp-tbl th {{ background:var(--tp-pri) !important; color:var(--tp-on) !important; font-weight:600;
+  letter-spacing:0.12em; text-transform:uppercase; font-size:0.74rem; padding:9px 10px; text-align:center;
+  border:none !important; border-bottom:4px solid var(--tp-acc) !important; white-space:nowrap; }}
+table.tp-tbl td {{ padding:8px 10px; text-align:center; border:none !important;
+  border-bottom:1px dotted rgba(42,33,25,0.35) !important; white-space:nowrap; }}
+table.tp-tbl th.l, table.tp-tbl td.l {{ text-align:left; }}
+table.tp-tbl tr:nth-child(even) td {{ background:rgba(42,33,25,0.035); }}
+table.tp-tbl tr.me td {{ background:color-mix(in srgb, var(--tp-pri) 16%, transparent) !important; font-weight:700; }}
+table.tp-tbl tr.me td:first-child {{ box-shadow:inset 6px 0 0 var(--tp-pri); }}
+table.tp-tbl img {{ vertical-align:middle; margin-right:6px; }}
+.tp-res {{ display:inline-block; min-width:26px; padding:2px 6px; border-radius:3px; font-weight:700; color:#fff; }}
+@media (max-width: 680px) {{
+  .tp-hero {{ padding:14px; gap:12px; }}
+  .tp-hero .helmet {{ width:72px !important; }}
+  .tp-hero .logo {{ display:none; }}
+  .tp-grid {{ grid-template-columns:1fr; gap:12px; }}
+}}
+</style>""", unsafe_allow_html=True)
+
+
+def tp_section(title):
+    st.markdown(f'<div class="tp"><div class="tp-sec"><span>{title}</span></div></div>', unsafe_allow_html=True)
+
+
+def tp_cards(items):
+    """items: (label, value, sub) → a row of team-colored stat cards."""
+    cells = "".join(
+        f'<div class="tp-stat"><div class="hd">{l}</div><div class="v">{v}</div><div class="s">{sub}</div></div>'
+        for l, v, sub in items)
+    st.markdown(f'<div class="tp"><div class="tp-grid">{cells}</div></div>', unsafe_allow_html=True)
+
+
+def tp_table(df, left=(), me=None):
+    """A DataFrame as a team-colored table. `left` columns align left; rows
+    flagged True in `me` (one bool per row) are highlighted as the team's own."""
+    head = "".join(f'<th class="{"l" if c in left else ""}">{_html.escape(str(c))}</th>' for c in df.columns)
+    body = ""
+    for i, (_, r) in enumerate(df.iterrows()):
+        cls = ' class="me"' if me is not None and me[i] else ""
+        tds = "".join(
+            f'<td class="{"l" if c in left else ""}">{"—" if pd.isna(v) else v}</td>' for c, v in r.items())
+        body += f"<tr{cls}>{tds}</tr>"
+    return f'<div class="tp"><div class="tp-tbl-wrap"><table class="tp-tbl"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></div>'
+
+
+# ── Team hero ────────────────────────────────────────────────────────────────
+logo_html = f'<img class="logo" src="{logo_url}" alt="">' if logo_url else ""
+st.markdown(f"""<div class="tp"><div class="tp-hero">
+{helmet_img(sel_team, size=112)}
+<div class="txt"><div class="kick">{sel_season} Team Profile · {team_div}</div>
+<div class="nm">{_html.escape(str(team_name))}</div>
+<div class="sub">{"Current roster & depth chart" if sel_season == 2026 else "Schedule & results"}</div></div>
+{logo_html}
+</div></div>""", unsafe_allow_html=True)
 
 # ── Team ratings for selected season ─────────────────────────────────────────
 if sel_season in rating_seasons:
@@ -143,24 +246,12 @@ else:
 # ══════════════════════════════════════════════════════════════════════════════
 # STAT CARDS — PPG / OPPG / Net Rating with ranks
 # ══════════════════════════════════════════════════════════════════════════════
-c1, c2, c3 = st.columns(3)
-card_defs = [
-    (c1, "Offensive PPG",  f"{row['ppg']:.1f}",      f"Rank #{int(row['offense_rank'])} of 32",  "⚔️"),
-    (c2, "Defensive PPG",  f"{row['oppg']:.1f}",     f"Rank #{int(row['defense_rank'])} of 32",  "🛡️"),
-    (c3, "Net Rating",     f"{row['net_ppg']:+.1f}",  f"Rank #{int(row['overall_rank'])} of 32", "📈"),
-]
-for col, label, val, rank_str, icon in card_defs:
-    with col:
-        st.markdown(f"""
-        <div class="stat-card" style="text-align:center;padding:20px 12px;">
-            <div class="label">{icon} {label}</div>
-            <div class="value" style="font-size:2.2rem;font-weight:800;color:{team_color};margin:8px 0 4px;">{val}</div>
-            <div class="sub" style="font-size:0.9rem;">{rank_str}</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
-st.markdown("---")
+tp_section("Team Ratings")
+tp_cards([
+    ("Offensive PPG", f"{row['ppg']:.1f}",     f"Rank #{int(row['offense_rank'])} of 32"),
+    ("Defensive PPG", f"{row['oppg']:.1f}",    f"Rank #{int(row['defense_rank'])} of 32"),
+    ("Net Rating",    f"{row['net_ppg']:+.1f}", f"Rank #{int(row['overall_rank'])} of 32"),
+])
 
 # ══════════════════════════════════════════════════════════════════════════════
 # RECORD + DIVISION STANDING
@@ -330,67 +421,30 @@ team_place = int(place_row.iloc[0]["Place"]) if not place_row.empty else 0
 ordinals   = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 place_str  = ordinals.get(team_place, f"{team_place}th")
 
-st.markdown("### 📋 Season Record & Division Standing")
-r1, r2, r3 = st.columns(3)
-record_cards = [
-    (r1, "Overall Record",   overall_rec, f"{int(row['games'])} games played"),
-    (r2, "Division Record",  div_rec,     team_div),
-    (r3, "Division Standing", place_str,  team_div),
-]
-for col, label, val, sub in record_cards:
-    with col:
-        st.markdown(f"""
-        <div class="stat-card" style="text-align:center;padding:20px 12px;">
-            <div class="label">{label}</div>
-            <div class="value" style="font-size:2.2rem;font-weight:800;color:{team_color};margin:8px 0 4px;">{val}</div>
-            <div class="sub">{sub}</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
+tp_section("Record &amp; Division")
+tp_cards([
+    ("Overall Record",    overall_rec, f"{int(row['games'])} games played"),
+    ("Division Record",   div_rec,     team_div),
+    ("Division Standing", place_str,   team_div),
+])
 
 # Division standings table
-st.markdown(f"#### {team_div} Standings — {sel_season}")
+st.markdown(f'<div class="tp"><div class="tp-sub">{team_div} Standings · {sel_season}</div></div>', unsafe_allow_html=True)
 
 def _logo_cell(abbr):
     url = get_logo(abbr, teams_df)
     return f'<img src="{url}" width="26" style="vertical-align:middle;margin-right:6px;">' if url else ""
 
-standings_html = """
-<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.92rem;">
-<thead>
-  <tr style="border-bottom:2px solid #e2e5ef;color:#4a4e69;text-align:left;">
-    <th style="padding:8px 6px;">Place</th>
-    <th style="padding:8px 6px;">Team</th>
-    <th style="padding:8px 6px;text-align:center;">W</th>
-    <th style="padding:8px 6px;text-align:center;">L</th>
-    <th style="padding:8px 6px;text-align:center;">T</th>
-    <th style="padding:8px 6px;text-align:center;">Win %</th>
-  </tr>
-</thead>
-<tbody>
-"""
-for _, srow in div_standing_df.iterrows():
-    t       = srow["team"]
-    is_sel  = t == sel_team
-    bg      = f"background:{team_color}18;" if is_sel else ""
-    fw      = "font-weight:700;" if is_sel else ""
-    logo    = _logo_cell(t)
-    rec_str = f"{int(srow['W'])}–{int(srow['L'])}" + (f"–{int(srow['T'])}" if srow['T'] else "")
-    standings_html += f"""
-  <tr style="{bg}{fw}border-bottom:1px solid #e8eaef;">
-    <td style="padding:8px 6px;">{ordinals.get(int(srow['Place']), str(int(srow['Place'])))}</td>
-    <td style="padding:8px 6px;">{logo}{t}</td>
-    <td style="padding:8px 6px;text-align:center;">{int(srow['W'])}</td>
-    <td style="padding:8px 6px;text-align:center;">{int(srow['L'])}</td>
-    <td style="padding:8px 6px;text-align:center;">{int(srow['T'])}</td>
-    <td style="padding:8px 6px;text-align:center;">{srow['win_pct']:.3f}</td>
-  </tr>"""
-standings_html += "</tbody></table>"
-st.markdown(standings_html, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
-st.markdown("---")
+_st = pd.DataFrame({
+    "Place": [ordinals.get(int(p), str(int(p))) for p in div_standing_df["Place"]],
+    "Team":  [f"{_logo_cell(t)}{t}" for t in div_standing_df["team"]],
+    "W": div_standing_df["W"].astype(int), "L": div_standing_df["L"].astype(int),
+    "T": div_standing_df["T"].astype(int),
+    "Win %": [f"{v:.3f}" for v in div_standing_df["win_pct"]],
+})
+st.markdown(tp_table(_st, left=("Place", "Team"),
+                     me=(div_standing_df["team"].astype(str) == sel_team).tolist()),
+            unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 2026 → current/projected roster (depth chart). Every other year → that
@@ -399,7 +453,7 @@ st.markdown("---")
 IS_ROSTER_YEAR = sel_season == 2026
 
 if not IS_ROSTER_YEAR:
-    st.markdown("### 🗓️ Schedule & Results")
+    tp_section("Schedule &amp; Results")
     st.caption(f"{sel_season} season · every game played")
 
     season_games = schedules[
@@ -412,54 +466,28 @@ if not IS_ROSTER_YEAR:
     if season_games.empty:
         st.info(f"No schedule found for {sel_team} in {sel_season}.")
     else:
-        sched_html = """
-<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:0.92rem;">
-<thead>
-  <tr style="border-bottom:2px solid #e2e5ef;color:#4a4e69;text-align:left;">
-    <th style="padding:8px 6px;">Week</th>
-    <th style="padding:8px 6px;">Date</th>
-    <th style="padding:8px 6px;">Type</th>
-    <th style="padding:8px 6px;">Opponent</th>
-    <th style="padding:8px 6px;text-align:center;">Score</th>
-    <th style="padding:8px 6px;text-align:center;">Result</th>
-  </tr>
-</thead>
-<tbody>
-"""
+        rows = []
         for _, g in season_games.iterrows():
             is_home    = g["home_team"] == sel_team
             opp        = g["away_team"] if is_home else g["home_team"]
             team_score = pd.to_numeric(g["home_score"] if is_home else g["away_score"], errors="coerce")
             opp_score  = pd.to_numeric(g["away_score"] if is_home else g["home_score"], errors="coerce")
-            loc        = "vs" if is_home else "@"
-            logo       = _logo_cell(opp)
-
             if pd.notna(team_score) and pd.notna(opp_score):
                 score_str = f"{int(team_score)}–{int(opp_score)}"
-                if team_score > opp_score:
-                    result, r_color = "W", "#16a34a"
-                elif team_score < opp_score:
-                    result, r_color = "L", "#dc2626"
-                else:
-                    result, r_color = "T", "#6b7280"
+                result, r_color = (("W", "#2f7d3b") if team_score > opp_score else
+                                   ("L", "#b3261e") if team_score < opp_score else ("T", "#6b5d4f"))
+                res_html = f'<span class="tp-res" style="background:{r_color}">{result}</span>'
             else:
-                score_str, result, r_color = "—", "—", "#6b7280"
-
-            week_val = int(g["week"]) if pd.notna(g["week"]) else "—"
-            gtype    = g.get("game_type", "REG")
-            date_str = g.get("gameday", "") if pd.notna(g.get("gameday", "")) else ""
-
-            sched_html += f"""
-  <tr style="border-bottom:1px solid #e8eaef;">
-    <td style="padding:8px 6px;">{week_val}</td>
-    <td style="padding:8px 6px;">{date_str}</td>
-    <td style="padding:8px 6px;">{gtype}</td>
-    <td style="padding:8px 6px;">{loc} {logo}{opp}</td>
-    <td style="padding:8px 6px;text-align:center;">{score_str}</td>
-    <td style="padding:8px 6px;text-align:center;font-weight:700;color:{r_color};">{result}</td>
-  </tr>"""
-        sched_html += "</tbody></table>"
-        st.markdown(sched_html, unsafe_allow_html=True)
+                score_str, res_html = "—", "—"
+            rows.append({
+                "Week": int(g["week"]) if pd.notna(g["week"]) else "—",
+                "Date": g.get("gameday", "") if pd.notna(g.get("gameday", "")) else "",
+                "Type": g.get("game_type", "REG"),
+                "Opponent": f'{"vs" if is_home else "@"} {_logo_cell(opp)}{opp}',
+                "Score": score_str,
+                "Result": res_html,
+            })
+        st.markdown(tp_table(pd.DataFrame(rows), left=("Date", "Opponent")), unsafe_allow_html=True)
 
 if IS_ROSTER_YEAR:
     # ══════════════════════════════════════════════════════════════════════
@@ -532,7 +560,7 @@ if IS_ROSTER_YEAR:
     # ══════════════════════════════════════════════════════════════════════
     # OFFENSIVE DEPTH CHART
     # ══════════════════════════════════════════════════════════════════════
-    st.markdown("### 🏈 Offensive Depth Chart")
+    tp_section("Offensive Depth Chart")
     st.caption(f"{sel_season} regular season · ranked by games played & stats · all 32 teams")
 
     OFF_POS_GROUPS = [
@@ -615,25 +643,14 @@ if IS_ROSTER_YEAR:
 
             disp = merged[show].rename(columns=cfg["rename"])
 
-            st.markdown(f"**{label}**")
-            st.dataframe(
-                disp,
-                hide_index=True,
-                use_container_width=True,
-                column_config={
-                    "PPG":     st.column_config.TextColumn("PPG"),
-                    "PPR Pts": st.column_config.TextColumn("PPR Pts"),
-                    "GP":      st.column_config.NumberColumn("GP", width="small"),
-                },
-            )
-            st.markdown("<br>", unsafe_allow_html=True)
-
-    st.markdown("---")
+            st.markdown(f'<div class="tp"><div class="tp-sub">{label}</div></div>', unsafe_allow_html=True)
+            disp["Player"] = disp["Player"].map(lambda n: _html.escape(str(n)))
+            st.markdown(tp_table(disp, left=("Player",)), unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════
     # DEFENSIVE DEPTH CHART
     # ══════════════════════════════════════════════════════════════════════
-    st.markdown("### 🛡️ Defensive Depth Chart")
+    tp_section("Defensive Depth Chart")
     st.caption(f"{sel_season} regular season · ranked by games played")
 
     DEF_POS_GROUPS = [
@@ -657,14 +674,9 @@ if IS_ROSTER_YEAR:
                 show_cols = ["player_name", "GP"] if "GP" in g_df.columns else ["player_name"]
                 disp = g_df[show_cols].rename(columns={"player_name": "Player"})
 
-                st.markdown(f"**{group_label}**")
-                st.dataframe(
-                    disp,
-                    hide_index=True,
-                    use_container_width=True,
-                    column_config={"GP": st.column_config.NumberColumn("GP", width="small")},
-                )
-                st.markdown("<br>", unsafe_allow_html=True)
+                st.markdown(f'<div class="tp"><div class="tp-sub">{group_label}</div></div>', unsafe_allow_html=True)
+                disp["Player"] = disp["Player"].map(lambda n: _html.escape(str(n)))
+                st.markdown(tp_table(disp, left=("Player",)), unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
 _stats_note = (

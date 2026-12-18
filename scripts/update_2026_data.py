@@ -189,7 +189,7 @@ ROSTER_URL = (
 
 
 def update_headshots() -> None:
-    """Save current-season headshots keyed by gsis id.
+    """Save current-season headshots and jersey numbers keyed by gsis id.
 
     The app previously read headshot_url straight out of weekly.csv, which only
     runs through 2025 — so every picture was the last one taken before a player's
@@ -206,11 +206,15 @@ def update_headshots() -> None:
              .agg(player_name=("full_name", "last"),
                   team=("team", "last"),
                   position=("position", "last"),
-                  headshot_url=("headshot_url", "last"))
+                  headshot_url=("headshot_url", "last"),
+                  jersey_number=("jersey_number", "last"))
              .reset_index())
     out["team"] = _norm_abbr(out["team"])
     out["season"] = SEASON
-    out = out[["gsis_id", "season", "player_name", "team", "position", "headshot_url"]]
+    # Jersey numbers print as the "No." on the back of each player card
+    out["jersey_number"] = pd.to_numeric(out["jersey_number"], errors="coerce").astype("Int64")
+    out = out[["gsis_id", "season", "player_name", "team", "position", "headshot_url",
+               "jersey_number"]]
     out = out.sort_values("player_name").reset_index(drop=True)
     out.to_csv(RAW / "headshots.csv", index=False)
     print(f"headshots.csv: {len(out)} players for {SEASON}")

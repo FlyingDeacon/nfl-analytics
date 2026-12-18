@@ -9,7 +9,7 @@ import pandas as pd
 
 from utils.styles import (NFL_CSS, PLOTLY_LAYOUT, CARD_PALETTES,
                           DEFAULT_CARD_PALETTE)
-from utils.data_loader import (load_weekly, load_teams, load_headshots, get_logo,
+from utils.data_loader import (load_weekly, load_teams, load_headshots, load_jerseys, get_logo,
                                get_base_dir, _file_mtime, _normalize_name)
 from utils.nav import render_sidebar_nav
 from utils.art import cartoon, cartoon_for
@@ -166,6 +166,10 @@ if not pos_players.empty and "fantasy_points_ppr" in player_data_all.columns:
     if player_name in player_totals.index:
         rank_no = list(player_totals.index).index(player_name) + 1
         fantasy_rank = f"{rank_no} of {len(player_totals)}"
+
+# The "No." on the card is the player's jersey number on this year's roster
+_jerseys = load_jerseys(mtime=_file_mtime(get_base_dir() / "data" / "raw" / "headshots.csv"))
+jersey_no = _jerseys.get(player_row.get("player_id"), _jerseys.get(_normalize_name(player_name), "—"))
 
 # Career lines: every season on file for this player, regular season only.
 if "player_id" in weekly.columns and pd.notna(player_row.get("player_id")):
@@ -437,7 +441,7 @@ toon_html = cartoon(cartoon_for(player_pos, f"{player_name} {sel_season}"), 130)
 card_back = f"""
 <div class="cb"><div class="cb-frame">
 <div class="cb-head">
-<div class="cb-no"><small>NO.</small><b>{rank_no}</b></div>
+<div class="cb-no"><small>NO.</small><b>{jersey_no}</b></div>
 <div>
 <div class="cb-name">{html.escape(str(player_name))}</div>
 <div class="cb-team"><span class="pos">{html.escape(str(player_pos))}</span>{html.escape(str(team_full))}</div>
@@ -467,9 +471,11 @@ st.markdown(f"""<style>
 
 # ── Card front ───────────────────────────────────────────────────────────────
 # Every card flips: the front is the team's 80s frame over an action photo.
-# Players with no photo yet show their helmet in the window.
+# Photos: 3:4 portrait, ideally 1200 x 1600 px (at least 900 x 1200), saved in
+# app/static/photos/; keep the player inside the middle of the frame (see
+# PHOTO_SPEC in utils/card_frames.py). No photo yet: a placeholder shows.
 CARD_PHOTOS = {
-    "Bryce Young": dict(rel="photos/bryce_young.jpg", pos="center 30%"),
+    "Bryce Young": dict(rel="photos/bryce_young.jpg", pos="center center"),
 }
 _photo = CARD_PHOTOS.get(str(player_name))
 if has_front(player_team):

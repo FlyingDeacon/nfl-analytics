@@ -103,7 +103,10 @@ if view == "Results":
 
     if week_col:
         weeks = sorted(res[week_col].dropna().unique())
-        sel_week = st.selectbox("Week", ["All Weeks"] + [int(w) for w in weeks], key=f"sch_week_res_{_v}")
+        # Open on the latest completed week; "All Weeks" is still one pick away
+        week_opts = ["All Weeks"] + [int(w) for w in weeks]
+        sel_week = st.selectbox("Week", week_opts, index=len(week_opts) - 1 if weeks else 0,
+                                key=f"sch_week_res_{_v}")
         if sel_week != "All Weeks":
             res = res[res[week_col].astype(float) == float(sel_week)]
 
