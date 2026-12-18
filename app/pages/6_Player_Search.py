@@ -471,13 +471,24 @@ st.markdown(f"""<style>
 
 # ── Card front ───────────────────────────────────────────────────────────────
 # Every card flips: the front is the team's 80s frame over an action photo.
-# Photos: 3:4 portrait, ideally 1200 x 1600 px (at least 900 x 1200), saved in
-# app/static/photos/; keep the player inside the middle of the frame (see
-# PHOTO_SPEC in utils/card_frames.py). No photo yet: a placeholder shows.
+# Photos: 4:5 portrait, ideally 1200 x 1500 px, in app/static/photos/ (see
+# PHOTO_SPEC in utils/card_frames.py). Free-licensed Commons photos for the top
+# players come from scripts/fetch_card_photos.py, listed with their credits in
+# photos/credits.csv; a photo added by hand below wins. No photo: a placeholder.
 CARD_PHOTOS = {
     "Bryce Young": dict(rel="photos/bryce_young.jpg", pos="center center"),
 }
-_photo = CARD_PHOTOS.get(str(player_name))
+_credits_csv = get_base_dir() / "app" / "static" / "photos" / "credits.csv"
+_credit = None
+if _credits_csv.exists():
+    _cr = pd.read_csv(_credits_csv).fillna("")
+    _cr = _cr[_cr["player"] == str(player_name)]
+    if not _cr.empty:
+        _credit = _cr.iloc[0]
+_photo = CARD_PHOTOS.get(str(player_name)) or (
+    dict(rel=_credit["rel"], pos="center top") if _credit is not None else None)
+if str(player_name) in CARD_PHOTOS:
+    _credit = None
 if has_front(player_team):
     front_html = card_front_html(
         player_team, player_name, player_pos,
@@ -509,6 +520,14 @@ label.flipcard:hover .cb, label.flipcard:hover .cfx { translate: -2px -2px; }
         f'<div class="flip-face back">{card_back.strip()}</div>'
         f'<div class="flip-face front">{front_html}</div>'
         '</div></label>', unsafe_allow_html=True)
+    if _credit is not None:
+        # Commons licenses ask for the author and license to be shown
+        _by = html.escape(str(_credit["author"])[:80] or "Wikimedia Commons")
+        st.markdown(
+            f'<div style="text-align:center;font-size:0.72rem;opacity:0.75;margin-top:6px;">'
+            f'Front photo: <a href="{html.escape(_credit["source"])}" target="_blank">{_by}</a>'
+            f' · {html.escape(str(_credit["license"]))} · via Wikimedia Commons</div>',
+            unsafe_allow_html=True)
 else:
     st.markdown(card_back, unsafe_allow_html=True)
 
