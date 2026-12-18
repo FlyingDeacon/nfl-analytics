@@ -17,11 +17,12 @@ from utils.gate import require_passcode
 st.set_page_config(page_title="Season Projections · NFL", page_icon="🔮", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 
-# Gate before anything else: this page and the two it leads to are the CHOPPED
-# edge, which is only worth having if the rest of the pool cannot read it.
-require_passcode("2026 Season Projections")
-
+# The site links come first, so a locked screen still has a way out; they
+# hold nothing private. Then gate before any of the page: this page and the
+# two it leads to are the CHOPPED edge, which is only worth having if the rest
+# of the pool cannot read it.
 render_sidebar_nav(current_page="9_Record_Predictions")
+require_passcode("2026 Season Projections")
 
 if st.button("← Back to Team Ratings", key="back_to_ratings"):
     st.switch_page("pages/1_Team_Ratings.py")

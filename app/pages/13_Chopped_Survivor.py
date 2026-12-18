@@ -67,9 +67,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-require_passcode("CHOPPED Survivor")
-
+# Site links before the gate, so a locked screen still has a way out
 render_sidebar_nav(current_page="13_Chopped_Survivor")
+require_passcode("CHOPPED Survivor")
 
 # Edit the display names here; the ids are what the pick log is keyed on and
 # changing one would orphan that entry's history.
