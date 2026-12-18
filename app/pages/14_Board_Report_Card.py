@@ -567,7 +567,7 @@ _views = [BEAT, LOST, OVER, UNDER, "Full board"]
 if summary["unexplained"] > 0:
     _views.insert(0, "Needs a note")
     st.caption(
-        f"⚠️ **{summary['unexplained']} unexplained** — top-{NOTABLE_RANK} players "
+        f"**{summary['unexplained']} unexplained** — top-{NOTABLE_RANK} players "
         f"who finished {NOTABLE_DELTA}+ places from where the board had them with "
         f"nobody having written down why. They lead the view list below."
     )
@@ -675,7 +675,7 @@ st.markdown(f"**{view}**")
 st.caption(blurb)
 
 if shown.empty:
-    st.success("Nothing here — every notable gap has a note on it.", icon="✅")
+    st.success("Nothing here — every notable gap has a note on it.", icon="")
 else:
     # Text, not a NumberColumn: st.dataframe renders a missing number as the
     # literal "None" whatever the dtype, and a blank here is common and

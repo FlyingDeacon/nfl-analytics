@@ -1968,11 +1968,11 @@ if preds.empty:
 # ══════════════════════════════════════════════════════════════════════════════
 
 pos_label_str = f"({sel_pos})" if sel_pos != "All" else "(Overall)"
-st.markdown(f"### 🏆 2026 Projected Top 3 {pos_label_str}")
+st.markdown(f"### 2026 Projected Top 3 {pos_label_str}")
 
 if len(preds) >= 3:
     cards_html = '<div style="display:flex;gap:16px;align-items:stretch;margin-bottom:8px;">'
-    for i, medal in enumerate(["🥇 #1", "🥈 #2", "🥉 #3"]):
+    for i, medal in enumerate(["#1", "#2", "#3"]):
         row         = preds.iloc[i]
         player      = row[name_col]
         team_abbr   = row[team_col] if team_col else "—"
@@ -2022,7 +2022,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 _acc = fantasy_accuracy(sel_pos)
 
 if _acc:
-    st.markdown(f"### 🎯 Model Accuracy {pos_label_str}")
+    st.markdown(f"### Model Accuracy {pos_label_str}")
     _yrs = _acc["seasons"]
 
     # rho is the headline because ordering is what a draft board is for: finishing
@@ -2073,7 +2073,7 @@ if _acc:
     # Everything above is the engine's record on SETTLED seasons. The report
     # card is the same question asked of the board actually published for the
     # season in progress, which is the one with money on it.
-    if st.button("📋 See how the 2026 board is actually doing →",
+    if st.button("See how the 2026 board is actually doing →",
                  key="fp_report_card_btn"):
         st.switch_page("pages/14_Board_Report_Card.py")
     st.caption("The backtest grades finished seasons. The report card grades the "
@@ -2085,7 +2085,7 @@ if _acc:
 # 2026 BIG BOARD
 # ══════════════════════════════════════════════════════════════════════════════
 
-st.markdown(f"### 📋 2026 Fantasy Big Board {pos_label_str}")
+st.markdown(f"### 2026 Fantasy Big Board {pos_label_str}")
 
 board_cols = ["Rank", "espn_rank", "finish_2025", name_col, "rookie_tag"]
 if team_col: board_cols.append(team_col)
@@ -2222,7 +2222,7 @@ st.markdown("---")
 # RISERS & FALLERS — per-position % change so QBs don't dominate raw-point deltas
 # ══════════════════════════════════════════════════════════════════════════════
 
-st.markdown("### 📈 Risers &nbsp;&nbsp; 📉 Fallers")
+st.markdown("### Risers  &nbsp;&nbsp; Fallers")
 st.caption("Ranked by % change within each position — QBs and skill positions compared fairly on relative improvement. (Top 200 players only)")
 
 positions_to_show = [sel_pos] if sel_pos != "All" else list(POSITION_FEATURES.keys())
@@ -2285,7 +2285,7 @@ for pos in positions_to_show:
 
     st.markdown(f"**{POSITION_LABELS[pos]}**")
     # Tabs give each table full width → no canvas blur that occurs inside narrow st.columns
-    tab_r, tab_f = st.tabs(["📈 Risers", "📉 Fallers"])
+    tab_r, tab_f = st.tabs(["Risers", "Fallers"])
     with tab_r:
         st.dataframe(risers, hide_index=True,
                      use_container_width=True,

@@ -78,14 +78,14 @@ with btn_col1:
         selected_team if selected_team != "All Teams"
         else st.session_state.get("profile_team", sorted(full_df["team"].unique().tolist())[0])
     )
-    if st.button("🏟️ View Team Profile", key="goto_profile", use_container_width=True):
+    if st.button("View Team Profile", key="goto_profile", use_container_width=True):
         st.session_state["profile_team"] = profile_team_for_button
         st.switch_page("pages/8_Team_Profile.py")
 with btn_col2:
-    if st.button("🔮 2026 Season Projections", key="goto_projections", use_container_width=True):
+    if st.button("2026 Season Projections", key="goto_projections", use_container_width=True):
         st.switch_page("pages/9_Record_Predictions.py")
 with btn_col3:
-    if st.button("🏆 Current Standings", key="goto_standings", use_container_width=True):
+    if st.button("Current Standings", key="goto_standings", use_container_width=True):
         st.switch_page("pages/15_Current_Standings.py")
 
 # ── Apply filters ────────────────────────────────────────────────────────────

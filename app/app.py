@@ -193,7 +193,7 @@ def main():
         unsafe_allow_html=True
     )
 
-    st.markdown('<div class="main-title">🏈 NFL Analytics Dashboard</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">NFL Analytics Dashboard</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sub-text">Prototype dashboard for team ratings, rankings, and future predictive models.</div>',
         unsafe_allow_html=True

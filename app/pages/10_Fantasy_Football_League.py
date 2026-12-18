@@ -83,7 +83,7 @@ past = previous_seasons(data)[::-1]  # newest first
 
 st.markdown(f"#### {name} · {season} · {teams_ct} teams")
 
-ALL_TIME = "🏛️ All-time"
+ALL_TIME = "All-time"
 view = st.selectbox(
     "Season", [f"{season} (current)", *past, ALL_TIME] if past else [f"{season} (current)"],
     key="fl_season",
@@ -96,7 +96,7 @@ if view == ALL_TIME:
     seasons = tuple(sorted(past))
     st.caption(f"Across {len(seasons)} completed seasons ({min(seasons)}–{max(seasons)}). "
                "Aggregated by owner, since team names get renamed most years.")
-    t_hist, t_h2h = st.tabs(["🏆 Franchise History", "⚔️ Head-to-Head"])
+    t_hist, t_h2h = st.tabs(["Franchise History", "Head-to-Head"])
 
     with t_hist:
         at = all_time_df(seasons)
@@ -134,7 +134,7 @@ if view != f"{season} (current)":
         st.stop()
 
     t_final, t_draft, t_grade, t_sched = st.tabs(
-        ["📊 Final Standings", "📝 Draft Recap", "🎯 Draft Grades", "📅 Schedule"])
+        ["Final Standings", "Draft Recap", "Draft Grades", "Schedule"])
 
     with t_final:
         fs = final_standings_df(hist)
@@ -143,7 +143,7 @@ if view != f"{season} (current)":
         else:
             champs = fs[fs["Finish"] == fs["Finish"].min()]
             label = "co-champions" if len(champs) > 1 else "champion"
-            st.success(f"🏆 **{yr} {label}:** " + "  ·  ".join(
+            st.success(f"**{yr} {label}:** " + "  ·  ".join(
                 f"**{c['Team']}** ({c['Owner']}) — {c['W']}-{c['L']}, {c['PF']:g} PF"
                 for _, c in champs.iterrows()))
             st.dataframe(fs[["Finish", "Seed", "Logo", "Team", "Owner",
@@ -236,7 +236,7 @@ if not draft_completed(data):
                 "show all-zero records and rosters will be empty until it does. "
                 "This page will fill in automatically once the season starts.")
 
-tab_standings, tab_rosters, tab_schedule = st.tabs(["📊 Standings", "🧢 Rosters", "📅 Schedule"])
+tab_standings, tab_rosters, tab_schedule = st.tabs(["Standings", "Rosters", "Schedule"])
 
 # ── Standings ─────────────────────────────────────────────────────────────────
 with tab_standings:

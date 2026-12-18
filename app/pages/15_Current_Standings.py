@@ -26,7 +26,7 @@ def _toggle_view():
 
 
 show_bracket = st.session_state.get("cs_bracket", False)
-_flip.button("📋 Flip back to standings" if show_bracket else "🏆 Flip to playoff bracket",
+_flip.button("Flip back to standings" if show_bracket else "Flip to playoff bracket",
              key="cs_flip", on_click=_toggle_view, use_container_width=True, type="primary")
 
 _base = get_base_dir()
@@ -162,7 +162,7 @@ with st.container(key="cs_front"):
     # ══════════════════════════════════════════════════════════════════════════════
     # LEAGUE STANDINGS TABLE
     # ══════════════════════════════════════════════════════════════════════════════
-    st.markdown("### 🏆 League Standings")
+    st.markdown("### League Standings")
 
     conf_opt = st.radio("Conference", ["All", "AFC", "NFC"], horizontal=True, key="cs_conf")
     league = table if conf_opt == "All" else table[table["conference"] == conf_opt]
@@ -213,7 +213,7 @@ with st.container(key="cs_front"):
     # ══════════════════════════════════════════════════════════════════════════════
     # DIVISION STANDINGS
     # ══════════════════════════════════════════════════════════════════════════════
-    st.markdown("### 📋 Division Standings")
+    st.markdown("### Division Standings")
 
     div_order = ["AFC East", "AFC North", "AFC South", "AFC West",
                  "NFC East", "NFC North", "NFC South", "NFC West"]

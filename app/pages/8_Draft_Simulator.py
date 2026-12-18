@@ -215,7 +215,7 @@ if espn_configured():
     if _lg_data:
         _league_setup = draft_setup(_lg_data)
 
-with st.expander("⚙️ Draft Settings", expanded=not settings_locked):
+with st.expander("Draft Settings", expanded=not settings_locked):
     league_opts = ["Custom mock"]
     if _league_setup:
         league_opts.append(_league_setup["league_name"] or "My ESPN league")
@@ -292,11 +292,11 @@ def _snake_order(teams: int, rounds: int, snake: bool) -> list:
 # ── Start / reset ────────────────────────────────────────────────────────────
 cstart, creset = st.columns([1, 1])
 if not settings_locked:
-    if cstart.button("🚀 Start Draft", type="primary", use_container_width=True, key="ds_start"):
+    if cstart.button("Start Draft", type="primary", use_container_width=True, key="ds_start"):
         path = _ensure_board(scoring)
         if path is None:
             st.error(
-                "Couldn't build the big board. Open **🔮 2026 Fantasy Predictions** "
+                "Couldn't build the big board. Open **2026 Fantasy Predictions** "
                 "once to generate it, then come back."
             )
             st.stop()
@@ -319,7 +319,7 @@ if not settings_locked:
         st.rerun()
     st.stop()
 
-if creset.button("🔄 Reset Draft", use_container_width=True, key="ds_reset"):
+if creset.button("Reset Draft", use_container_width=True, key="ds_reset"):
     for k in ("dr_started", "dr_order", "dr_board", "dr_drafted",
               "dr_picks", "dr_pick_idx", "dr_manual", "dr_robot_sigma",
               "dr_team_names", "ds_roster_view"):
@@ -1042,7 +1042,7 @@ def _roster_slot_rows(picks_list: list) -> list:
 
 # Shared column_config for any dataframe rendering headshot/team-logo columns.
 _IMG_COLS = {
-    "Headshot": st.column_config.ImageColumn("📷", width="small"),
+    "Headshot": st.column_config.ImageColumn("Photo", width="small"),
     "Team":     st.column_config.ImageColumn("Team", width="small"),
 }
 # Big board table — same image columns plus the unranked note on ESPN Rank.
@@ -1143,14 +1143,14 @@ active_slot = None if done else order[pick_idx]
 
 # ── Header status ────────────────────────────────────────────────────────────
 if done:
-    st.success("🏁 Draft complete! Review your roster below.")
+    st.success("Draft complete! Review your roster below.")
 else:
     cur_round = pick_idx // teams + 1
     on_clock = active_slot
     if manual:
-        who = f"🟠 **Manual mode** — you're picking for **{_team_label(on_clock)}**"
+        who = f"**Manual mode** — you're picking for **{_team_label(on_clock)}**"
     else:
-        who = ("🟢 **You're on the clock!**" if on_clock == user_slot
+        who = ("**You're on the clock!**" if on_clock == user_slot
                else f"{_team_label(on_clock)} is picking…")
     st.markdown(
         f"**Pick {pick_idx + 1} / {total_picks}**  ·  Round {cur_round}  ·  "
@@ -1161,7 +1161,7 @@ left, right = st.columns([1.4, 1])
 
 # ── Available board + user pick control ──────────────────────────────────────
 with left:
-    st.markdown("#### 📋 Your Big Board — Best Available")
+    st.markdown("#### Your Big Board — Best Available")
     avail = board[~board["player"].isin(drafted.keys())].copy()
 
     pos_filter = st.columns([1, 2])[0].selectbox(
@@ -1190,7 +1190,7 @@ with left:
             if not forced.empty:
                 pool = forced
                 warn_txt = (
-                    f"⚠️ Roster requirement — {who_txt} still need **{', '.join(needed)}**. "
+                    f"Roster requirement — {who_txt} still need **{', '.join(needed)}**. "
                     "Only those positions are selectable so the roster finishes with a full lineup."
                 )
 
@@ -1222,7 +1222,7 @@ with left:
     # with nothing naming it. Label it here instead, directly above the board.
     # Always rendered (with a spent-draft variant) so this column stays the same
     # height as the draft board beside it and the two tables line up.
-    st.markdown("**☑️ Draft** — tick the box on any player's row to draft them."
+    st.markdown("**Draft** — tick the box on any player's row to draft them."
                 if not done else "**Undrafted** — everyone still on the board.")
 
     # Click-to-draft: the board IS the pick control, so there's no separate list
@@ -1239,7 +1239,7 @@ with left:
         if warn_txt:
             st.warning(warn_txt)
         if sug is not None:
-            st.info(f"💡 **Suggested pick:** {sug['player']} ({sug['pos']}) — {sug['reason']}")
+            st.info(f"**Suggested pick:** {sug['player']} ({sug['pos']}) — {sug['reason']}")
         if len(sugs) > 1:
             st.caption("**Also considered** — " + "  ·  ".join(
                 f"{s['player']} ({s['pos']}): {s['reason']}" for s in sugs[1:]))
@@ -1257,7 +1257,7 @@ with left:
                 # Cap reached or a must-fill is in force. Say so rather than
                 # silently ignoring the click.
                 st.error(
-                    f"🚫 Can't draft **{picked['player']}** ({picked['pos']}) right now — "
+                    f"Can't draft **{picked['player']}** ({picked['pos']}) right now — "
                     + (f"{who_txt} must fill {', '.join(needed)} first."
                        if warn_txt else f"the {picked['pos']} limit is already full.")
                 )
@@ -1266,7 +1266,7 @@ with left:
         if pick_opts:
             # Kept as a fallback: the board lists every available player, but the
             # legal pool can be narrower, and this only ever offers legal picks.
-            with st.expander(f"🔍 Draft someone else ({len(pick_opts)} available)"):
+            with st.expander(f"Draft someone else ({len(pick_opts)} available)"):
                 labels = {
                     r["player"]: f'#{r["my_rank"]}  {r["player"]} ({r["pos"]}) · VOR {r["vor"]}'
                     for _, r in pool_view.iterrows()
@@ -1278,7 +1278,7 @@ with left:
                 choice = st.selectbox(pick_label, pick_opts, index=default_idx,
                                       format_func=lambda p: labels.get(p, p),
                                       key=f"ds_user_choice_{pick_idx}")
-                if st.button(f"✅ Draft {choice}", type="primary", use_container_width=True,
+                if st.button(f"Draft {choice}", type="primary", use_container_width=True,
                              key=f"ds_draft_btn_{pick_idx}"):
                     row = pool_view[pool_view["player"] == choice].iloc[0].to_dict()
                     _record_pick(active_slot, row)
@@ -1289,7 +1289,7 @@ with left:
 # Deliberately mirrors the big board's structure — header, filter, one-line
 # label, then a 430px table — so the two sit level with each other.
 with right:
-    st.markdown("#### 🗒️ Draft Board")
+    st.markdown("#### Draft Board")
 
     board_team = st.columns([1, 2])[0].selectbox(
         "Team", [0, *range(1, teams + 1)],
@@ -1300,7 +1300,7 @@ with right:
         ),
         key="ds_board_team",
     )
-    st.markdown("**🕒 Newest pick first.**")
+    st.markdown("**Newest pick first.**")
 
     log = [p for p in reversed(st.session_state.dr_picks)
            if board_team in (0, p["team"])]
@@ -1330,8 +1330,8 @@ with rsel:
         key="ds_roster_view", label_visibility="collapsed",
     )
 with rhdr:
-    st.markdown("### 🧢 Your Team" if roster_slot == user_slot
-                else f"### 🧢 {_team_label(roster_slot)}")
+    st.markdown("### Your Team" if roster_slot == user_slot
+                else f"### {_team_label(roster_slot)}")
 
 my_picks = [p for p in st.session_state.dr_picks if p["team"] == roster_slot]
 st.dataframe(
@@ -1342,13 +1342,13 @@ st.dataframe(
 
 _still_need = _needed_positions(roster_slot)
 if _still_need:
-    st.caption(f"⚠️ Still to fill: {', '.join(_still_need)}")
+    st.caption(f"Still to fill: {', '.join(_still_need)}")
 else:
-    st.caption("✅ All required starter positions filled.")
+    st.caption("All required starter positions filled.")
 
 # ── Team rosters & draft grades ──────────────────────────────────────────────
 st.markdown("---")
-st.markdown("### 📊 Team Rosters & Draft Grades")
+st.markdown("### Team Rosters & Draft Grades")
 st.caption(
     "Grades weigh each team's best startable lineup (VOR) plus a slice of bench "
     "depth, curved across the league. They're most meaningful once the draft is "

@@ -88,7 +88,7 @@ if page_sel_team != sel_team or page_sel_season != sel_season:
 
 if sel_season not in rating_seasons:
     st.info(
-        f"📡 The {sel_season} season hasn't started — stats below show as 0. "
+        f"The {sel_season} season hasn't started — stats below show as 0. "
         "This page connects to live data automatically once game results "
         "start landing in `team_ratings.csv`."
     )

@@ -381,10 +381,10 @@ st.warning(
     f"**Locking a pick here does not enter it.** Email the team to "
     f"**choppedfootball@gmail.com** before that team kicks off — that is the only "
     f"way the league accepts a pick. Changes are allowed right up until both the "
-    f"old and the new team have kicked off.", icon="📧")
+    f"old and the new team have kicked off.", icon="")
 
 if cur_week != LIVE_WEEK:
-    st.caption(f"👀 Looking ahead — the live week is **{LIVE_WEEK}**. "
+    st.caption(f"Looking ahead — the live week is **{LIVE_WEEK}**. "
                "Picks can only be locked for the live week.")
 
 st.info(
@@ -398,7 +398,6 @@ st.info(
     + " and ".join(f"{SURVIVAL_KEEP[e]:.0%} for {n}" for e, n in ENTRIES)
     + ", set by who still has a mulligan — because reaching Week 18 in a crowd is "
     "not the same thing as winning.",
-    icon="🧠",
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -558,7 +557,7 @@ for col, (eid, name) in zip(st.columns(2), ENTRIES):
         # The deadline that actually applies to this pick, which is later than the
         # week's first kickoff whenever the recommendation is not in the early
         # window — worth knowing before assuming a Sunday 1pm cutoff.
-        st.caption(f"📧 Email **{best['team']}** to choppedfootball@gmail.com by "
+        st.caption(f"Email **{best['team']}** to choppedfootball@gmail.com by "
                    f"{_clock(week_deadline(sched, cur_week, team=best['team']))}.")
 
         # The whole point of solving the season instead of the week: some team
@@ -572,9 +571,9 @@ for col, (eid, name) in zip(st.columns(2), ENTRIES):
                  if r["team"] in _later and r["win_prob"] > best["win_prob"]]
         # Always printed, even when nothing is being saved, so one entry's held-back
         # note does not shove that entry's controls a line lower than the other's.
-        st.caption("🔒 Held back: " + " · ".join(f"**{t}** for Wk {w}"
+        st.caption("Held back: " + " · ".join(f"**{t}** for Wk {w}"
                                                  for t, w in _held[:4]) if _held
-                   else "🔓 Nothing stronger is being saved — this is the top team left.")
+                   else "Nothing stronger is being saved — this is the top team left.")
 
         # The recommendation is a recommendation, not a lock — the selectbox
         # defaults to it but lets a gut call be recorded, because a pick made in
@@ -591,13 +590,13 @@ for col, (eid, name) in zip(st.columns(2), ENTRIES):
                               index=teams.index(best["team"]),
                               format_func=labels.get, key=f"cs_choice_{eid}")
         if cur_week == LIVE_WEEK:
-            if st.button(f"🔒 Lock in {choice} for Week {cur_week}",
+            if st.button(f"Lock in {choice} for Week {cur_week}",
                          key=f"cs_lock_{eid}", type="primary",
                          use_container_width=True):
                 record_pick(cur_week, eid, choice)
                 st.rerun()
         else:
-            st.button(f"🔒 Lock in {choice}", key=f"cs_lock_{eid}",
+            st.button(f"Lock in {choice}", key=f"cs_lock_{eid}",
                       disabled=True, use_container_width=True,
                       help=f"Set the sidebar week back to {LIVE_WEEK} to lock a pick.")
 
@@ -656,7 +655,7 @@ for col, (eid, name) in zip(st.columns(2), ENTRIES):
                        f'{best["team_wins"]:.1f}, and the tiebreaker is paid out of '
                        f'what you have left')
             st.caption(
-                f'⚖️ Highest **EV** this week is **{ev_best["team"]}** '
+                f'Highest **EV** this week is **{ev_best["team"]}** '
                 f'({ev_best["pot_ev"]:.2f} vs {best["pot_ev"]:.2f}) at '
                 f'{ev_best["win_prob"]:.0%} to win — passed over because {_reason}.')
 
@@ -698,7 +697,7 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════════════════
 # PICK LOG
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 📜 Pick log")
+st.markdown("### Pick log")
 
 if graded.empty:
     st.caption("Nothing locked in yet. Picks land here as soon as you lock them, and "
@@ -724,7 +723,7 @@ else:
                "the games are over; it downloads the results and rebuilds the ratings. "
                "(*Reload From Disk* does not download anything.)")
 
-with st.expander("💾 Backup, restore and hand-editing"):
+with st.expander("Backup, restore and hand-editing"):
     st.markdown(
         f"The log lives at `{picks_path().relative_to(get_base_dir())}`. On the deployed "
         "app that file survives a browser refresh but **not** a redeploy or an idle "
@@ -758,7 +757,7 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════════════════
 # LEAGUE LEADERBOARD
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 🏅 League leaderboard")
+st.markdown("### League leaderboard")
 
 _board = _load_leaderboard(_SHEET_TTL_KEY)
 if _board is None:
@@ -810,7 +809,7 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════════════════
 # SEASON MAP
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 🗺️ Season map")
+st.markdown("### Season map")
 st.caption(f"The schedule from Week {cur_week} on, recomputed from the current "
            "projection so it stays true as the season moves.")
 
@@ -867,7 +866,7 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════════════════
 # STRATEGY
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 📋 How to play it")
+st.markdown("### How to play it")
 
 _worst_week = int(_danger.index[0]) if not _danger.empty else cur_week
 _worst_pct = f"{_danger.iloc[0]}%" if not _danger.empty else "n/a"

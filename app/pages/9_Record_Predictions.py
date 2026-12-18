@@ -43,10 +43,10 @@ with st.container(key="rp_toolbar"):
     _tb_back, _tb_mid, _tb_flip = st.columns(3, vertical_alignment="center")
     if _tb_back.button("← Back to Team Ratings", key="back_to_ratings", use_container_width=True):
         st.switch_page("pages/1_Team_Ratings.py")
-    if _tb_mid.button("🗓️ Weekly Matchups", key="rp_to_matchups", use_container_width=True,
+    if _tb_mid.button("Weekly Matchups", key="rp_to_matchups", use_container_width=True,
                       help="Every game this week with win probabilities and Vegas lines"):
         st.switch_page("pages/12_Weekly_Matchups.py")
-    _tb_flip.button("📋 Flip back to projections" if _show_bracket else "🏆 Flip to projected bracket",
+    _tb_flip.button("Flip back to projections" if _show_bracket else "Flip to projected bracket",
                     key="rp_flip", on_click=_toggle_bracket, use_container_width=True,
                     type="primary")
 
@@ -114,7 +114,7 @@ else:
         # ══════════════════════════════════════════════════════════════════════════════
         # LEAGUE PROJECTIONS TABLE
         # ══════════════════════════════════════════════════════════════════════════════
-        st.markdown("### 🏆 League Projections")
+        st.markdown("### League Projections")
 
         conf_opt = st.radio("Conference", ["All", "AFC", "NFC"], horizontal=True, key="rp_conf")
         league = table if conf_opt == "All" else table[table["conference"] == conf_opt]
@@ -180,7 +180,7 @@ else:
         # ══════════════════════════════════════════════════════════════════════════════
         # PROJECTED DIVISION STANDINGS
         # ══════════════════════════════════════════════════════════════════════════════
-        st.markdown("### 📋 Projected Division Standings")
+        st.markdown("### Projected Division Standings")
 
         div_order = ["AFC East", "AFC North", "AFC South", "AFC West",
                      "NFC East", "NFC North", "NFC South", "NFC West"]
@@ -211,7 +211,7 @@ else:
 # ══════════════════════════════════════════════════════════════════════════════
 # TEAM FOCUS
 # ══════════════════════════════════════════════════════════════════════════════
-st.markdown("### 🔍 Team Deep Dive")
+st.markdown("### Team Deep Dive")
 
 team_names = table.sort_values("team")["team"].tolist()
 default = st.session_state.get("profile_team", team_names[0])
@@ -254,7 +254,7 @@ o_color = "#1f6b37" if o_delta >= 0 else "#c8322b"
 d_arrow = "▼" if d_delta <= 0 else "▲"  # fewer points allowed = green
 d_color = "#1f6b37" if d_delta <= 0 else "#c8322b"
 st.markdown(
-    f"#### 🔄 Offseason Impact &nbsp; "
+    f"#### Offseason Impact &nbsp; "
     f"<span style='color:{o_color};font-weight:700;'>{o_arrow} {o_delta:+.1f} off. PPG</span> &nbsp;·&nbsp; "
     f"<span style='color:{d_color};font-weight:700;'>{d_arrow} {d_delta:+.1f} PPG allowed</span>",
     unsafe_allow_html=True,
@@ -264,21 +264,21 @@ st.markdown(
 st.markdown("**Offense** — predicted scoring shift from acquisitions & losses")
 ac1, ac2, ac3 = st.columns(3)
 with ac1:
-    st.markdown("**➕ Additions**")
+    st.markdown("**Additions**")
     if off_ch["adds"]:
         for a in off_ch["adds"][:5]:
             st.markdown(f"- {a['player']} ({a['pos']}) — from {a['from']} · {a['ppr']:.0f} PPR")
     else:
         st.caption("None of note.")
 with ac2:
-    st.markdown("**➖ Departures**")
+    st.markdown("**Departures**")
     if off_ch["losses"]:
         for l in off_ch["losses"][:5]:
             st.markdown(f"- {l['player']} ({l['pos']}) — {l['ppr']:.0f} PPR in '25")
     else:
         st.caption("None of note.")
 with ac3:
-    st.markdown("**🌟 Rookie / New Starters**")
+    st.markdown("**Rookie / New Starters**")
     if off_ch["rookies"]:
         for r in off_ch["rookies"][:5]:
             st.markdown(f"- {r['player']} ({r['pos']})")
@@ -289,21 +289,21 @@ with ac3:
 st.markdown("**Defense** — points-allowed shift from front-7 & secondary turnover")
 dc1, dc2, dc3 = st.columns(3)
 with dc1:
-    st.markdown("**➕ Additions**")
+    st.markdown("**Additions**")
     if def_ch["adds"]:
         for a in def_ch["adds"][:5]:
             st.markdown(f"- {a['player']} ({a['pos']}) — from {a['from']}")
     else:
         st.caption("None of note.")
 with dc2:
-    st.markdown("**➖ Departures**")
+    st.markdown("**Departures**")
     if def_ch["losses"]:
         for l in def_ch["losses"][:5]:
             st.markdown(f"- {l['player']} ({l['pos']})")
     else:
         st.caption("None of note.")
 with dc3:
-    st.markdown("**🌟 New Starters**")
+    st.markdown("**New Starters**")
     if def_ch["rookies"]:
         for r in def_ch["rookies"][:5]:
             st.markdown(f"- {r['player']} ({r['pos']})")
