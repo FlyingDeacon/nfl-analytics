@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_teams, get_logo, load_preseason_rankings, _normalize_name
 from utils.nav import render_sidebar_nav, render_last_updated
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Fantasy Football · NFL", page_icon="🏆", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -57,22 +58,25 @@ pos_col  = next((c for c in ["position", "pos"] if c in weekly.columns), None)
 
 FANTASY_POSITIONS = ["QB", "RB", "WR", "TE", "K"]
 
-# ── Sidebar filters ──────────────────────────────────────────────────────────
+# ── Filters (on the page, in the filter bar) ─────────────────────────────────
 if "fan_v" not in st.session_state:
     st.session_state["fan_v"] = 0
 _v = st.session_state["fan_v"]
 
 seasons = sorted(weekly["season"].dropna().unique().astype(int), reverse=True)
-sel_season = st.sidebar.selectbox("Season", seasons, key=f"fan_season_{_v}")
+_fb = filter_bar("fan")
+_f1, _f2, _f3, _f4 = _fb.columns([1, 1.5, 1, 1.4], vertical_alignment="bottom")
+_f5, _f6 = _fb.columns([3.9, 1], vertical_alignment="bottom")
+sel_season = _f1.selectbox("Season", seasons, key=f"fan_season_{_v}")
 
-scoring = st.sidebar.radio("Scoring Format", ["PPR", "Standard", "Half PPR"], key=f"fan_scoring_{_v}")
+scoring = _f2.radio("Scoring Format", ["PPR", "Standard", "Half PPR"], key=f"fan_scoring_{_v}", horizontal=True)
 # Determine preferred points column; will be validated/overridden after data is loaded
 _pts_col_pref = "fantasy_points_ppr" if scoring == "PPR" else "fantasy_points"
 pts_col = _pts_col_pref
 
-sel_pos = st.sidebar.selectbox("Position", ["All"] + FANTASY_POSITIONS, key=f"fan_pos_{_v}")
+sel_pos = _f3.selectbox("Position", ["All"] + FANTASY_POSITIONS, key=f"fan_pos_{_v}")
 
-top_n = st.sidebar.slider("Show top N players", 5, 50, 25, key=f"fan_top_n_{_v}")
+top_n = _f4.slider("Show top N players", 5, 50, 25, key=f"fan_top_n_{_v}")
 
 # Player autocomplete — scoped to selected season & position
 _player_pool = weekly[weekly["season"] == sel_season].copy()
@@ -80,13 +84,13 @@ if pos_col and sel_pos != "All":
     _player_pool = _player_pool[_player_pool[pos_col] == sel_pos]
 if name_col:
     _season_players = sorted(_player_pool[name_col].dropna().unique().tolist())
-    sel_player = st.sidebar.selectbox(
+    sel_player = _f5.selectbox(
         "Search Player", ["All Players"] + _season_players, key=f"fan_player_{_v}"
     )
 else:
     sel_player = "All Players"
 
-if st.sidebar.button("Reset Filters", key="fan_reset", use_container_width=True):
+if _f6.button("Reset Filters", key="fan_reset", use_container_width=True):
     st.session_state["fan_v"] = _v + 1
     st.rerun()
 

@@ -9,6 +9,7 @@ import plotly.express as px
 from utils.styles import NFL_CSS, TEAM_COLORS, TEAM_CHART_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_teams, get_logo
 from utils.nav import render_sidebar_nav
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Player Stats · NFL", page_icon="🏃", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -40,15 +41,18 @@ if weekly.empty:
     st.warning("No weekly player data found. Run load_nfl_data.py first.")
     st.stop()
 
-# ── Sidebar ──────────────────────────────────────────────────────────────────
+# ── Filters (on the page, in the filter bar) ─────────────────────────────────
 if "ps_v" not in st.session_state:
     st.session_state["ps_v"] = 0
 _v = st.session_state["ps_v"]
 
 seasons = sorted(weekly["season"].dropna().unique().astype(int), reverse=True)
-sel_season = st.sidebar.selectbox("Season", seasons, key=f"ps_season_{_v}")
-stat_type  = st.sidebar.radio("Stat Category", ["Passing", "Rushing", "Receiving"], key=f"ps_stat_{_v}")
-top_n      = st.sidebar.slider("Show top N players", 5, 50, 20, key=f"ps_top_n_{_v}")
+_fb = filter_bar("ps")
+_f1, _f2, _f3 = _fb.columns([1, 1.4, 1.4], vertical_alignment="bottom")
+_f4, _f5 = _fb.columns([2.6, 1], vertical_alignment="bottom")
+sel_season = _f1.selectbox("Season", seasons, key=f"ps_season_{_v}")
+stat_type  = _f2.radio("Stat Category", ["Passing", "Rushing", "Receiving"], key=f"ps_stat_{_v}", horizontal=True)
+top_n      = _f3.slider("Show top N players", 5, 50, 20, key=f"ps_top_n_{_v}")
 
 # Player autocomplete
 name_col_detect = next((c for c in ["player_display_name", "player_name", "name"] if c in weekly.columns), None)
@@ -56,13 +60,13 @@ if name_col_detect:
     season_players = sorted(
         weekly[weekly["season"] == sel_season][name_col_detect].dropna().unique().tolist()
     )
-    sel_player = st.sidebar.selectbox(
+    sel_player = _f4.selectbox(
         "Search Player", ["All Players"] + season_players, key=f"ps_player_{_v}"
     )
 else:
     sel_player = "All Players"
 
-if st.sidebar.button("Reset Filters", key="ps_reset", use_container_width=True):
+if _f5.button("Reset Filters", key="ps_reset", use_container_width=True):
     st.session_state["ps_v"] = _v + 1
     st.rerun()
 

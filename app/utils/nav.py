@@ -241,7 +241,7 @@ def render_sidebar_nav(current_page: str = ""):
         // ── Create the floating filter button in the parent DOM ──
         var btn = pdoc.createElement('div');
         btn.id = 'nfl-filter-btn';
-        btn.textContent = '\\u2630 Filters';       // ☰ Filters
+        btn.textContent = '\\u2630 Menu';          // ☰ Menu (the sidebar holds site navigation)
         btn.setAttribute('role', 'button');
         btn.setAttribute('tabindex', '0');
         btn.style.cssText = [

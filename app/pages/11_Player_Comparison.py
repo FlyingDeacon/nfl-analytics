@@ -19,6 +19,7 @@ from utils.data_loader import (
     _file_mtime, _normalize_name,
 )
 from utils.nav import render_sidebar_nav, render_last_updated
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Player Comparison · NFL", page_icon="⚔️", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -146,6 +147,23 @@ st.markdown("""
     font-family: var(--font-label); font-weight: 600; font-size: 0.62rem;
     text-transform: uppercase; letter-spacing: 0.1em; color: var(--ci); margin-top: 5px;
 }
+
+/* ── 2026 season-so-far strip ── */
+.pc-now { margin-top: 0.7rem; border: 2.5px solid var(--ci); border-radius: 4px; overflow: hidden; background: var(--cs); }
+.pc-now .hd {
+    background: var(--ci); color: var(--cl); font-family: var(--font-label); font-weight: 700;
+    font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 4px 6px;
+    border-bottom: 3px solid var(--ca);
+}
+.pc-now .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pc-now .row > div { padding: 7px 2px 6px; border-right: 1.5px dotted var(--ci); min-width: 0; }
+.pc-now .row > div:last-child { border-right: none; }
+.pc-now .v { font-family: var(--font-display); font-size: 1.1rem; color: var(--ci); line-height: 1; }
+.pc-now .k {
+    font-family: var(--font-label); font-weight: 600; font-size: 0.62rem;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--ci); margin-top: 5px;
+}
+.pc-now .none { font-family: var(--font-label); font-size: 0.8rem; color: var(--ci); padding: 8px; opacity: 0.8; }
 
 /* ── Center VS column ── */
 .pc-center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -310,6 +328,35 @@ def _load_board(path: str, mtime: float) -> pd.DataFrame:
     return df
 
 
+CUR_SEASON = 2026
+
+
+@st.cache_data(show_spinner=False)
+def _current_season_ranks(scoring: str, mtime: float) -> pd.DataFrame:
+    """Where each player stands in the 2026 season so far: overall and
+    positional rank by points scored, with points, games and per-game."""
+    wk = load_weekly(mtime=mtime)
+    df = wk[(wk["season"] == CUR_SEASON) & (wk["season_type"] == "REG")].copy()
+    df = df[df["position"].isin(["QB", "RB", "WR", "TE", "K"])]
+    if df.empty:
+        return pd.DataFrame(columns=["name_key"])
+    col = SCORING_COL[scoring]
+    if col == "__half":
+        df["__half"] = (df["fantasy_points"] + df["fantasy_points_ppr"]) / 2
+    g = df.groupby("player_display_name")
+    out = pd.DataFrame({
+        "cur_pos": g["position"].last(),
+        "cur_pts": g[col].sum().round(1),
+        "cur_games": g[col].count(),
+    }).reset_index()
+    out["cur_week"] = int(df["week"].max())  # the league's latest week, same for everyone
+    out["cur_ppg"] = (out["cur_pts"] / out["cur_games"].replace(0, np.nan)).round(1)
+    out["cur_rank"] = out["cur_pts"].rank(ascending=False, method="min").astype(int)
+    out["cur_pos_rank"] = out.groupby("cur_pos")["cur_pts"].rank(ascending=False, method="min").astype(int)
+    out["name_key"] = out["player_display_name"].map(_normalize_name)
+    return out.drop(columns=["player_display_name"]).drop_duplicates("name_key")
+
+
 @st.cache_data(show_spinner=False)
 def _last_season_stats(scoring: str, mtime: float) -> pd.DataFrame:
     """Per-player 2025 production, consistency and finish ranks."""
@@ -419,8 +466,9 @@ def _season_totals(scoring: str, mtime: float) -> pd.DataFrame:
     return out.rename(columns={col: "pts"})
 
 
-# ── Sidebar ──────────────────────────────────────────────────────────────────
-sel_scoring = st.sidebar.radio("Scoring Format", SCORING_FORMATS, key="pc_scoring")
+# ── Filters (on the page, in the filter bar) ─────────────────────────────────
+with filter_bar("pc"):
+    sel_scoring = st.radio("Scoring Format", SCORING_FORMATS, key="pc_scoring", horizontal=True)
 POSITIONS = ["All", "QB", "RB", "WR", "TE", "K", "DEF"]
 
 board_path = _ensure_board(sel_scoring)
@@ -437,7 +485,7 @@ _CUR_HEADSHOTS = load_headshots(
 
 data = board.merge(
     last.drop(columns=["player", "position"], errors="ignore"), on="name_key", how="left"
-)
+).merge(_current_season_ranks(sel_scoring, _weekly_mtime), on="name_key", how="left")
 
 # ── Player pickers ───────────────────────────────────────────────────────────
 def _names_for(pos: str) -> list[str]:
@@ -632,6 +680,25 @@ for _, metrics in GROUPS:
 # HERO — the VS arena
 # ══════════════════════════════════════════════════════════════════════════════
 
+def _now_html(row, pos) -> str:
+    """The 2026-so-far strip: live overall and positional rank by points scored."""
+    rank = _num(row.get("cur_rank"))
+    if rank is None or pd.isna(rank):
+        return ('<div class="pc-now"><div class="hd">2026 Season So Far</div>'
+                '<div class="none">No 2026 games yet</div></div>')
+    cells = [
+        (f"#{int(rank)}", "Overall"),
+        (f"{_text(row.get('cur_pos')) or pos}{int(row['cur_pos_rank'])}", "Position"),
+        (_fmt_1(_num(row.get("cur_pts"))), "Points"),
+        (_fmt_1(_num(row.get("cur_ppg"))), "Per Game"),
+    ]
+    body = "".join(f'<div><div class="v">{v}</div><div class="k">{k}</div></div>' for v, k in cells)
+    wk = _num(row.get("cur_week"))
+    thru = f" · thru Wk {int(wk)}" if wk is not None and not pd.isna(wk) else ""
+    return (f'<div class="pc-now"><div class="hd">2026 Season So Far{thru}</div>'
+            f'<div class="row">{body}</div></div>')
+
+
 def _side_html(row, color, side_cls) -> str:
     name = str(row["player"])
     team = str(row["team"])
@@ -691,6 +758,7 @@ def _side_html(row, color, side_cls) -> str:
             <div class="cap">2026 Expected Points</div>
         </div>
         <div class="pc-mini">{mini_html}</div>
+        {_now_html(row, pos)}
     </div></div>"""
 
 

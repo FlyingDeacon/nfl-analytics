@@ -9,6 +9,7 @@ from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_schedules, load_teams
 from utils.helmets import helmet_img
 from utils.nav import render_sidebar_nav
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Schedule · NFL", page_icon="📅", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -30,21 +31,23 @@ st.markdown("""
 schedules = load_schedules()
 teams     = load_teams()
 
-# ── Sidebar ──────────────────────────────────────────────────────────────────
+# ── Filters (on the page, in the filter bar) ─────────────────────────────────
 if "sch_v" not in st.session_state:
     st.session_state["sch_v"] = 0
 _v = st.session_state["sch_v"]
 
 seasons = sorted(schedules["season"].dropna().unique().astype(int), reverse=True)
-sel_season = st.sidebar.selectbox("Season", seasons, key=f"sch_season_{_v}")
+_fb = filter_bar("sch")
+_f1, _f2, _f3, _f4 = _fb.columns([1, 1, 1.1, 0.8], vertical_alignment="bottom")
+sel_season = _f1.selectbox("Season", seasons, key=f"sch_season_{_v}")
 
 abbr_col = "team_abbr" if "team_abbr" in teams.columns else "team"
 all_teams = sorted(teams[abbr_col].dropna().unique().tolist())
-sel_team  = st.sidebar.selectbox("Filter by Team", ["All Teams"] + all_teams, key=f"sch_team_{_v}")
+sel_team  = _f2.selectbox("Filter by Team", ["All Teams"] + all_teams, key=f"sch_team_{_v}")
 
-view = st.sidebar.radio("View", ["Results", "Upcoming"], key=f"sch_view_{_v}")
+view = _f3.radio("View", ["Results", "Upcoming"], key=f"sch_view_{_v}", horizontal=True)
 
-if st.sidebar.button("Reset Filters", key="sch_reset", use_container_width=True):
+if _f4.button("Reset Filters", key="sch_reset", use_container_width=True):
     st.session_state["sch_v"] = _v + 1
     st.rerun()
 

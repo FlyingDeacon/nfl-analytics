@@ -16,6 +16,7 @@ from utils.survivor import (compassion_default, current_week,
                             survival_probability, week_deadline, week_options)
 from utils.projection import matchup_tables, input_paths
 from utils.nav import render_sidebar_nav, render_last_updated
+from utils.filters import filter_bar
 from utils.gate import require_passcode
 
 st.set_page_config(page_title="CHOPPED Survivor · NFL", page_icon="🔪", layout="wide")
@@ -272,9 +273,9 @@ def _recommend(opts: pd.DataFrame, eid: str) -> pd.Series:
 # ══════════════════════════════════════════════════════════════════════════════
 LIVE_WEEK = current_week(sched)
 
-st.sidebar.markdown('<div class="sidebar-filters-label">CHOPPED</div>',
-                    unsafe_allow_html=True)
-cur_week = st.sidebar.number_input(
+_fb = filter_bar("cs")
+_f1, _f2, _f3 = _fb.columns([1, 1, 1.3], vertical_alignment="bottom")
+cur_week = _f1.number_input(
     "Week", min_value=1, max_value=LAST_WEEK, value=LIVE_WEEK, step=1,
     key="cs_week",
     help=f"Defaults to the live week ({LIVE_WEEK}) off the schedule. Change it to "
@@ -286,14 +287,14 @@ cur_week = int(cur_week)
 # than against 87. Falls back to a hand-set number only if the sheet is down.
 _live_board = _load_leaderboard(_SHEET_TTL_KEY)
 _alive_now = int(_live_board["alive"].sum()) if _live_board is not None else 60
-pool_size = int(st.sidebar.number_input(
+pool_size = int(_f2.number_input(
     "Entries still alive", min_value=2, max_value=1000, value=_alive_now, step=1,
     key="cs_pool",
     help="Drives the EV column. Pot share is what you are actually playing for, "
          "and how much being different is worth depends entirely on how many "
          "people you would be splitting with. Counted off the league sheet: "
          f"{_alive_now} of the original 87 can still win."))
-diverge = st.sidebar.toggle(
+diverge = _f3.toggle(
     "Split the two entries", value=False, key="cs_diverge",
     help="Keeps Blake off every team in Alaina's blueprint. Off by default: the "
          "hedge reads well but simulates badly, because it buys decorrelation by "

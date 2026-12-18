@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_teams, get_logo, load_depth_charts
 from utils.nav import render_sidebar_nav, render_last_updated
+from utils.filters import filter_bar
 from utils.tables import UNRANKED_MARK, rank_display
 from utils.fantasy_accuracy import accuracy as fantasy_accuracy
 from model.projection import (
@@ -1194,18 +1195,20 @@ _v = st.session_state["pred_v"]
 # Scoring format selector — drives TARGET_COL and REPLACEMENT_LEVEL below.
 # Half PPR is computed as (Standard + PPR) / 2  (mathematically exact:
 # half-PPR awards 0.5 pts/reception, which is the midpoint of 0 and 1).
-sel_scoring = st.sidebar.radio(
+_fb = filter_bar("pred")
+_f1, _f2, _f3, _f4 = _fb.columns([1.5, 1, 1.4, 0.8], vertical_alignment="bottom")
+sel_scoring = _f1.radio(
     "Scoring Format",
     ["PPR", "Half PPR", "Standard"],
-    key=f"pred_scoring_{_v}",
+    key=f"pred_scoring_{_v}", horizontal=True,
     help="Switches the projection target and recalibrates VOR replacement levels."
 )
 
-sel_pos = st.sidebar.selectbox("Position", ["All"] + list(POSITION_FEATURES.keys()) + ["K", "DEF"],
+sel_pos = _f2.selectbox("Position", ["All"] + list(POSITION_FEATURES.keys()) + ["K", "DEF"],
                                key=f"pred_pos_{_v}")
-top_n = st.sidebar.slider("Big Board Size", 10, 200, 100, key=f"pred_top_{_v}")
+top_n = _f3.slider("Big Board Size", 10, 200, 100, key=f"pred_top_{_v}")
 
-if st.sidebar.button("Reset Filters", key="pred_reset", use_container_width=True):
+if _f4.button("Reset Filters", key="pred_reset", use_container_width=True):
     st.session_state["pred_v"] = _v + 1
     st.rerun()
 

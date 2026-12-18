@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_ratings, load_teams
 from utils.nav import render_sidebar_nav
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Historical · NFL", page_icon="📈", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -36,7 +37,11 @@ if "hist_v" not in st.session_state:
 _v = st.session_state["hist_v"]
 
 all_teams = sorted(ratings["team"].dropna().unique().tolist())
-sel_teams = st.sidebar.multiselect(
+# Filters on the page, in the filter bar
+_fb = filter_bar("hist")
+_f1 = _fb.container()
+_f2, _f3, _f4 = _fb.columns([1, 1.6, 0.8], vertical_alignment="bottom")
+sel_teams = _f1.multiselect(
     "Select Teams (up to 8)",
     all_teams,
     default=all_teams[:4],
@@ -44,18 +49,18 @@ sel_teams = st.sidebar.multiselect(
     key=f"hist_teams_{_v}",
 )
 
-metric = st.sidebar.selectbox("Metric", ["net_ppg", "ppg", "oppg"], key=f"hist_metric_{_v}")
+metric = _f2.selectbox("Metric", ["net_ppg", "ppg", "oppg"], key=f"hist_metric_{_v}")
 METRIC_LABELS = {"net_ppg": "Net PPG", "ppg": "Offensive PPG", "oppg": "Defensive PPG Allowed"}
 
 seasons = sorted(ratings["season"].dropna().unique().astype(int))
-season_range = st.sidebar.select_slider(
+season_range = _f3.select_slider(
     "Season Range",
     options=seasons,
     value=(min(seasons), max(seasons)),
     key=f"hist_range_{_v}",
 )
 
-if st.sidebar.button("Reset Filters", key="hist_reset", use_container_width=True):
+if _f4.button("Reset Filters", key="hist_reset", use_container_width=True):
     st.session_state["hist_v"] = _v + 1
     st.rerun()
 
@@ -66,7 +71,7 @@ df = ratings[
 ].copy()
 
 if not sel_teams:
-    st.info("Select at least one team from the sidebar.")
+    st.info("Select at least one team in the filters above.")
     st.stop()
 
 df = df[df["team"].isin(sel_teams)]

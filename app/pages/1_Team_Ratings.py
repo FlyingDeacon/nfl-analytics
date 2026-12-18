@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_ratings, load_teams, get_logo, add_ranks, get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
+from utils.filters import filter_bar
 
 st.set_page_config(page_title="Team Ratings · NFL", page_icon="📊", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -50,24 +51,26 @@ _base   = get_base_dir()
 ratings = load_ratings(mtime=_file_mtime(_base / "data/processed/team_ratings.csv"))
 teams   = load_teams(mtime=_file_mtime(_base / "data/raw/teams.csv"))
 
-# ── Sidebar filters ──────────────────────────────────────────────────────────
+# ── Filters (on the page, in the filter bar) ─────────────────────────────────
 if "tr_v" not in st.session_state:
     st.session_state["tr_v"] = 0
 _v = st.session_state["tr_v"]
 
 seasons = sorted(ratings["season"].dropna().unique(), reverse=True)
-selected_season = st.sidebar.selectbox("Season", seasons, key=f"tr_season_{_v}")
+_fb = filter_bar("tr")
+_f1, _f2, _f3, _f4 = _fb.columns([1, 1, 1, 0.8], vertical_alignment="bottom")
+selected_season = _f1.selectbox("Season", seasons, key=f"tr_season_{_v}")
 
 full_df = ratings[ratings["season"] == selected_season].copy()
 full_df = add_ranks(full_df)
 
 team_list = ["All Teams"] + sorted(full_df["team"].unique().tolist())
-selected_team = st.sidebar.selectbox("Team", team_list, key=f"tr_team_{_v}")
+selected_team = _f2.selectbox("Team", team_list, key=f"tr_team_{_v}")
 
-sort_metric = st.sidebar.selectbox("Sort by", ["net_ppg", "ppg", "oppg", "games"], key=f"tr_sort_{_v}")
+sort_metric = _f3.selectbox("Sort by", ["net_ppg", "ppg", "oppg", "games"], key=f"tr_sort_{_v}")
 ascending   = sort_metric == "oppg"
 
-if st.sidebar.button("Reset Filters", key="tr_reset", use_container_width=True):
+if _f4.button("Reset Filters", key="tr_reset", use_container_width=True):
     st.session_state["tr_v"] = _v + 1
     st.rerun()
 
