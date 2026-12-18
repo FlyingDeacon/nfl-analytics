@@ -6,7 +6,8 @@ import streamlit as st
 import pandas as pd
 
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
-from utils.data_loader import load_schedules, load_teams, get_logo
+from utils.data_loader import load_schedules, load_teams
+from utils.helmets import helmet_img
 from utils.nav import render_sidebar_nav
 
 st.set_page_config(page_title="Schedule · NFL", page_icon="📅", layout="wide")
@@ -79,18 +80,20 @@ def filter_by_team(frame, team):
     return frame[(frame[home_team_col] == team) | (frame[away_team_col] == team)]
 
 # ── Helper: render a score badge ─────────────────────────────────────────────
-def logo_tag(abbr, w=28):
-    url = get_logo(abbr, teams)
-    return f'<img src="{url}" width="{w}" style="vertical-align:middle; margin:0 4px;">' if url else f"<b>{abbr}</b>"
+def logo_tag(abbr, w=50, flip=False):
+    """The team's 80s two-bar helmet; flip=True faces it left, so the two
+    helmets in a game row face each other."""
+    svg = helmet_img(abbr, size=w, flip=flip)
+    return f'<span style="display:inline-block; vertical-align:middle; margin:0 6px;">{svg}</span>'
 
 def score_badge(home, away, h_score, a_score):
     h_win = h_score > a_score
-    hw = "font-weight:700; color:#1e1e2e;" if h_win else "color:#8b8fa8;"
-    aw = "font-weight:700; color:#1e1e2e;" if not h_win else "color:#8b8fa8;"
+    hw = "font-weight:700; color:#2a2119;" if h_win else "color:#8a7a5e;"
+    aw = "font-weight:700; color:#2a2119;" if not h_win else "color:#8a7a5e;"
     return (
         f'<span style="{hw}">{logo_tag(home)} {home} {int(h_score)}</span>'
-        f' <span style="color:#c8cdd8; padding:0 6px;">vs</span>'
-        f' <span style="{aw}">{int(a_score)} {away} {logo_tag(away)}</span>'
+        f' <span style="color:#c8322b; padding:0 6px; font-family:Oswald,sans-serif; font-weight:600;">vs</span>'
+        f' <span style="{aw}">{int(a_score)} {away} {logo_tag(away, flip=True)}</span>'
     )
 
 # ── RESULTS ──────────────────────────────────────────────────────────────────
@@ -115,8 +118,8 @@ if view == "Results":
             date_str = f" — {row[gameday_col]}" if gameday_col and pd.notna(row.get(gameday_col)) else ""
             week_str = f"Week {int(row[week_col])}" if week_col and pd.notna(row.get(week_col)) else ""
             st.markdown(
-                f'<div style="padding:10px 0; border-bottom:1px solid #e2e5ef;">'
-                f'<span style="color:#8b8fa8; font-size:0.8rem; margin-right:12px;">'
+                f'<div style="padding:10px 0; border-bottom:1.5px dashed #b9a57e;">'
+                f'<span style="color:#6b5638; font-family:Oswald,sans-serif; letter-spacing:.06em; text-transform:uppercase; font-size:0.78rem; margin-right:12px;">'
                 f'{week_str}{date_str}</span>{badge}</div>',
                 unsafe_allow_html=True,
             )
@@ -148,12 +151,12 @@ else:
             week_str = f"Week {int(row[week_col])}" if week_col and pd.notna(row.get(week_col)) else ""
 
             st.markdown(
-                f'<div style="padding:10px 0; border-bottom:1px solid #e2e5ef;">'
-                f'<span style="color:#8b8fa8; font-size:0.8rem; margin-right:12px;">'
+                f'<div style="padding:10px 0; border-bottom:1.5px dashed #b9a57e;">'
+                f'<span style="color:#6b5638; font-family:Oswald,sans-serif; letter-spacing:.06em; text-transform:uppercase; font-size:0.78rem; margin-right:12px;">'
                 f'{week_str} · {date_str}{time_str}</span>'
                 f'{logo_tag(home)} <b>{home}</b>'
-                f' <span style="color:#4f46e5; padding:0 8px; font-family:\'DM Sans\',sans-serif;">vs</span>'
-                f' <b>{away}</b> {logo_tag(away)}</div>',
+                f' <span style="color:#c8322b; padding:0 8px; font-family:Oswald,sans-serif; font-weight:600;">vs</span>'
+                f' <b>{away}</b> {logo_tag(away, flip=True)}</div>',
                 unsafe_allow_html=True,
             )
     else:

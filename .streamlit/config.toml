@@ -10,6 +10,10 @@ baseRadius = "0.3rem"
 borderColor = "#6b5638"
 showWidgetBorder = true
 
+[server]
+# Serves app/static/ (the team helmet icons) at app/static/...
+enableStaticServing = true
+
 [theme.sidebar]
 backgroundColor = "#1f6b37"
 secondaryBackgroundColor = "#185a2d"

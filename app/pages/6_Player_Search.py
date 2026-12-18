@@ -7,12 +7,13 @@ import html
 import streamlit as st
 import pandas as pd
 
-from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
+from utils.styles import (NFL_CSS, PLOTLY_LAYOUT, CARD_PALETTES,
+                          DEFAULT_CARD_PALETTE)
 from utils.data_loader import (load_weekly, load_teams, load_headshots, get_logo,
                                get_base_dir, _file_mtime, _normalize_name)
 from utils.nav import render_sidebar_nav
-from utils.art import cartoon, cartoon_for_position
-from utils.helmets import helmet_svg
+from utils.art import cartoon, cartoon_for
+from utils.helmets import helmet_img
 
 st.set_page_config(page_title="Player Search · NFL", page_icon="🔍", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -26,17 +27,6 @@ if st.button("← Back to Player Stats", key="back_btn", help="Return to Player 
 
 st.markdown("<style>div[data-testid='stButton']:has(button:contains('Back')) { max-width: 150px; }</style>", unsafe_allow_html=True)
 
-st.markdown("""
-<div class="nfl-page-header">
-    <div class="icon">🃏</div>
-    <div>
-        <div class="title">Player Card</div>
-        <div class="subtitle">Flip it over · career stat lines, ranks and the week-by-week log</div>
-    </div>
-</div>
-<div class="gold-rule"></div>
-""", unsafe_allow_html=True)
-
 # ── Load data ───────────────────────────────────────────────────────────────
 weekly = load_weekly()
 teams = load_teams()
@@ -45,15 +35,6 @@ if weekly.empty:
     st.warning("No weekly player data found. Run load_nfl_data.py first.")
     st.stop()
 
-# ── Sidebar filters ──────────────────────────────────────────────────────────
-if "ps_search_v" not in st.session_state:
-    st.session_state["ps_search_v"] = 0
-_v = st.session_state["ps_search_v"]
-
-seasons = sorted(weekly["season"].dropna().unique().astype(int), reverse=True)
-sel_season = st.sidebar.selectbox("Season", seasons, key=f"ps_search_season_{_v}")
-
-# Get player list
 name_col_detect = next((c for c in ["player_display_name", "player_name", "name"] if c in weekly.columns), None)
 pos_col = next((c for c in ["position", "pos"] if c in weekly.columns), None)
 team_col = next((c for c in ["recent_team", "posteam", "team"] if c in weekly.columns), None)
@@ -62,22 +43,86 @@ if not name_col_detect:
     st.error("Player name column not found")
     st.stop()
 
-# Filter by season
-season_data = weekly[weekly["season"] == sel_season].copy()
+if "ps_search_v" not in st.session_state:
+    st.session_state["ps_search_v"] = 0
+_v = st.session_state["ps_search_v"]
+seasons = sorted(weekly["season"].dropna().unique().astype(int), reverse=True)
 
-# Get unique players for the season
-season_players = sorted(season_data[name_col_detect].dropna().unique().tolist())
+# ── Header with the card picker top right ────────────────────────────────────
+# The lookup lives on the page, not in the sidebar, so it's the first thing a
+# new visitor sees: a little cream "pull a card" ticket beside the title.
+st.markdown("""
+<style>
+.st-key-ps_picker {
+    background: var(--card-bg, #f8f0dc) var(--grain);
+    border: 2px solid #2a2119;
+    border-radius: 6px;
+    box-shadow: 5px 5px 0 #2a2119;
+    padding: 14px 16px 6px;
+    position: relative;
+    margin-top: 14px;
+}
+.st-key-ps_picker .pick-tab {
+    position: absolute; top: -13px; left: 14px;
+    background: #c8322b; color: #f8f0dc;
+    border: 2px solid #2a2119; border-radius: 3px;
+    font-family: 'Oswald', sans-serif; font-weight: 600;
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 1px 10px;
+}
+.st-key-ps_picker [data-testid="stWidgetLabel"] p {
+    font-family: 'Oswald', sans-serif; font-weight: 600;
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+}
+@media (min-width: 769px) {
+    .st-key-ps_picker [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 12px; }
+    .st-key-ps_picker [data-testid="stColumn"]:first-child { flex: 0 0 30% !important; min-width: 0 !important; width: auto !important; }
+    .st-key-ps_picker [data-testid="stColumn"]:last-child { flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; }
+}
+/* Filters are on the page now, so the mobile drawer button has nothing to open */
+#nfl-filter-btn { display: none !important; }
+</style>
+""", unsafe_allow_html=True)
 
-# Searchable player selector
-sel_player = st.sidebar.selectbox(
-    "Search & Select Player",
-    season_players,
-    key=f"ps_search_player_{_v}",
-    help="Start typing to search for a player"
-)
+head_col, pick_col = st.columns([1.35, 1], vertical_alignment="center", gap="large")
+with head_col:
+    st.markdown("""
+<div class="nfl-page-header">
+    <div class="icon">🃏</div>
+    <div>
+        <div class="title">Player Card</div>
+        <div class="subtitle">Flip it over · career stat lines, ranks and the week-by-week log</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+with pick_col:
+    with st.container(key="ps_picker"):
+        st.markdown('<div class="pick-tab">Pull a card</div>', unsafe_allow_html=True)
+        c_season, c_player = st.columns([1, 2.4])
+        with c_season:
+            sel_season = st.selectbox("Season", seasons, key=f"ps_search_season_{_v}")
+        season_data = weekly[weekly["season"] == sel_season].copy()
+        season_players = sorted(season_data[name_col_detect].dropna().unique().tolist())
+        # Open on the season's top fantasy scorer so the page never starts blank
+        default_idx = None
+        if "fantasy_points_ppr" in season_data.columns and season_players:
+            top = (season_data.groupby(name_col_detect)["fantasy_points_ppr"].sum().idxmax())
+            default_idx = season_players.index(top) if top in season_players else None
+        with c_player:
+            sel_player = st.selectbox(
+                "Player",
+                season_players,
+                index=default_idx,
+                placeholder="Type a name…",
+                key=f"ps_search_player_{_v}",
+                help="Start typing to search for a player",
+            )
+
+st.markdown('<div class="gold-rule"></div>', unsafe_allow_html=True)
 
 if not sel_player:
-    st.sidebar.warning("Please select a player")
+    st.info("Pick a season and type a player's name in the box at the top right to pull their card.")
     st.stop()
 
 # Get all rows for the selected player in this season
@@ -210,7 +255,7 @@ if player_pic and pd.notna(player_pic):
     photo_html = f'<img src="{html.escape(str(player_pic))}" alt="">'
 else:
     photo_html = '<div class="cb-nophoto">NO<br>PHOTO</div>'
-logo_html = f'<div class="cb-logo">{helmet_svg(player_team, team_logo_url, size=110)}</div>'
+logo_html = f'<div class="cb-logo">{helmet_img(player_team, size=116)}</div>'
 
 st.markdown("""
 <style>
@@ -268,7 +313,7 @@ st.markdown("""
     padding: 1px 9px; margin-right: 8px; border-radius: 2px;
 }
 .cb-logo { filter: drop-shadow(3px 3px 0 rgba(74,29,18,0.4)); }
-.cb-logo svg { display: block; }
+.cb-logo img { display: block; }
 
 .cb-body {
     display: grid; grid-template-columns: 170px 1fr;
@@ -341,12 +386,10 @@ table.cb-stats tr.tot td {
     color: var(--cb-ink);
 }
 .cb-fact .toon {
-    flex: none; width: 150px;
-    background: var(--cb-stock);
-    border: 2px solid var(--cb-ink); border-radius: 4px;
-    padding: 2px;
+    flex: none; width: 130px;
+    display: flex; align-items: center; justify-content: center;
 }
-.cb-fact .toon svg { display: block; width: 100%; height: auto; }
+.cb-fact .toon img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; }
 .cb-fact .q {
     flex: none; width: 46px; height: 46px; border-radius: 50%;
     background: var(--cb-ink); color: var(--cb-light);
@@ -365,7 +408,8 @@ table.cb-stats tr.tot td {
 @media (max-width: 680px) {
     .cb { padding: 10px; }
     .cb-head { grid-template-columns: auto 1fr auto; gap: 10px; }
-    .cb-logo svg { width: 72px; height: auto; }
+    .cb-logo img { width: 76px; height: auto; }
+    .cb-fact .toon { width: 92px; }
     .cb-body { grid-template-columns: 1fr; }
     .cb-photo { max-width: 170px; }
     .cb-bio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -386,8 +430,8 @@ bio = [
 ]
 bio_html = "".join(f"<div><small>{k}</small><b>{html.escape(str(v))}</b></div>" for k, v in bio)
 
-# The cartoon panel: a little figure for the player's position, in his team colour
-toon_html = cartoon(cartoon_for_position(player_pos), TEAM_COLORS.get(str(player_team), "#c8322b"), 150)
+# The cartoon panel: a hand-drawn picture to suit the player's position
+toon_html = cartoon(cartoon_for(player_pos, f"{player_name} {sel_season}"), 130)
 
 card_back = f"""
 <div class="cb"><div class="cb-frame">
@@ -410,7 +454,98 @@ card_back = f"""
 </div>
 </div></div>
 """
-st.markdown(card_back, unsafe_allow_html=True)
+# ── Team colours ─────────────────────────────────────────────────────────────
+# Reprint the back in the player's team palette (dusty 80s stock and ink)
+_stock, _ink, _light, _accent = CARD_PALETTES.get(str(player_team), DEFAULT_CARD_PALETTE)
+st.markdown(f"""<style>
+.cb, .cf {{ --cb-stock: {_stock}; --cb-ink: {_ink}; --cb-light: {_light}; --cb-accent: {_accent}; }}
+.cb-no {{ border-color: var(--cb-accent); }}
+.cb-stats thead th {{ border-bottom: 3px solid var(--cb-accent) !important; }}
+.cb-name {{ text-shadow: 3px 3px 0 var(--cb-light), 5px 5px 0 var(--cb-accent); }}
+</style>""", unsafe_allow_html=True)
+
+# ── Card front (test: one player only) ───────────────────────────────────────
+# Freely licensed photos only, credited on the card. Click the card to flip it.
+CARD_FRONTS = {
+    "Bryce Young": dict(
+        photo="https://upload.wikimedia.org/wikipedia/commons/3/3c/"
+              "Bryce_Young_Carolina_Panthers_2023_season_%28cropped%29.png",
+        credit="Photo: Tennessee Titans / Wikimedia Commons · CC BY 3.0",
+        source="https://commons.wikimedia.org/wiki/File:"
+               "Bryce_Young_Carolina_Panthers_2023_season_(cropped).png",
+    ),
+}
+front = CARD_FRONTS.get(str(player_name))
+if front:
+    nickname = str(team_full).split()[-1] if team_full else str(player_team)
+    front_html = (
+        '<div class="cf"><div class="cf-frame">'
+        f'<div class="cf-team">{html.escape(nickname)}</div>'
+        f'<div class="cf-photo"><img src="{html.escape(front["photo"])}" alt="{html.escape(str(player_name))}">'
+        f'<div class="cf-helmet">{helmet_img(player_team, size=84)}</div></div>'
+        f'<div class="cf-bar"><span class="cf-pos">{html.escape(str(player_pos))}</span>'
+        f'<span class="cf-name">{html.escape(str(player_name))}</span></div>'
+        f'<a class="cf-credit" href="{html.escape(front["source"])}" target="_blank" rel="noopener">'
+        f'{html.escape(front["credit"])}</a>'
+        '</div></div>'
+    )
+    st.markdown("""<style>
+.flip-hint { text-align: center; font-family: var(--font-label); font-weight: 600;
+    font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; margin: 0.2rem 0 -0.1rem; }
+.flip-hint span { background: var(--accent, #c8322b); color: #f8f0dc; border: 2px solid #2a2119;
+    border-radius: 3px; padding: 2px 10px; box-shadow: 2px 2px 0 #2a2119; }
+label.flipcard { display: block; cursor: pointer; perspective: 2200px; }
+label.flipcard > input { position: absolute; opacity: 0; pointer-events: none; }
+.flip-inner { display: grid; transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.3,.1,.2,1); }
+.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-face.front { transform: rotateY(180deg); }
+label.flipcard > input:checked + .flip-inner { transform: rotateY(180deg); }
+label.flipcard:hover .cb, label.flipcard:hover .cf { translate: -2px -2px; }
+
+/* 80s card front: team-colour border, framed action photo, slanted team
+   name up top, helmet badge, name and position along the bottom. The white
+   trim is true white, as printed on the official cards. */
+.cf { width: min(520px, 100%); aspect-ratio: 5 / 7; margin: 0.4rem auto 2.2rem;
+    background: var(--cb-stock); background-image: var(--grain);
+    border: 3px solid var(--ink); border-radius: 12px; padding: 16px;
+    box-shadow: 8px 8px 0 var(--ink); box-sizing: border-box; }
+.cf-frame { height: 100%; display: flex; flex-direction: column; position: relative;
+    border: 3px solid var(--cb-ink); border-radius: 6px; background: var(--cb-ink); overflow: hidden; }
+.cf-team { font-family: var(--font-display); font-size: clamp(2rem, 7vw, 3.3rem); line-height: 1;
+    text-transform: uppercase; color: #ffffff; background: var(--cb-accent);
+    padding: 10px 14px 8px; transform: skewY(-4deg); transform-origin: left;
+    margin: 6px -4px -14px; position: relative; z-index: 2;
+    text-shadow: 3px 3px 0 var(--cb-ink); border-bottom: 4px solid var(--cb-ink); }
+.cf-photo { flex: 1; position: relative; min-height: 0; border-top: 4px solid #ffffff;
+    border-bottom: 4px solid #ffffff; }
+.cf-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block;
+    filter: saturate(0.88) contrast(1.06) sepia(0.12); }
+.cf-helmet { position: absolute; left: 10px; bottom: 8px; width: 112px; height: 112px;
+    border-radius: 50%; background: #ffffff; border: 4px solid var(--cb-ink);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+.cf-helmet img { width: 84px; height: auto; margin: 2px 0 0 2px; }
+.cf-bar { display: flex; align-items: center; gap: 12px; background: var(--cb-stock);
+    padding: 10px 14px; }
+.cf-pos { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--cb-accent);
+    color: #ffffff; border: 3px solid var(--cb-ink); display: flex; align-items: center;
+    justify-content: center; font-family: var(--font-display); font-size: 1.05rem; }
+.cf-name { font-family: var(--font-script); font-size: clamp(1.9rem, 6vw, 2.7rem); line-height: 1;
+    color: var(--cb-ink); transform: rotate(-3deg); text-shadow: 2px 2px 0 #ffffff; }
+.cf-credit { position: absolute; right: 6px; bottom: 76px; z-index: 3; font-size: 0.55rem;
+    letter-spacing: .04em; color: #fff !important; background: rgba(0,0,0,.45); padding: 1px 5px;
+    border-radius: 2px; text-decoration: none; }
+</style>""", unsafe_allow_html=True)
+    st.markdown(
+        '<div class="flip-hint"><span>&#8635; Click the card to flip it</span></div>'
+        '<label class="flipcard"><input type="checkbox" aria-label="Flip the card">'
+        '<div class="flip-inner">'
+        f'<div class="flip-face back">{card_back.strip()}</div>'
+        f'<div class="flip-face front">{front_html}</div>'
+        '</div></label>', unsafe_allow_html=True)
+else:
+    st.markdown(card_back, unsafe_allow_html=True)
 
 # ── Player Rankings ──────────────────────────────────────────────────────────
 st.markdown("### Player Rankings (vs. Position Group)")

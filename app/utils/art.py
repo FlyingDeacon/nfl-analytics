@@ -6,8 +6,14 @@ drawings on old card backs. No artwork is copied from real cards, so the site
 owns all of it outright.
 
 ICONS are 48x48 and used for page headers, sidebar links, home cards and the
-mobile nav. CARTOONS are 140x120 card-back panels picked by position.
+mobile nav.
+
+The card-back cartoons are hand-drawn pictures from a sheet of 20
+(data/art/card_cartoons_sheet.webp), cut out by scripts/cut_card_cartoons.py
+into app/static/cartoons/ and picked to suit the player's position.
 """
+import zlib
+from pathlib import Path
 from urllib.parse import quote
 
 INK = "#2a2119"
@@ -152,83 +158,44 @@ def icon_uri(name: str) -> str:
 
 
 # ── Card-back cartoons ───────────────────────────────────────────────────────
-def _head(cx, cy, jersey):
-    """Cartoon head in a helmet, facing right."""
-    return f"""
-        <circle cx="{cx}" cy="{cy}" r="11" fill="{SKIN}" {_S}/>
-        <path d="M{cx-11} {cy+1} A11 11 0 0 1 {cx+11} {cy-2} L{cx+3} {cy-1} Z" fill="{jersey}" {_S}/>
-        <path d="M{cx+5} {cy+1} H{cx+14} M{cx+13} {cy-1} V{cy+8} M{cx+5} {cy+6} H{cx+14}" stroke="#9a948a" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="{cx+6}" cy="{cy+3}" r="1.3" fill="{INK}"/>
-        <path d="M{cx+3} {cy+7} q3 2 6 0" stroke="{INK}" stroke-width="1.5" stroke-linecap="round"/>"""
+_TOON_DIR = Path(__file__).resolve().parent.parent / "static" / "cartoons"
+_TOON_URL = "app/static/cartoons"
 
+_DEFENCE = ["tackle", "wrap_tackle", "fumble", "ref_flag"]
+_OFFICIALS = ["ref_whistle", "ref_first_down", "chain_gang", "ref_timeout", "ref_hips", "coach"]
 
-def _ball(cx, cy, rot=-30, rx=8, ry=5):
-    return f"""
-        <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" transform="rotate({rot} {cx} {cy})" fill="{BROWN}" {_S}/>
-        <path d="M{cx-3} {cy} H{cx+3}" transform="rotate({rot} {cx} {cy})" stroke="{CREAM}" stroke-width="1.5" stroke-linecap="round"/>"""
-
-
-def _ground():
-    return f'<path d="M8 112 H132" {_S}/><path d="M20 116 H40 M70 116 H95" stroke="{INK}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>'
-
-
-_CARTOONS = {
-    # Quarterback winding up to throw
-    "passer": lambda c: f"""
-        {_ground()}
-        <path d="M58 50 L66 50 L76 82 L52 82 Z" fill="{c}" {_S}/>
-        <text x="64" y="74" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="12" fill="{CREAM}">12</text>
-        <path d="M56 82 L48 110 M72 82 L84 110" {_s(4)}/>
-        <path d="M58 54 L40 38 L36 22" {_s(4)}/>
-        <path d="M70 54 L88 62" {_s(4)}/>
-        {_head(64, 38, c)}
-        {_ball(34, 18, -40)}
-        <path d="M22 12 q-6 4-4 10 M16 20 q-4 3-2 8" stroke="{INK}" stroke-width="1.8" stroke-linecap="round" fill="none"/>""",
-    # Running back in full stride, ball tucked
-    "runner": lambda c: f"""
-        {_ground()}
-        <path d="M14 58 H34 M10 70 H30 M16 82 H34" stroke="{INK}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M58 50 L72 46 L84 76 L60 82 Z" fill="{c}" {_S}/>
-        <text x="70" y="70" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="12" fill="{CREAM}">32</text>
-        <path d="M62 82 L44 96 L40 110 M80 78 L96 92 L112 90" {_s(4)}/>
-        <path d="M60 56 L46 66" {_s(4)}/>
-        {_ball(80, 62, -20)}
-        <path d="M74 54 L86 60" {_s(4)}/>
-        {_head(72, 36, c)}""",
-    # Receiver leaping for the ball
-    "catcher": lambda c: f"""
-        {_ground()}
-        <path d="M60 52 L74 52 L78 84 L56 84 Z" fill="{c}" {_S}/>
-        <text x="67" y="76" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="12" fill="{CREAM}">88</text>
-        <path d="M58 84 L50 100 L56 108 M76 84 L88 96" {_s(4)}/>
-        <path d="M62 56 L54 26 M72 56 L80 26" {_s(4)}/>
-        {_head(67, 40, c)}
-        {_ball(67, 16, 0, 10, 6)}
-        <path d="M50 8 l-6 -4 M84 8 l6 -4 M67 2 V-2" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>""",
-    # Referee signalling touchdown
-    "referee": lambda c: f"""
-        {_ground()}
-        <path d="M56 50 H84 L82 86 H58 Z" fill="{CREAM}" {_S}/>
-        <path d="M62 50 V86 M70 50 V86 M78 50 V86" stroke="{INK}" stroke-width="3"/>
-        <path d="M60 86 L56 110 M80 86 L84 110" {_s(4)}/>
-        <path d="M58 54 L44 16 M82 54 L96 16" {_s(4)}/>
-        <circle cx="44" cy="14" r="3.5" fill="{SKIN}" {_s(1.8)}/>
-        <circle cx="96" cy="14" r="3.5" fill="{SKIN}" {_s(1.8)}/>
-        <circle cx="70" cy="38" r="11" fill="{SKIN}" {_S}/>
-        <path d="M59 35 A11 11 0 0 1 81 35 Z" fill="{INK}"/>
-        <path d="M58 35 H86" {_S}/>
-        <circle cx="66" cy="40" r="1.3" fill="{INK}"/><circle cx="74" cy="40" r="1.3" fill="{INK}"/>
-        <ellipse cx="70" cy="45" rx="2.6" ry="2" fill="{INK}"/>
-        <path d="M100 30 l8 -4 M100 22 l9 0 M34 30 l-8 -4 M34 22 l-9 0" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>""",
+# The cartoons that suit each position, most fitting first
+TOONS_BY_POSITION = {
+    "QB": ["qb_pass", "ref_touchdown", "center_snap"],
+    "RB": ["runner", "stiff_arm", "dive_pylon", "wrap_tackle"],
+    "FB": ["stiff_arm", "runner", "wrap_tackle"],
+    "WR": ["diving_catch", "high_catch", "dive_pylon", "ref_touchdown"],
+    "TE": ["high_catch", "stiff_arm", "ref_touchdown"],
+    "K": ["field_goal"], "PK": ["field_goal"],
+    "P": ["punt"],
+    "C": ["center_snap"], "G": ["center_snap"], "T": ["center_snap"],
+    "OL": ["center_snap"], "OT": ["center_snap"], "OG": ["center_snap"],
+    **{pos: _DEFENCE for pos in
+       ["DL", "DE", "DT", "NT", "LB", "OLB", "ILB", "MLB", "DB", "CB", "S", "SS", "FS"]},
 }
 
 
-def cartoon(kind: str, jersey: str = RED, width: int = 120) -> str:
-    """A card-back cartoon panel: 'passer', 'runner', 'catcher' or 'referee'."""
-    body = _CARTOONS.get(kind, _CARTOONS["referee"])(jersey)
-    return _svg(body, "0 -6 140 126").replace("<svg ", f'<svg width="{width}" ', 1)
+def cartoon_for(pos: str, seed: str = "") -> str:
+    """The name of a cartoon that suits the position.
+
+    `seed` (say the player's name and season) picks among the position's
+    cartoons, so different cards show different pictures but one card always
+    shows the same one.
+    """
+    pool = TOONS_BY_POSITION.get(str(pos).upper(), _OFFICIALS)
+    return pool[zlib.crc32(seed.encode()) % len(pool)]
 
 
-def cartoon_for_position(pos: str) -> str:
-    return {"QB": "passer", "RB": "runner", "FB": "runner",
-            "WR": "catcher", "TE": "catcher"}.get(str(pos).upper(), "referee")
+def cartoon(name: str, width: int = 120) -> str:
+    """An <img> of the named card-back cartoon (class "toon-img")."""
+    path = _TOON_DIR / f"{name}.png"
+    if not path.exists():
+        name, path = "ref_whistle", _TOON_DIR / "ref_whistle.png"
+    st = path.stat()
+    return (f'<img class="toon-img" src="{_TOON_URL}/{name}.png?v={int(st.st_mtime)}{st.st_size}" '
+            f'width="{width}" alt="">')

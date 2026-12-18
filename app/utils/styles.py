@@ -33,6 +33,48 @@ TEAM_CHART_COLORS = {
     "TEN": ("#4B92DB", "#0C2340"), "WAS": ("#5A1414", "#FFB612"),
 }
 
+# Card-back palettes: each team's colours knocked back to the dusty,
+# one-ink look of an 80s card back. (stock, ink, light, accent): stock is the
+# card board, ink the printing colour, light the panel tint, accent the trim.
+CARD_PALETTES = {
+    "ARI": ("#e7b3a3", "#5c1528", "#f6dacf", "#1d1d1d"),
+    "ATL": ("#e9aea4", "#3d0c12", "#f7d8d1", "#1d1d1d"),
+    "BAL": ("#c7bde6", "#241452", "#e6e0f4", "#b08a1e"),
+    "BUF": ("#b8cdea", "#0c2a66", "#e1eaf6", "#c8262f"),
+    "CAR": ("#a9d6ec", "#0d2a3a", "#dcf0f8", "#1d1d1d"),
+    "CHI": ("#f2bf9a", "#0b162a", "#f9e0cc", "#c83803"),
+    "CIN": ("#f6b48c", "#2a1206", "#fbd9c2", "#1d1d1d"),
+    "CLE": ("#f3b48d", "#3a2005", "#f9dac4", "#e8541c"),
+    "DAL": ("#c3cbd6", "#041e42", "#e5e9ef", "#6f7e88"),
+    "DEN": ("#f7bd94", "#0a2343", "#fbdec8", "#e2571a"),
+    "DET": ("#b5d3ea", "#0a3d63", "#e0edf7", "#8f979c"),
+    "GB":  ("#f2d58a", "#1d3a2e", "#f9eac2", "#1d3a2e"),
+    "HOU": ("#c8d0dc", "#03202f", "#e6eaf0", "#a71930"),
+    "IND": ("#c0cfe3", "#002c5f", "#e3eaf3", "#7d8a95"),
+    "JAX": ("#a8d4d6", "#06363e", "#dcefef", "#c99a2e"),
+    "KC":  ("#f4b0ae", "#6e0c18", "#fad7d5", "#e8a90e"),
+    "LAC": ("#b3d7f0", "#0a2a52", "#ddeefa", "#e5ac0a"),
+    "LAR": ("#b9c9ec", "#0b2463", "#e2e9f7", "#e5b400"),
+    "LV":  ("#cfd2d3", "#141414", "#eceeee", "#6e7377"),
+    "MIA": ("#a6dcdc", "#00505a", "#dbf1f0", "#f26a21"),
+    "MIN": ("#cdbde6", "#33175a", "#e9e0f4", "#e6aa1f"),
+    "NE":  ("#c0cad8", "#0b2140", "#e3e8ef", "#c8262f"),
+    "NO":  ("#e8d9b5", "#1d1a14", "#f5ecd6", "#9a7a3c"),
+    "NYG": ("#b8c3e3", "#0b2265", "#e1e6f4", "#b3202f"),
+    "NYJ": ("#b0d6c2", "#0e3e2d", "#dceee4", "#1d1d1d"),
+    "PHI": ("#a9cfcf", "#00373d", "#dcecec", "#7e888c"),
+    "PIT": ("#f4d27a", "#141414", "#f9e7b9", "#c8262f"),
+    "SEA": ("#bcd1c3", "#0b2140", "#e3ede6", "#4f9a1f"),
+    "SF":  ("#ebc0b0", "#6e0a0a", "#f6e0d6", "#a88a4a"),
+    "TB":  ("#eeb0a7", "#3a2c22", "#f7d8d2", "#c9361a"),
+    "TEN": ("#bcd6ef", "#0c2340", "#e1edf8", "#c8262f"),
+    "WAS": ("#e9b9a7", "#4a1010", "#f6ddd2", "#d99a10"),
+}
+CARD_PALETTES["LA"] = CARD_PALETTES["LAR"]
+# Players with no team on file keep the original salmon Topps back
+DEFAULT_CARD_PALETTE = ("#eeb487", "#4a1d12", "#f6cfa9", "#c8322b")
+
+
 NFL_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@400;500;600;700&family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@500;600;700&family=Yellowtail&display=swap');

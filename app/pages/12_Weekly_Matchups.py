@@ -5,8 +5,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import streamlit as st
 
 from utils.styles import NFL_CSS, TEAM_COLORS
-from utils.data_loader import load_teams, load_schedules, get_logo, get_base_dir, _file_mtime
-from utils.helmets import helmet_svg
+from utils.data_loader import load_teams, load_schedules, get_base_dir, _file_mtime
+from utils.helmets import helmet_img
 from utils.survivor import MARKET_WEIGHT
 from utils.projection import matchup_tables, input_paths
 from utils.nav import render_sidebar_nav, render_last_updated
@@ -57,7 +57,7 @@ st.markdown("""
 .mu-side { flex: 1; display: flex; flex-direction: column; align-items: center;
            gap: 5px; min-width: 0; }
 .mu-side img { width: 42px; height: 42px; object-fit: contain; }
-.mu-side svg.helmet { display: block; filter: drop-shadow(2px 3px 0 rgba(42,33,25,0.25)); }
+.mu-side img.helmet { display: block; filter: drop-shadow(2px 3px 0 rgba(42,33,25,0.25)); }
 .mu-noimg { width: 42px; height: 42px; display: flex; align-items: center;
             justify-content: center; font-weight: 800; color: var(--muted); }
 .mu-abbr { font-size: 0.82rem; font-weight: 700; color: var(--text-sec);
@@ -125,7 +125,7 @@ def _kickoff(row) -> str:
 def _crest(abbr: str, home: bool = False) -> str:
     """The team's 80s-style helmet; the home side is mirrored so the two
     helmets face each other across the card."""
-    return helmet_svg(abbr, get_logo(abbr, teams_df), size=78, flip=home)
+    return helmet_img(abbr, size=84, flip=home)
 
 
 def _card(row) -> str:
