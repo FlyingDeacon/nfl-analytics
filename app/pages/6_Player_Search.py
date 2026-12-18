@@ -477,6 +477,10 @@ st.markdown(f"""<style>
 # photos/credits.csv; a photo added by hand below wins. No photo: a placeholder.
 CARD_PHOTOS = {
     "Bryce Young": dict(rel="photos/bryce_young.jpg", pos="center center"),
+    # Hand-picked via Google Images; originals in the "NFL Analytics Card Photos" Drive folder
+    "Tetairoa McMillan": dict(rel="photos/tetairoa_mcmillan.jpg", pos="center top"),
+    "Jalen Coker": dict(rel="photos/jalen_coker.jpg", pos="center top"),
+    "Brycen Tremayne": dict(rel="photos/brycen_tremayne.jpg", pos="center top"),
 }
 _credits_csv = get_base_dir() / "app" / "static" / "photos" / "credits.csv"
 _credit = None
