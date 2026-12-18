@@ -11,7 +11,9 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 
-from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
+from utils.styles import (NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT, CARD_PALETTES,
+                          DEFAULT_CARD_PALETTE)
+from utils.helmets import helmet_img
 from utils.data_loader import (
     load_weekly, load_teams, load_headshots, get_logo, get_base_dir,
     _file_mtime, _normalize_name,
@@ -43,213 +45,200 @@ st.markdown("""
 
 st.markdown("""
 <style>
+/* ── The VS arena: two card fronts, each printed in its team's card palette ── */
 .pc-arena {
     display: grid;
-    grid-template-columns: 1fr 96px 1fr;
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
     align-items: stretch;
-    gap: 0;
-    margin: 0.2rem 0 1.6rem;
+    margin: 0.4rem 0 1.8rem;
 }
 .pc-side {
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 1.5rem 1.4rem 1.3rem;
-    text-align: center;
-    overflow: hidden;
-    box-shadow: var(--shadow-md);
+    position: relative; text-align: center;
+    background: var(--cs); background-image: var(--grain);
+    border: 3px solid var(--ink); border-radius: 12px;
+    padding: 12px; box-shadow: 7px 7px 0 var(--ink);
 }
-/* Team-tinted wash behind the hero */
-.pc-side::before {
-    content: "";
-    position: absolute; inset: 0 0 auto 0;
-    height: 132px;
-    background: linear-gradient(180deg, var(--tc-wash), transparent);
-    pointer-events: none;
+.pc-frame {
+    border: 2.5px solid var(--ci); border-radius: 6px;
+    padding: 0 14px 14px; height: 100%; box-sizing: border-box;
 }
-.pc-side::after {
-    content: "";
-    position: absolute; top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--tc), var(--tc-soft));
+/* Slanted team banner across the top, as on the 80s fronts */
+.pc-banner {
+    font-family: var(--font-display); text-transform: uppercase; line-height: 1;
+    font-size: clamp(1.3rem, 2.4vw, 1.9rem); color: #ffffff; background: var(--ca);
+    margin: 10px -16px 16px; padding: 8px 14px 6px; transform: skewY(-3deg);
+    border-top: 3px solid var(--ci); border-bottom: 3px solid var(--ci);
+    text-shadow: 2px 2px 0 var(--ci);
 }
-.pc-side.right::after {
-    background: linear-gradient(270deg, var(--tc), var(--tc-soft));
-}
+.pc-side.left .pc-banner { text-align: left; transform-origin: left; }
+.pc-side.right .pc-banner { text-align: right; transform-origin: right; transform: skewY(3deg); }
 
-/* ── Headshot bubble ── */
-.pc-bubble { position: relative; width: 156px; height: 156px; margin: 0.2rem auto 0; }
-.pc-ring {
-    width: 156px; height: 156px; border-radius: 50%; padding: 4px;
-    background: conic-gradient(from 200deg, var(--tc), var(--tc-soft), var(--tc));
-    box-shadow: 0 14px 34px var(--tc-glow), 0 2px 6px rgba(0,0,0,0.10);
-}
+/* ── Headshot in a white circle, helmet badge facing the VS ── */
+.pc-bubble { position: relative; width: 148px; height: 148px; margin: 0 auto; }
 .pc-face {
-    width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
-    background: radial-gradient(circle at 50% 30%, #ffffff, #e9ecf5);
+    width: 148px; height: 148px; border-radius: 50%; overflow: hidden; box-sizing: border-box;
+    background: #ffffff; border: 4px solid var(--ci); box-shadow: 4px 4px 0 var(--ci);
     display: flex; align-items: flex-end; justify-content: center;
 }
-.pc-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.pc-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    filter: saturate(0.9) contrast(1.05) sepia(0.08); }
 .pc-face .pc-initials {
-    font-family: 'DM Sans', sans-serif; font-size: 2.4rem; font-weight: 800;
-    color: var(--tc-txt); align-self: center; letter-spacing: -0.02em; opacity: 0.55;
+    font-family: var(--font-display); font-size: 2.6rem; color: var(--ci);
+    align-self: center; opacity: 0.6;
 }
-.pc-teamchip {
-    position: absolute; right: -4px; bottom: 4px;
-    width: 50px; height: 50px; border-radius: 50%;
-    background: #fff; border: 2px solid #fff; padding: 6px;
-    object-fit: contain;
-    box-shadow: 0 5px 16px rgba(0,0,0,0.20);
+.pc-helmet {
+    position: absolute; bottom: -4px; width: 64px; height: 64px; border-radius: 50%;
+    background: #ffffff; border: 3px solid var(--ci); box-shadow: 2px 2px 0 var(--ci);
+    display: flex; align-items: center; justify-content: center;
 }
+.pc-side.left .pc-helmet { right: -14px; }
+.pc-side.right .pc-helmet { left: -14px; }
+.pc-helmet img { width: 46px; height: auto; }
 
 /* ── Identity ── */
 .pc-name {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em;
-    color: var(--text); line-height: 1.15;
-    margin: 0.95rem 0 0.1rem;
+    font-family: var(--font-script); font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.05;
+    color: var(--ci); transform: rotate(-3deg); margin: 1rem 0 0.2rem;
+    text-shadow: 2px 2px 0 var(--cl);
 }
 .pc-pills { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .pc-pill {
-    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 4px 11px; border-radius: 999px;
-    background: var(--tc-txt); color: #fff;
-    box-shadow: 0 2px 6px var(--tc-glow);
+    font-family: var(--font-label); font-weight: 700; font-size: 0.74rem;
+    letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.3;
+    padding: 2px 9px; border-radius: 3px; border: 2px solid var(--ci);
+    background: var(--ci); color: var(--cl);
 }
-.pc-pill.ghost {
-    background: var(--surface2); color: var(--text-sec);
-    border: 1px solid var(--border); box-shadow: none;
-}
-.pc-pill.warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; box-shadow: none; }
+.pc-pill.ghost { background: var(--cl); color: var(--ci); }
+.pc-pill.warn { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
 
-/* ── Team widget ── */
+/* ── Team line ── */
 .pc-teamcard {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    margin: 0.95rem auto 0; padding: 8px 14px;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 12px; width: fit-content; max-width: 100%;
+    margin: 0.9rem auto 0; font-family: var(--font-label); text-transform: uppercase;
+    color: var(--ci); line-height: 1.2;
 }
-.pc-teamcard img { width: 26px; height: 26px; object-fit: contain; }
-.pc-teamcard .tn {
-    font-size: 0.82rem; font-weight: 700; color: var(--text); line-height: 1.1;
-}
-.pc-teamcard .td {
-    font-size: 0.66rem; color: var(--muted); text-transform: uppercase;
-    letter-spacing: 0.08em; font-weight: 600;
-}
+.pc-teamcard .tn { font-weight: 700; font-size: 0.92rem; letter-spacing: 0.08em; }
+.pc-teamcard .td { font-size: 0.7rem; letter-spacing: 0.16em; opacity: 0.85; }
 
 /* ── Headline projection ── */
-.pc-headline { margin-top: 1.1rem; }
+.pc-headline {
+    margin: 1rem auto 0; padding: 8px 12px 9px; width: fit-content; min-width: 60%;
+    background: var(--cl); border: 2.5px solid var(--ci); border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--ci);
+}
 .pc-headline .big {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em;
-    color: var(--tc-txt); line-height: 1;
+    font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--ci);
+    text-shadow: 2px 2px 0 var(--ca);
 }
 .pc-headline .cap {
-    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em;
-    color: var(--muted); font-weight: 700; margin-top: 6px;
+    font-family: var(--font-label); font-weight: 700; font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--ci); margin-top: 6px;
 }
 
-/* ── Mini stat strip inside each side ── */
-.pc-mini { display: flex; gap: 8px; margin-top: 1.1rem; }
-.pc-mini > div {
-    flex: 1; min-width: 0; padding: 9px 4px;
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 11px;
+/* ── Mini stat strip: a little box score ── */
+.pc-mini {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1rem;
+    border: 2.5px solid var(--ci); border-radius: 4px; background: var(--cl); overflow: hidden;
 }
-.pc-mini .v {
-    font-family: 'DM Sans', sans-serif; font-size: 1.05rem; font-weight: 800;
-    color: var(--text); line-height: 1;
-}
+.pc-mini > div { padding: 7px 2px 6px; border-right: 1.5px solid var(--ci); min-width: 0; }
+.pc-mini > div:last-child { border-right: none; }
+.pc-mini .v { font-family: var(--font-display); font-size: 1.1rem; color: var(--ci); line-height: 1; }
 .pc-mini .k {
-    font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.07em;
-    color: var(--muted); font-weight: 700; margin-top: 5px;
+    font-family: var(--font-label); font-weight: 600; font-size: 0.62rem;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--ci); margin-top: 5px;
 }
 
 /* ── Center VS column ── */
-.pc-center {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative;
-}
-.pc-center .line {
-    flex: 1; width: 2px;
-    background: linear-gradient(180deg, transparent, var(--border), transparent);
-}
+.pc-center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pc-center .line { flex: 1; width: 0; border-left: 3px dashed var(--ink); opacity: 0.5; }
 .pc-vs {
-    width: 62px; height: 62px; border-radius: 50%;
+    width: 64px; height: 64px; border-radius: 50%; margin: 10px 0;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'DM Sans', sans-serif; font-size: 1.15rem; font-weight: 800;
-    letter-spacing: 0.02em; color: #fff;
-    background: linear-gradient(135deg, #1e1e2e, #4a4e69);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22), 0 0 0 6px var(--bg);
-    margin: 10px 0;
+    font-family: var(--font-display); font-size: 1.35rem; color: #f8f0dc;
+    background: var(--red); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(-8deg); text-shadow: 2px 2px 0 var(--ink);
 }
 
-/* ── Verdict banner ── */
+/* ── Verdict: an old stadium scoreboard ── */
 .pc-verdict {
-    display: flex; align-items: center; justify-content: center; gap: 14px;
-    padding: 0.85rem 1.2rem; margin-bottom: 1.4rem;
-    background: var(--glass); backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border); border-radius: 14px;
-    box-shadow: var(--shadow-sm);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+    padding: 10px 14px; margin: 0.3rem 0 1.2rem;
+    background: var(--ink); border: 3px solid var(--ink); border-radius: 8px;
+    box-shadow: 0 0 0 3px var(--mustard), 6px 6px 0 3px var(--ink);
 }
 .pc-verdict .score {
-    font-family: 'DM Sans', sans-serif; font-size: 1.5rem; font-weight: 800;
-    line-height: 1;
+    font-family: var(--font-display); font-size: 1.9rem; line-height: 1; min-width: 58px;
+    text-align: center; padding: 6px 8px 4px; background: #13100c; color: var(--mustard);
+    border: 2px solid #5a4a36; border-radius: 4px; text-shadow: 0 0 8px rgba(232,180,58,.55);
 }
-.pc-verdict .txt { font-size: 0.85rem; color: var(--text-sec); font-weight: 500; }
-.pc-verdict .txt b { color: var(--text); }
+.pc-verdict .txt {
+    text-align: center; font-family: var(--font-label); font-weight: 600; font-size: 0.95rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #f8f0dc;
+}
+.pc-verdict .txt b { color: var(--mustard); font-weight: 700; }
 
 /* ── Metric comparison rows ── */
-.pc-group { margin: 0 auto 1.5rem; max-width: 780px; }
+.pc-group {
+    position: relative; margin: 1.8rem auto 1.6rem; max-width: 820px;
+    background: var(--stock-light); background-image: var(--grain);
+    border: 3px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 var(--ink);
+    padding: 18px 18px 8px;
+}
 .pc-group-title {
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em;
-    font-weight: 700; color: var(--muted);
-    padding-bottom: 8px; margin-bottom: 6px;
-    border-bottom: 1px solid var(--border);
+    position: absolute; top: -15px; left: 16px;
+    font-family: var(--font-label); font-weight: 700; font-size: 0.8rem;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    background: var(--red); color: #f8f0dc; border: 2px solid var(--ink); border-radius: 3px;
+    padding: 2px 12px; box-shadow: 2px 2px 0 var(--ink);
 }
 .pc-row {
-    display: grid;
-    grid-template-columns: 88px 1fr 88px;
-    align-items: center;
-    gap: 16px;
-    padding: 11px 6px;
-    border-radius: 10px;
-    transition: background 0.15s ease;
+    display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px;
+    align-items: center; gap: 16px; padding: 10px 4px;
+    border-bottom: 1.5px dashed #b9a57e;
 }
-.pc-row:hover { background: var(--surface); }
+.pc-row:last-child { border-bottom: none; }
 .pc-val {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.18rem; font-weight: 700; color: var(--text-sec);
+    font-family: var(--font-display); font-size: 1.15rem; color: var(--muted);
     line-height: 1.1; white-space: nowrap;
 }
 .pc-val.left  { text-align: right; }
 .pc-val.right { text-align: left; }
-.pc-val.win { font-weight: 800; font-size: 1.28rem; color: var(--wc); }
-.pc-val .tick { font-size: 0.7rem; opacity: 0.9; margin: 0 3px; }
+.pc-val.win { font-size: 1.35rem; color: var(--wc); }
+.pc-val .tick { font-size: 0.75rem; margin: 0 4px; }
 .pc-mid { min-width: 0; }
 .pc-label {
-    text-align: center; font-size: 0.74rem; font-weight: 600;
-    color: var(--muted); letter-spacing: 0.03em;
-    margin-bottom: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-align: center; font-family: var(--font-label); font-weight: 600; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink);
+    margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pc-bar {
-    display: flex; height: 8px; border-radius: 999px; overflow: hidden;
-    background: var(--surface2); gap: 2px;
+    display: flex; height: 14px; overflow: hidden; background: var(--stock);
+    border: 2px solid var(--ink); border-radius: 3px;
 }
-.pc-bar span { display: block; height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+.pc-bar span { display: block; height: 100%; transition: width 0.3s ease; }
+.pc-bar span + span { border-left: 2px solid var(--ink); }
 
-/* ── Mobile ── */
+/* ── Picker VS ── */
+.pc-pickvs {
+    text-align: center; padding-top: 4.6rem; font-family: var(--font-display);
+    font-size: 1.2rem; color: var(--red); text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ── Phones ── */
 @media (max-width: 768px) {
-    .pc-arena { grid-template-columns: 1fr; gap: 0; }
-    .pc-center { flex-direction: row; padding: 6px 0; }
-    .pc-center .line { flex: 1; width: auto; height: 2px;
-        background: linear-gradient(90deg, transparent, var(--border), transparent); }
-    .pc-vs { margin: 0 10px; width: 52px; height: 52px; font-size: 1rem; }
-    .pc-row { grid-template-columns: 64px 1fr 64px; gap: 8px; }
-    .pc-val { font-size: 1rem; }
-    .pc-val.win { font-size: 1.06rem; }
-    .pc-label { font-size: 0.66rem; }
+    .pc-arena { grid-template-columns: minmax(0, 1fr); }
+    .pc-center { flex-direction: row; padding: 14px 0; }
+    .pc-center .line { flex: 1; width: auto; height: 0; border-left: none; border-top: 3px dashed var(--ink); }
+    .pc-vs { margin: 0 12px; width: 54px; height: 54px; font-size: 1.1rem; }
+    .pc-pickvs { padding-top: 0; }
+    .pc-verdict { gap: 8px; padding: 8px; }
+    .pc-verdict .score { font-size: 1.4rem; min-width: 42px; }
+    .pc-verdict .txt { font-size: 0.74rem; letter-spacing: 0.06em; }
+    .pc-group { padding: 16px 10px 6px; }
+    .pc-row { grid-template-columns: 66px minmax(0, 1fr) 66px; gap: 8px; }
+    .pc-val { font-size: 0.95rem; }
+    .pc-val.win { font-size: 1.05rem; }
+    .pc-val .tick { display: none; }
+    .pc-label { font-size: 0.66rem; letter-spacing: 0.06em; }
     .pc-headline .big { font-size: 2rem; }
 }
 </style>
@@ -468,11 +457,7 @@ with pick1:
     pos1 = st.selectbox("Position A", POSITIONS, key="pc_pos1")
     names1 = _names_for(pos1)
 with pick_mid:
-    st.markdown(
-        "<div style='text-align:center;padding-top:4.7rem;font-weight:800;"
-        "color:var(--muted);letter-spacing:0.1em;font-size:0.8rem;'>VS</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown("<div class='pc-pickvs'>VS</div>", unsafe_allow_html=True)
 with pick2:
     pos2 = st.selectbox("Position B", POSITIONS, key="pc_pos2")
     names2 = _names_for(pos2)
@@ -628,10 +613,10 @@ def _split(a, b, higher_better):
     return la, 100.0 - la, winner
 
 
-LC = TEAM_COLORS.get(str(A["team"]), "#4f46e5")
-RC = TEAM_COLORS.get(str(B["team"]), "#0f766e")
+LC = TEAM_COLORS.get(str(A["team"]), "#c8322b")
+RC = TEAM_COLORS.get(str(B["team"]), "#1f6b37")
 if LC.lower() == RC.lower():           # same team — keep the two sides distinguishable
-    RC = "#0f172a"
+    RC = "#2a2119"
 LC_TXT, RC_TXT = _readable(LC), _readable(RC)
 
 # Tally wins across every metric so the verdict banner has something to report.
@@ -663,8 +648,9 @@ def _side_html(row, color, side_cls) -> str:
         initials = "".join(p[0] for p in name.split()[:2]).upper()
         face = f'<div class="pc-initials">{initials}</div>'
 
-    chip = f'<img class="pc-teamchip" src="{meta["logo"]}" alt="">' if meta["logo"] else ""
-    logo = f'<img src="{meta["logo"]}" alt="">' if meta["logo"] else ""
+    # Helmets face the VS badge: the left card's faces right, the right card's left
+    chip = f'<div class="pc-helmet">{helmet_img(team, size=46, flip=side_cls == "right")}</div>'
+    nickname = str(meta["name"]).split()[-1] if meta.get("name") else team
 
     pills = f'<span class="pc-pill">{pos}</span><span class="pc-pill ghost">{team}</span>'
     if _num(row.get("is_rookie")):
@@ -683,31 +669,29 @@ def _side_html(row, color, side_cls) -> str:
         f'<div><div class="v">{v}</div><div class="k">{k}</div></div>' for v, k in mini
     )
 
-    style = (f"--tc:{color};--tc-soft:{_mix_white(color, 0.28)};"
-             f"--tc-wash:{_rgba(color, 0.18)};--tc-glow:{_rgba(color, 0.34)};"
-             f"--tc-txt:{_readable(color)};")
+    # The card is printed in the team's 80s palette: stock, ink, light, accent
+    cs, ci, cl, ca = CARD_PALETTES.get(team, DEFAULT_CARD_PALETTE)
+    style = f"--cs:{cs};--ci:{ci};--cl:{cl};--ca:{ca};"
 
     return f"""
-    <div class="pc-side {side_cls}" style="{style}">
+    <div class="pc-side {side_cls}" style="{style}"><div class="pc-frame">
+        <div class="pc-banner">{nickname}</div>
         <div class="pc-bubble">
-            <div class="pc-ring"><div class="pc-face">{face}</div></div>
+            <div class="pc-face">{face}</div>
             {chip}
         </div>
         <div class="pc-name">{name}</div>
         <div class="pc-pills">{pills}</div>
         <div class="pc-teamcard">
-            {logo}
-            <div style="text-align:left;">
-                <div class="tn">{meta['name']}</div>
-                <div class="td">{_text(meta['div'])}</div>
-            </div>
+            <div class="tn">{meta['name']}</div>
+            <div class="td">{_text(meta['div'])}</div>
         </div>
         <div class="pc-headline">
             <div class="big">{_fmt_1(proj)}</div>
             <div class="cap">2026 Expected Points</div>
         </div>
         <div class="pc-mini">{mini_html}</div>
-    </div>"""
+    </div></div>"""
 
 
 if wins_a > wins_b:
@@ -719,9 +703,9 @@ else:
 
 st.markdown(_flat(f"""
 <div class="pc-verdict">
-    <span class="score" style="color:{LC_TXT};">{wins_a}</span>
+    <span class="score">{wins_a}</span>
     <span class="txt">{verdict}</span>
-    <span class="score" style="color:{RC_TXT};">{wins_b}</span>
+    <span class="score">{wins_b}</span>
 </div>
 <div class="pc-arena">
     {_side_html(A, LC, "left")}
@@ -819,16 +803,17 @@ radar.update_layout(
     height=560,
     polar=dict(
         domain=dict(x=[0.06, 0.94], y=[0.0, 0.92]),
-        bgcolor="rgba(255,255,255,0.55)",
-        radialaxis=dict(visible=True, range=[0, 100], gridcolor="#e2e5ef",
-                        tickvals=[25, 50, 75, 100], ticksuffix="",
-                        tickfont=dict(size=9, color="#a8adc0"), angle=90, tickangle=0),
-        angularaxis=dict(gridcolor="#e2e5ef",
-                         tickfont=dict(size=11, color="#4a4e69")),
+        bgcolor="rgba(248,240,220,0.7)",
+        radialaxis=dict(visible=True, range=[0, 100], gridcolor="#dccba3",
+                        linecolor="#b9a57e", tickvals=[25, 50, 75, 100], ticksuffix="",
+                        tickfont=dict(size=9, color="#7a6650"), angle=90, tickangle=0),
+        angularaxis=dict(gridcolor="#dccba3", linecolor="#2a2119", linewidth=2,
+                         tickfont=dict(family="Oswald, Arial Narrow, sans-serif",
+                                       size=13, color="#2a2119")),
     ),
     legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="center", x=0.5,
                 font=dict(size=13), itemsizing="constant", itemwidth=40,
-                bgcolor="rgba(255,255,255,0.65)", borderwidth=0),
+                bgcolor="rgba(248,240,220,0.85)", bordercolor="#2a2119", borderwidth=2),
 )
 st.plotly_chart(radar, use_container_width=True)
 
@@ -853,7 +838,7 @@ if not log_a.empty or not log_b.empty:
             x=lg["week"], y=lg["pts"].round(1),
             mode="lines+markers", name=nm,
             line=dict(color=color, width=2.6, shape="spline", smoothing=0.6),
-            marker=dict(size=7, color=color, line=dict(color="#fff", width=1.5)),
+            marker=dict(size=7, color=color, line=dict(color="#2a2119", width=1.5)),
             hovertemplate=f"<b>{nm}</b><br>Week %{{x}}: %{{y:.1f}} pts<extra></extra>",
         ))
         avg = lg["pts"].mean()
@@ -895,7 +880,7 @@ if not totals.empty:
             arc.add_trace(go.Scatter(
                 x=seasons, y=pts, mode="lines+markers", name=nm,
                 line=dict(color=color, width=2.6),
-                marker=dict(size=9, color=color, line=dict(color="#fff", width=1.5)),
+                marker=dict(size=9, color=color, line=dict(color="#2a2119", width=1.5)),
                 hovertemplate=f"<b>{nm}</b><br>%{{x}}: %{{y:.1f}} pts<extra></extra>",
             ))
         if proj is not None:
@@ -906,7 +891,7 @@ if not totals.empty:
                 name=nm if not seasons else f"{nm} projected",
                 showlegend=not seasons,
                 line=dict(color=color, width=2.6, dash="dot"),
-                marker=dict(size=11, color="#fff", symbol="circle",
+                marker=dict(size=11, color="#f8f0dc", symbol="circle",
                             line=dict(color=color, width=2.5)),
                 hovertemplate=f"<b>{nm}</b><br>%{{x}}: %{{y:.1f}} pts<extra></extra>",
             ))

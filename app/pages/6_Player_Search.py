@@ -14,6 +14,7 @@ from utils.data_loader import (load_weekly, load_teams, load_headshots, get_logo
 from utils.nav import render_sidebar_nav
 from utils.art import cartoon, cartoon_for
 from utils.helmets import helmet_img
+from utils.card_fronts import CARD_FRONT_CSS, card_front_html, has_front, static_url
 
 st.set_page_config(page_title="Player Search · NFL", page_icon="🔍", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -411,7 +412,7 @@ table.cb-stats tr.tot td {
     .cb-logo img { width: 76px; height: auto; }
     .cb-fact .toon { width: 92px; }
     .cb-body { grid-template-columns: 1fr; }
-    .cb-photo { max-width: 170px; }
+    .cb-photo { max-width: 170px; margin: 0 auto; }
     .cb-bio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cb-bio div:nth-child(3n) { border-right: 1.5px solid var(--cb-ink); }
     .cb-bio div:nth-child(2n) { border-right: none; }
@@ -458,37 +459,26 @@ card_back = f"""
 # Reprint the back in the player's team palette (dusty 80s stock and ink)
 _stock, _ink, _light, _accent = CARD_PALETTES.get(str(player_team), DEFAULT_CARD_PALETTE)
 st.markdown(f"""<style>
-.cb, .cf {{ --cb-stock: {_stock}; --cb-ink: {_ink}; --cb-light: {_light}; --cb-accent: {_accent}; }}
+.cb {{ --cb-stock: {_stock}; --cb-ink: {_ink}; --cb-light: {_light}; --cb-accent: {_accent}; }}
 .cb-no {{ border-color: var(--cb-accent); }}
 .cb-stats thead th {{ border-bottom: 3px solid var(--cb-accent) !important; }}
 .cb-name {{ text-shadow: 3px 3px 0 var(--cb-light), 5px 5px 0 var(--cb-accent); }}
 </style>""", unsafe_allow_html=True)
 
-# ── Card front (test: one player only) ───────────────────────────────────────
-# Freely licensed photos only, credited on the card. Click the card to flip it.
-CARD_FRONTS = {
-    "Bryce Young": dict(
-        photo="https://upload.wikimedia.org/wikipedia/commons/3/3c/"
-              "Bryce_Young_Carolina_Panthers_2023_season_%28cropped%29.png",
-        credit="Photo: Tennessee Titans / Wikimedia Commons · CC BY 3.0",
-        source="https://commons.wikimedia.org/wiki/File:"
-               "Bryce_Young_Carolina_Panthers_2023_season_(cropped).png",
-    ),
+# ── Card front ───────────────────────────────────────────────────────────────
+# Every card flips: the front is the team's 80s frame over an action photo.
+# Players with no photo yet show their helmet in the window.
+CARD_PHOTOS = {
+    "Bryce Young": dict(rel="photos/bryce_young.jpg", pos="center 30%"),
 }
-front = CARD_FRONTS.get(str(player_name))
-if front:
-    nickname = str(team_full).split()[-1] if team_full else str(player_team)
-    front_html = (
-        '<div class="cf"><div class="cf-frame">'
-        f'<div class="cf-team">{html.escape(nickname)}</div>'
-        f'<div class="cf-photo"><img src="{html.escape(front["photo"])}" alt="{html.escape(str(player_name))}">'
-        f'<div class="cf-helmet">{helmet_img(player_team, size=84)}</div></div>'
-        f'<div class="cf-bar"><span class="cf-pos">{html.escape(str(player_pos))}</span>'
-        f'<span class="cf-name">{html.escape(str(player_name))}</span></div>'
-        f'<a class="cf-credit" href="{html.escape(front["source"])}" target="_blank" rel="noopener">'
-        f'{html.escape(front["credit"])}</a>'
-        '</div></div>'
+_photo = CARD_PHOTOS.get(str(player_name))
+if has_front(player_team):
+    front_html = card_front_html(
+        player_team, player_name, player_pos,
+        photo=static_url(_photo["rel"]) if _photo else "",
+        photo_pos=_photo["pos"] if _photo else "center 20%",
     )
+    st.markdown(CARD_FRONT_CSS, unsafe_allow_html=True)
     st.markdown("""<style>
 .flip-hint { text-align: center; font-family: var(--font-label); font-weight: 600;
     font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; margin: 0.2rem 0 -0.1rem; }
@@ -496,49 +486,18 @@ if front:
     border-radius: 3px; padding: 2px 10px; box-shadow: 2px 2px 0 #2a2119; }
 label.flipcard { display: block; cursor: pointer; perspective: 2200px; }
 label.flipcard > input { position: absolute; opacity: 0; pointer-events: none; }
-.flip-inner { display: grid; transform-style: preserve-3d;
+/* minmax(0, 1fr): without it the cell grows to the wide stat table and the
+   card runs off a phone screen; the table scrolls inside the card instead */
+.flip-inner { display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d;
     transition: transform 0.9s cubic-bezier(.3,.1,.2,1); }
-.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-face.front { transform: rotateY(180deg); }
 label.flipcard > input:checked + .flip-inner { transform: rotateY(180deg); }
-label.flipcard:hover .cb, label.flipcard:hover .cf { translate: -2px -2px; }
-
-/* 80s card front: team-colour border, framed action photo, slanted team
-   name up top, helmet badge, name and position along the bottom. The white
-   trim is true white, as printed on the official cards. */
-.cf { width: min(520px, 100%); aspect-ratio: 5 / 7; margin: 0.4rem auto 2.2rem;
-    background: var(--cb-stock); background-image: var(--grain);
-    border: 3px solid var(--ink); border-radius: 12px; padding: 16px;
-    box-shadow: 8px 8px 0 var(--ink); box-sizing: border-box; }
-.cf-frame { height: 100%; display: flex; flex-direction: column; position: relative;
-    border: 3px solid var(--cb-ink); border-radius: 6px; background: var(--cb-ink); overflow: hidden; }
-.cf-team { font-family: var(--font-display); font-size: clamp(2rem, 7vw, 3.3rem); line-height: 1;
-    text-transform: uppercase; color: #ffffff; background: var(--cb-accent);
-    padding: 10px 14px 8px; transform: skewY(-4deg); transform-origin: left;
-    margin: 6px -4px -14px; position: relative; z-index: 2;
-    text-shadow: 3px 3px 0 var(--cb-ink); border-bottom: 4px solid var(--cb-ink); }
-.cf-photo { flex: 1; position: relative; min-height: 0; border-top: 4px solid #ffffff;
-    border-bottom: 4px solid #ffffff; }
-.cf-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block;
-    filter: saturate(0.88) contrast(1.06) sepia(0.12); }
-.cf-helmet { position: absolute; left: 10px; bottom: 8px; width: 112px; height: 112px;
-    border-radius: 50%; background: #ffffff; border: 4px solid var(--cb-ink);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
-.cf-helmet img { width: 84px; height: auto; margin: 2px 0 0 2px; }
-.cf-bar { display: flex; align-items: center; gap: 12px; background: var(--cb-stock);
-    padding: 10px 14px; }
-.cf-pos { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--cb-accent);
-    color: #ffffff; border: 3px solid var(--cb-ink); display: flex; align-items: center;
-    justify-content: center; font-family: var(--font-display); font-size: 1.05rem; }
-.cf-name { font-family: var(--font-script); font-size: clamp(1.9rem, 6vw, 2.7rem); line-height: 1;
-    color: var(--cb-ink); transform: rotate(-3deg); text-shadow: 2px 2px 0 #ffffff; }
-.cf-credit { position: absolute; right: 6px; bottom: 76px; z-index: 3; font-size: 0.55rem;
-    letter-spacing: .04em; color: #fff !important; background: rgba(0,0,0,.45); padding: 1px 5px;
-    border-radius: 2px; text-decoration: none; }
+label.flipcard:hover .cb, label.flipcard:hover .cfx { translate: -2px -2px; }
+@media (max-width: 680px) { .cfx { box-shadow: 5px 5px 0 var(--ink); } }
 </style>""", unsafe_allow_html=True)
     st.markdown(
-        '<div class="flip-hint"><span>&#8635; Click the card to flip it</span></div>'
+        '<div class="flip-hint"><span>&#8635; Tap the card to flip it</span></div>'
         '<label class="flipcard"><input type="checkbox" aria-label="Flip the card">'
         '<div class="flip-inner">'
         f'<div class="flip-face back">{card_back.strip()}</div>'
