@@ -20,9 +20,9 @@ st.set_page_config(page_title="Season Projections · NFL", page_icon="🔮", lay
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 
 # The site links come first, so a locked screen still has a way out; they
-# hold nothing private. Then gate before any of the page: this page and the
-# two it leads to are the CHOPPED edge, which is only worth having if the rest
-# of the pool cannot read it.
+# hold nothing private. Then gate before any of the page: this page and
+# Weekly Matchups feed the CHOPPED planner (now hidden), an edge only worth
+# having if the rest of the pool cannot read it.
 render_sidebar_nav(current_page="9_Record_Predictions")
 require_passcode("2026 Season Projections")
 
@@ -48,13 +48,11 @@ table, games, changes = season_projection()
 _market = table.attrs.get("market", {})
 
 # ── Companion pages ──────────────────────────────────────────────────────────
-_nav_l, _nav_r = st.columns(2)
+# (The CHOPPED Survivor planner is hidden: no link to it from here.)
+_nav_l, _ = st.columns(2)
 if _nav_l.button("🗓️ Weekly Matchups", key="rp_to_matchups", use_container_width=True,
                  help="Every game this week with win probabilities and Vegas lines"):
     st.switch_page("pages/12_Weekly_Matchups.py")
-if _nav_r.button("🔪 CHOPPED Survivor", key="rp_to_chopped", use_container_width=True,
-                 help="Which team to pick each week, and what each pick costs later"):
-    st.switch_page("pages/13_Chopped_Survivor.py")
 
 ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 

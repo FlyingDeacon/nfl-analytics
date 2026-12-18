@@ -5,7 +5,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import streamlit as st
 from utils.styles import NFL_CSS
 from utils.nav import render_sidebar_nav
-from utils.art import icon as art_icon
+from utils.art import icon as art_icon, cartoon
+from utils.helmets import helmet_img
+from utils.data_loader import load_schedules, get_base_dir, _file_mtime
+from utils.record_model import N_SIMS
 
 st.set_page_config(
     page_title="NFL Analytics",
@@ -63,138 +66,128 @@ st.markdown("""
 <style>
 .home-wrap { max-width: 100%; margin: 0 auto; padding: 0 0 3rem; box-sizing: border-box; }
 
-/* ── Hero: one big card front ──
-   Kelly-green striped border from the '86 set around a cream board, a round
-   card-number badge, slab-caps headline on a red ribbon and an oval photo
-   window, with the stats printed as a card-back stat strip. */
-.hero-card {
+/* ── Hero: the site's own card back ──
+   Printed like the back of a player card: slab-lettered name,
+   position line, a scouting report, a stat line and the fine print, with a
+   parade of all 32 helmets marching across a strip of field. */
+.hx {
     position: relative;
-    background: var(--kelly);
-    background-image: repeating-linear-gradient(-58deg, transparent 0 30px,
-        rgba(255,255,255,0.85) 30px 38px);
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 8px 8px 0 var(--ink);
-    margin: 0.4rem 8px 2.6rem 0;
-}
-.hero-inner {
-    position: relative;
-    background: var(--stock-light);
+    background: var(--salmon);
     background-image: var(--grain);
     border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 12px;
+    margin: 0.4rem 8px 2.6rem 0;
+}
+.hx-frame {
+    border: 2.5px solid var(--ink);
     border-radius: 6px;
-    padding: clamp(1.4rem, 3.5vw, 2.6rem) clamp(1.2rem, 3.5vw, 2.8rem) clamp(1.2rem, 3vw, 2rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: clamp(1rem, 3vw, 2.4rem);
-    align-items: center;
+    background: var(--stock-light);
+    background-image: var(--grain);
+    overflow: hidden;
 }
-.hero-series {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: var(--font-label);
-    font-size: 0.8rem; font-weight: 700;
-    letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--ink);
-    background: var(--mustard);
-    border: 2px solid var(--ink);
-    padding: 3px 22px 3px 10px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
-    margin-bottom: 1.1rem;
+.hx-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(12px, 2vw, 22px); align-items: center;
+    padding: clamp(14px, 2.2vw, 22px) clamp(14px, 2.6vw, 28px) 10px;
+    border-bottom: 3px solid var(--ink);
 }
-.hero-title {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5.4vw, 4.1rem); font-weight: 400;
-    text-transform: uppercase;
-    line-height: 0.98; letter-spacing: 0.01em;
-    color: var(--ink);
+.hx-series {
+    font-family: var(--font-label); font-weight: 700; font-size: .74rem;
+    letter-spacing: .2em; text-transform: uppercase; color: var(--red);
+}
+.hx-name {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1;
+    text-transform: uppercase; letter-spacing: .01em;
+    color: var(--ink); margin: 4px 0 10px;
     text-shadow: 3px 3px 0 var(--mustard);
 }
-.hero-ribbon {
-    display: inline-block;
-    margin-top: 0.35rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4.4vw, 3.3rem);
-    text-transform: uppercase;
-    line-height: 1.05;
-    color: var(--stock-light);
-    background: var(--red);
-    padding: 0.12em 1.3em 0.08em 0.4em;
-    text-shadow: 2px 2px 0 var(--ink);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 0.6em) 50%, 100% 100%, 0 100%);
-    filter: drop-shadow(4px 4px 0 var(--ink));
+.hx-name span { color: var(--red); }
+.hx-line {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-family: var(--font-label); font-weight: 600; font-size: .86rem;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
 }
-.hero-sub {
-    color: var(--ink-soft); font-size: clamp(0.95rem, 1.3vw, 1.06rem);
-    margin: 1.2rem 0 0; line-height: 1.6;
-    max-width: 50ch;
+.hx-line .pos {
+    background: var(--red); color: var(--stock-light); border: 2px solid var(--ink);
+    padding: 1px 8px; border-radius: 3px; letter-spacing: .14em;
 }
-.hero-sub code {
-    font-family: 'Courier New', monospace;
-    color: var(--ink); background: var(--mustard-soft);
-    border: 1px solid var(--ink);
-    padding: 0 6px; border-radius: 3px; font-size: 0.9em;
+.hx-toon {
+    width: clamp(110px, 13vw, 150px);
+    background: var(--mustard-soft); border: 2.5px solid var(--ink); border-radius: 6px;
+    box-shadow: 4px 4px 0 var(--ink); padding: 6px; transform: rotate(3deg);
 }
-
-/* Oval photo window, 1970 style */
-.hero-photo { position: relative; display: flex; justify-content: center; }
-.hero-oval {
-    width: min(100%, 300px); aspect-ratio: 4 / 5;
-    border-radius: 50%;
-    border: 4px solid var(--ink);
+.hx-toon img { display: block; width: 100%; height: auto; }
+.hx-body {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(14px, 2.4vw, 26px);
+    padding: clamp(14px, 2.2vw, 22px) clamp(14px, 2.6vw, 28px);
+}
+.hx-k {
+    display: block; font-family: var(--font-label); font-weight: 700;
+    font-size: .74rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 6px;
+}
+.hx-report p {
+    margin: 0 0 .7rem; color: var(--ink); line-height: 1.55;
+    font-size: clamp(.98rem, 1.25vw, 1.08rem);
+}
+.hx-report p b { font-weight: 700; }
+.hx-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
+.hx-cta a {
+    font-family: var(--font-label); font-weight: 700; font-size: .82rem;
+    letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important;
+    color: var(--stock-light) !important; background: var(--ink);
+    border: 2.5px solid var(--ink); border-radius: 5px;
+    padding: 7px 14px 6px; box-shadow: 3px 3px 0 var(--red);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.hx-cta a.alt { background: var(--stock-light); color: var(--ink) !important; box-shadow: 3px 3px 0 var(--ink); }
+.hx-cta a:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--red); }
+.hx-cta a.alt:hover { box-shadow: 5px 5px 0 var(--ink); }
+.hx-stats {
+    border: 2.5px solid var(--ink); border-radius: 5px; overflow: hidden;
+    align-self: start; background: var(--stock);
+}
+.hx-stats .t {
+    font-family: var(--font-label); font-weight: 700; font-size: .72rem;
+    letter-spacing: .16em; text-transform: uppercase; text-align: center;
+    background: var(--ink); color: var(--mustard); padding: 4px 8px;
+}
+.hx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hx-grid div { padding: 8px 12px 9px; border-top: 2px solid var(--ink); }
+.hx-grid div:nth-child(odd) { border-right: 2px solid var(--ink); }
+.hx-grid div:nth-child(-n+2) { border-top: none; }
+.hx-grid small {
+    display: block; font-family: var(--font-label); font-weight: 600; font-size: .66rem;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+}
+.hx-grid b {
+    font-family: var(--font-display); font-weight: 400; color: var(--red);
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem); text-shadow: 1px 1px 0 var(--ink); line-height: 1.1;
+}
+/* The helmet parade: all 32 marching left across a strip of field */
+.hx-field {
+    position: relative; overflow: hidden;
+    border-top: 3px solid var(--ink);
     background:
-        var(--halftone) 0 0 / 7px 7px,
-        repeating-linear-gradient(90deg, transparent 0 18%, rgba(255,255,255,0.35) 18% 19%),
-        radial-gradient(ellipse at 50% 30%, #7fb8e0 0%, #2f6fb3 60%, #1f4f9a 100%);
-    box-shadow: inset 0 -40px 0 var(--kelly-light), 6px 6px 0 var(--ink);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
+        repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.55) 58px 61px),
+        repeating-linear-gradient(90deg, var(--kelly) 0 120px, var(--kelly-light) 120px 240px);
+    padding: 12px 0 10px;
 }
-.hero-oval svg { width: 70%; height: auto; transform: rotate(-24deg); filter: drop-shadow(4px 6px 0 rgba(42,33,25,0.55)); }
-.hero-no {
-    position: absolute; top: -10px; right: 4%;
-    width: 74px; height: 74px; border-radius: 50%;
-    background: var(--mustard); border: 3px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: var(--font-label); color: var(--ink); line-height: 1;
+.hx-track { display: flex; gap: 18px; width: max-content; animation: hxMarch 70s linear infinite; }
+.hx-track img.helmet { display: block; width: 62px; height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); }
+.hx-field:hover .hx-track { animation-play-state: paused; }
+@keyframes hxMarch { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hx-track { animation: none; } }
+.hx-print {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    font-family: var(--font-label); font-size: .64rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-soft);
+    padding: 6px 14px; border-top: 3px solid var(--ink); background: var(--stock);
 }
-.hero-no small { font-size: 0.62rem; letter-spacing: 0.14em; font-weight: 700; }
-.hero-no b { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; }
-.hero-pos {
-    position: absolute; bottom: 4%; left: 2%;
-    font-family: var(--font-label); font-weight: 700;
-    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--stock-light); background: var(--royal);
-    border: 2px solid var(--ink); border-radius: 50%;
-    width: 86px; height: 52px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    box-shadow: 3px 3px 0 var(--ink); line-height: 1.05;
-    transform: rotate(-8deg);
-}
-
-/* Stat strip, printed like the back of a card */
-.stat-strip {
-    grid-column: 1 / -1;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    overflow: hidden;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--stock);
-}
-.stat-strip .h {
-    font-family: var(--font-label); font-weight: 600;
-    font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase;
-    background: var(--ink); color: var(--stock-light);
-    padding: 5px 12px;
-}
-.stat-strip .v {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-    color: var(--red); padding: 6px 12px 8px;
-    text-shadow: 1px 1px 0 var(--ink);
-}
-.stat-strip .h + .h, .stat-strip .v + .v { border-left: 2px solid var(--ink); }
 
 /* Section headers: a pennant */
 .set-label {
@@ -290,11 +283,13 @@ st.markdown("""
 .footer-note { font-size: 0.7rem; color: var(--muted); }
 
 @media (max-width: 760px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .hero-photo { order: -1; }
-    .hero-oval { width: 62%; }
-    .hero-card { padding: 10px; margin-right: 6px; }
-    .stat-strip .h { font-size: 0.62rem; letter-spacing: 0.08em; padding: 4px 8px; }
+    .hx { padding: 8px; margin-right: 6px; }
+    .hx-head { grid-template-columns: minmax(0, 1fr); }
+    .hx-toon { display: none; }
+    .hx-name { font-size: 2rem; white-space: nowrap; }
+    .hx-line { font-size: .74rem; gap: 6px; }
+    .hx-body { grid-template-columns: 1fr; }
+    .hx-track img.helmet { width: 48px; }
     .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .mini-desc { display: none; }
     .mini-ribbon { font-size: 0.82rem; }
@@ -302,44 +297,56 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-FOOTBALL_SVG = """
-<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse cx="100" cy="60" rx="92" ry="52" fill="#8a4a24" stroke="#2a2119" stroke-width="6"/>
-  <path d="M30 32 Q100 12 170 32" fill="none" stroke="#f8f0dc" stroke-width="7"/>
-  <path d="M30 88 Q100 108 170 88" fill="none" stroke="#f8f0dc" stroke-width="7"/>
-  <line x1="64" y1="60" x2="136" y2="60" stroke="#f8f0dc" stroke-width="6" stroke-linecap="round"/>
-  <g stroke="#f8f0dc" stroke-width="5" stroke-linecap="round">
-    <line x1="74" y1="50" x2="74" y2="70"/><line x1="88" y1="50" x2="88" y2="70"/>
-    <line x1="100" y1="50" x2="100" y2="70"/><line x1="112" y1="50" x2="112" y2="70"/>
-    <line x1="126" y1="50" x2="126" y2="70"/>
-  </g>
-</svg>"""
+# ── The stat line: real counts from the data ──────────────────────────────
+_sched = load_schedules(mtime=_file_mtime(get_base_dir() / "data/raw/schedules.csv"))
+_played = _sched[_sched["home_score"].notna()]
+_first, _last = int(_played["season"].min()), int(_played["season"].max())
+HERO_STATS = [
+    ("Seasons", f"{_first}–{str(_last)[2:]}"),
+    ("Games logged", f"{len(_played):,}"),
+    ("Teams", "32"),
+    ("Sims a season", f"{N_SIMS:,}"),
+]
+stats_html = "".join(f"<div><small>{k}</small><b>{v}</b></div>" for k, v in HERO_STATS)
+
+# Every team, twice over so the parade loops without a seam; facing left,
+# the way they march
+_TEAMS = ["ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN", "DET",
+          "GB", "HOU", "IND", "JAX", "KC", "LAC", "LAR", "LV", "MIA", "MIN", "NE", "NO",
+          "NYG", "NYJ", "PHI", "PIT", "SEA", "SF", "TB", "TEN", "WAS"]
+parade_html = "".join(helmet_img(t, size=62, flip=True) for t in _TEAMS) * 2
 
 st.markdown(f"""
 <div class="home-wrap">
 
-  <div class="hero-card">
-    <div class="hero-inner">
-      <div>
-        <div class="hero-series">★ Series 2026 · Football</div>
-        <div class="hero-title">Your edge on</div>
-        <div class="hero-ribbon">every game</div>
-        <div class="hero-sub">
-          Team ratings, player stats, season projections and fantasy tools,
-          built on <code>nfl_data_py</code> and a decade of NFL data.
-        </div>
-      </div>
-      <div class="hero-photo">
-        <div class="hero-oval">{FOOTBALL_SVG}</div>
-        <div class="hero-no"><small>NO.</small><b>1</b></div>
-        <div class="hero-pos">Stats<br>Desk</div>
-      </div>
-      <div class="stat-strip">
-        <div class="h">Teams</div><div class="h">Seasons</div><div class="h">Tools</div>
-        <div class="v">32</div><div class="v">11</div><div class="v">10</div>
-      </div>
-    </div>
-  </div>
+<div class="hx"><div class="hx-frame">
+<div class="hx-head">
+<div>
+<div class="hx-series">★ Series {_last} · Football ★</div>
+<div class="hx-name">NFL <span>Analytics</span></div>
+<div class="hx-line"><span class="pos">Stats</span>Scores · Ratings · Projections · Fantasy</div>
+</div>
+<div class="hx-toon">{cartoon("ref_touchdown", 140)}</div>
+</div>
+<div class="hx-body">
+<div class="hx-report">
+<span class="hx-k">★ Scouting report ★</span>
+<p>Every NFL team and player since {_first}, on one set of cards. Look up <b>scores, standings and team ratings</b>, pull any player's <b>career card</b>, and see what our model projects for <b>every game of the {_last} season</b>.</p>
+<p>Playing fantasy? Rank players, run a <b>mock draft</b> and follow <b>your league</b> week by week.</p>
+<div class="hx-cta">
+<a href="/Player_Search" target="_self">Pull a player card →</a>
+<a href="/Current_Standings" target="_self" class="alt">Current standings</a>
+<a href="/Schedule" target="_self" class="alt">This week's games</a>
+</div>
+</div>
+<div class="hx-stats">
+<div class="t">The stat line</div>
+<div class="hx-grid">{stats_html}</div>
+</div>
+</div>
+<div class="hx-field"><div class="hx-track">{parade_html}</div></div>
+<div class="hx-print"><span>All 32 teams · regular season &amp; playoffs</span><span>Data via nflverse · Printed in U.S.A.</span></div>
+</div></div>
 
   <div class="set-label"><span>League</span></div>
   <div class="mini-grid">{league_html}</div>

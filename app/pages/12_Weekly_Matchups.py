@@ -190,8 +190,3 @@ st.caption(
     "two agree to within 3 points on average, which is why the later weeks are shown "
     "at all rather than left blank until the books open."
 )
-
-st.markdown("---")
-if st.button("🔪 Open the CHOPPED Survivor planner", key="wm_to_chopped",
-             use_container_width=True):
-    st.switch_page("pages/13_Chopped_Survivor.py")

@@ -25,7 +25,10 @@ from utils.helmets import helmet_img
 # A forecast: (home team, away team, neutral site) -> P(home team wins)
 Predict = Callable[[str, str, bool], float]
 
-ROUND_NAMES = ("Wild Card", "Divisional", "Conference", "Super Bowl")
+# Column headings, and the tag on each game box (the conference final's tag
+# names the conference: "AFC Championship")
+ROUND_NAMES = ("Wild Card Round", "Divisional Round", "Conference Championship", "Super Bowl")
+GAME_TAGS = ("Wild Card", "Divisional", "{conf} Championship")
 
 
 def _roman(n: int) -> str:
@@ -106,9 +109,9 @@ def _slot(slot, game, notes, flip):
             f'<span class="brk-num">{num}</span></div>')
 
 
-def _box(game, notes, flip, extra=""):
-    return (f'<div class="brk-game{extra}">{_slot(game.home, game, notes, flip)}'
-            f'{_slot(game.away, game, notes, flip)}</div>')
+def _box(game, notes, flip, tag, extra=""):
+    return (f'<div class="brk-game{extra}"><div class="brk-tag">{html.escape(tag)}</div>'
+            f'{_slot(game.home, game, notes, flip)}{_slot(game.away, game, notes, flip)}</div>')
 
 
 def render_bracket(seeds: dict, season: int, notes: Optional[dict] = None,
@@ -131,15 +134,16 @@ def render_bracket(seeds: dict, season: int, notes: Optional[dict] = None,
         bye = (f'<div class="brk-game bye">{_slot(top, None, notes, flip)}'
                f'<div class="brk-bye">First-round bye</div></div>')
         cols[conf] = [
-            bye + "".join(_box(g, notes, flip) for g in wc),
-            "".join(_box(g, notes, flip) for g in div),
-            _box(con, notes, flip, " con"),
+            bye + "".join(_box(g, notes, flip, GAME_TAGS[0]) for g in wc),
+            "".join(_box(g, notes, flip, GAME_TAGS[1]) for g in div),
+            _box(con, notes, flip, GAME_TAGS[2].format(conf=conf), " con"),
         ]
         champs[conf] = con.winner
 
     sb = _Game(champs["AFC"], champs["NFC"], results, predict, neutral=True)
     # The Super Bowl box: AFC champion faces right, NFC champion faces left
-    sb_box = (f'<div class="brk-game sb">{_slot(sb.home, sb, notes, False)}'
+    sb_box = (f'<div class="brk-game sb"><div class="brk-tag">'
+              f'{html.escape(super_bowl_name(season))}</div>{_slot(sb.home, sb, notes, False)}'
               f'{_slot(sb.away, sb, notes, True)}</div>')
     if sb.winner:
         word = "Champion" if sb.score is not None else "Projected champion"
@@ -195,12 +199,21 @@ margin-bottom: 12px; text-shadow: 2px 2px 0 var(--ink);
 .brk-conf.sbh { border: none; box-shadow: none; background: none; }
 .brk-col { display: flex; flex-direction: column; min-height: 560px; }
 .brk-round {
-font-family: var(--font-label); font-weight: 700; font-size: .72rem;
-letter-spacing: .16em; text-transform: uppercase; text-align: center;
+font-family: var(--font-label); font-weight: 700; font-size: .7rem;
+letter-spacing: .12em; text-transform: uppercase; text-align: center; line-height: 1.15;
 color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding-bottom: 3px;
-margin-bottom: 8px;
+margin-bottom: 8px; min-height: 2.6em;
+display: flex; align-items: flex-end; justify-content: center;
 }
 .brk-col.mid .brk-round { color: var(--red); font-size: .8rem; }
+.brk-tag {
+font-family: var(--font-label); font-weight: 700; font-size: .6rem;
+letter-spacing: .14em; text-transform: uppercase; text-align: center;
+background: var(--ink); color: var(--stock-light); padding: 2px 4px 1px;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brk-game.con .brk-tag { background: var(--mustard); color: var(--ink); }
+.brk-game.sb .brk-tag { background: var(--red); color: var(--stock-light); font-size: .64rem; }
 .brk-stack { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
 .brk-col.mid .brk-stack { justify-content: center; gap: 12px; }
 .brk-game {
