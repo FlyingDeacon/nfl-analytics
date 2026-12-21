@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 import pandas as pd
+import numpy as np
 import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
@@ -109,6 +110,52 @@ q["honors"] = [honors_icon(m, y, t) for m, y, t in zip(q["mvp"], q["yds_lead"], 
 # A blank image, so a row without honors shows nothing rather than "None".
 _BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 q["honors"] = q["honors"].fillna(_BLANK)
+q["era"] = "Modern"
+q["key"] = q["player_id"]
+q["face"] = q["face"].fillna(_BLANK)
+MODERN_FIRST = first
+
+CLASSIC_PATH = get_base_dir() / "data" / "derived" / "mint_classic.parquet"
+
+
+@st.cache_data(show_spinner=False)
+def _classic(mtime: float) -> tuple[pd.DataFrame, dict]:
+    """MINT Classic rows (pre-1999) shaped like the modern table."""
+    import json
+    c = pd.read_parquet(CLASSIC_PATH)
+    meta = json.loads(CLASSIC_PATH.with_suffix(".json").read_text())
+    lead = pd.read_csv(RAW / "nflcom_history" / "season_passing_leaders.csv")
+    num = lambda s: pd.to_numeric(s.astype(str).str.replace(",", ""), errors="coerce")
+    lead["yds"], lead["td"] = num(lead["Pass Yds"]), num(lead["TD"])
+    yl = lead.loc[lead["yds"] == lead.groupby("season")["yds"].transform("max"), ["season", "slug"]]
+    tl = lead.loc[lead["td"] == lead.groupby("season")["td"].transform("max"), ["season", "slug"]]
+    c["yds_lead"] = pd.MultiIndex.from_frame(c[["season", "slug"]]).isin(pd.MultiIndex.from_frame(yl))
+    c["td_lead"] = pd.MultiIndex.from_frame(c[["season", "slug"]]).isin(pd.MultiIndex.from_frame(tl))
+    return c, meta
+
+
+classic_on = CLASSIC_PATH.exists()
+if classic_on:
+    cl, CL_META = _classic(_file_mtime(CLASSIC_PATH))
+    # One career across the 1998/99 seam: a Classic QB whose name matches a
+    # modern QB who debuted by 2001 is the same player (Marino, Manning, Favre).
+    debut = q.groupby("player")["season"].min()
+    same = {n: q.loc[q["player"] == n, "player_id"].iloc[0]
+            for n in cl["player"].unique() if n in debut.index and debut[n] <= 2001}
+    qc = pd.DataFrame(dict(
+        season=cl["season"], player=cl["player"], team=cl["team"], games=cl["games"],
+        n_pass=cl["db"], epa_db=cl["epa_db"], above_avg=cl["above_avg"], mint=cl["mint"],
+        se=np.nan, era="Classic", face=_BLANK, mvp=0,
+        honors=[honors_icon(0, y, t) or _BLANK for y, t in zip(cl["yds_lead"], cl["td_lead"])]))
+    qc["key"] = [same.get(n, "nflcom:" + sl) for n, sl in zip(cl["player"], cl["slug"])]
+    qc["player_id"] = qc["key"]
+    # Carry a modern headshot back to the same player's Classic seasons.
+    mface = q.groupby("player_id")["face"].last()
+    qc["face"] = qc["key"].map(mface).fillna(_BLANK)
+    qa = pd.concat([q, qc], ignore_index=True)
+else:
+    qa = q
+
 HONORS = st.column_config.ImageColumn("Honors", width=92,
                                       help="AP MVP finish, passing-yards leader, passing-TD leader. "
                                            "See the key above the table.")
@@ -198,10 +245,76 @@ r<sup>repl</sup> is the average rate of players below the league's 32 starting j
 # ── View buttons ─────────────────────────────────────────────────────────────
 VIEWS = ["All-Time Leaders", "Best Seasons", f"{CUR} Leaders"]
 with filter_bar("hps"):
-    c1, c2 = st.columns([3, 1.4], vertical_alignment="bottom")
+    c1, c3, c2 = st.columns([3, 2, 1.2], vertical_alignment="bottom")
     view = c1.segmented_control("View", VIEWS, default=VIEWS[0], key="hps_view") or VIEWS[0]
+    era = "Modern"
+    if classic_on and view != VIEWS[2]:
+        era = c3.segmented_control(
+            "Era", ["Modern", "Classic", "All"], default="Modern", key="hps_era",
+            help="Modern: 1999 on, full MINT from play-by-play. Classic: 1932–1998, "
+                 "MINT Classic from season totals. All: both on one scale.") or "Modern"
     c2.selectbox("Position", ["QB"], key="hps_pos",
                  help="Running backs and receivers are coming later.")
+
+ERA_ROWS = qa if era == "All" else qa[qa["era"] == era]
+ERA_FIRST = int(ERA_ROWS["season"].min())
+ERA_LAST = int(ERA_ROWS["season"].max())
+ERA_LABEL = {"Modern": "Modern Era", "Classic": "Classic Era", "All": "All Eras"}[era]
+
+
+def _classic_disclaimer() -> None:
+    """How MINT Classic is built, and what it can't see. Shown for Classic and All."""
+    if era == "Modern":
+        return
+    m = CL_META
+    st.markdown(f"""<div class="cl-warn"><b>MINT Classic · read with care.</b> There is no
+play-by-play before 1999, so seasons from 1932 to 1998 use a season-totals version of MINT.
+It agrees with real MINT at <b>r = {m['r_modern']:.2f}</b> when run on the {m['n_modern']:,}
+modern QB seasons where we have both, so treat Classic numbers as good estimates, not exact.</div>""",
+                unsafe_allow_html=True)
+    with st.expander("How MINT Classic was built, and how we adjusted for missing data"):
+        st.markdown(f"""
+**Source.** Season stat lines from NFL.com: each season's top 50 passers, and full career
+pages for every QB who finished a season in the top 10 in passing yards (1932–1998).
+Passers who were never top 10 aren't scored. The AFL (1960–69) is included. NFL.com's career
+pages begin in 1950, so seasons before 1950 come from the season leaderboards instead: they
+have passing but **no rushing and no team**, which slightly undersells running QBs of that era.
+
+**1 · Box score to points.** A regression fitted on 1999–2025 QB seasons turns a season
+line (attempts, completions, yards, TDs, INTs, sacks, sack yards, plus carries, rush yards
+and rush TDs) into the expected points that line usually adds.
+
+**2 · Missing sacks.** NFL.com counts sacks from the mid-1960s on, well ahead of the
+official 1982 start. For **1947–1967** only yards lost to sacks were kept, so sack counts are
+estimated from those yards at {abs(m['yds_per_sack']):.1f} yards per sack (the modern
+average). Before **1947** there's no sack record at all, so those seasons use a version of
+the model without sacks. On modern data, estimated sacks score as well as real counts, and
+no sacks at all drops agreement only slightly (r 0.94 → 0.92).
+
+**3 · Era.** Every season is compared with that season's own league average (its top 50
+passers), so a 1950s line is judged against 1950s passers, not today's.
+
+**4 · Replacement level.** As in MINT, a replacement QB is the average passer below the
+league's starting jobs (one per team, using that season's team count).
+
+**5 · Shrinkage.** Small samples are pulled toward average by the same amount MINT's model
+uses for modern QBs, so one hot half-season can't top the board.
+
+**6 · One scale.** Steps 1–5 are also run on 1999–2025 seasons, and one scale factor
+(×{m['scale']:.2f}) lines them up with real MINT. That's why the **All** view can add
+Classic and Modern seasons together.
+
+**Why older totals are smaller.** MINT counts points added, so it grows with plays. Seasons
+were 10–12 games until 1961 and 14 until 1977, and teams passed far less, so even the best
+1940s–50s seasons can't reach modern totals. Compare a season with its own decade, or use
+the per-play column (EPA/db vs avg), which is not affected by season length.
+
+**What Classic can't see.** Receivers, opponents and game situations (MINT removes these
+using every play), and lost fumbles (NFL.com gives total fumbles only). Pre-1999 seasons
+have no ± range, MVP medals or headshots unless the player also appears in the modern data.
+Careers that cross 1998/99 (Marino, Elway, Favre, Manning) are joined by name.
+""")
+
 
 st.markdown("""<style>
 .mint-note { font-size: 0.85rem; color: #4a3b2b; margin: -4px 0 10px; }
@@ -211,6 +324,9 @@ st.markdown("""<style>
   text-transform: uppercase; background: var(--ink); color: #f8f0dc; border-radius: 3px; padding: 1px 8px; }
 .hon-chip { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; color: #4a3b2b; }
 .hon-chip img { height: 16px; width: auto; }
+.cl-warn { background: #fbf1d6; border: 2px solid var(--ink); border-left: 8px solid var(--mustard);
+  border-radius: 4px; padding: 8px 12px; font-size: .86rem; line-height: 1.4; color: #2a2119;
+  margin: 2px 0 8px; }
 </style>""", unsafe_allow_html=True)
 
 
@@ -248,6 +364,7 @@ def _table(df, cols, config, height=None):
 
 # ══════════════════════════════════════════════════════════════════════════════
 if view == "All-Time Leaders":
+    q = ERA_ROWS.assign(player_id=ERA_ROWS["key"])
     car = (q.sort_values("season").groupby("player_id").agg(
         player=("player", "last"), team=("team", "last"), face=("face", "last"),
         first=("season", "min"), last=("season", "max"), seasons=("season", "nunique"),
@@ -265,11 +382,20 @@ if view == "All-Time Leaders":
     car = car.sort_values("mint", ascending=False).reset_index(drop=True)
     car["rank"] = range(1, len(car) + 1)
 
-    st.markdown(f"#### Career MINT leaders, {first}–{CUR} (Modern Era)")
-    st.markdown(f'<div class="mint-note">{CUR} is in progress (through week {cur_week}). '
-                f'Careers are counted from {first}, the first season with play-by-play, so anyone who '
-                f'started earlier (Brett Favre, Peyton Manning\'s 1998 rookie year) is missing those years.</div>',
-                unsafe_allow_html=True)
+    st.markdown(f"#### Career MINT leaders, {ERA_FIRST}–{ERA_LAST} ({ERA_LABEL})")
+    note = {
+        "Modern": f"Careers are counted from {MODERN_FIRST}, the first season with play-by-play, "
+                  "so anyone who started earlier (Brett Favre, Peyton Manning's 1998 rookie year) "
+                  "is missing those years. Switch Era to All to add them.",
+        "Classic": "Seasons 1932–1998 only, scored by MINT Classic. Careers that ran past 1998 "
+                   "stop there; switch Era to All for the whole career.",
+        "All": "Classic seasons (to 1998) and Modern seasons (1999 on) added together on one "
+               "points scale. Careers that cross 1998/99 are joined.",
+    }[era]
+    if ERA_LAST == CUR:
+        note = f"{CUR} is in progress (through week {cur_week}). " + note
+    st.markdown(f'<div class="mint-note">{note}</div>', unsafe_allow_html=True)
+    _classic_disclaimer()
 
     # ── Cumulative chart ──
     names = car["player"].tolist()
@@ -319,7 +445,7 @@ if view == "All-Time Leaders":
                                       xanchor="center", x=0.5))
         st.plotly_chart(fig, use_container_width=True)
         st.caption(f"Each point is the QB's running career total. {PPW:.0f} points ≈ 1 win. "
-                   f"Seasons are numbered from his first with play-by-play ({first} at the earliest), "
+                   f"Seasons are numbered from his first in this view ({ERA_FIRST} at the earliest), "
                    "counting only seasons he played; a dip is a season below replacement. "
                    "Hover a point for the year and team.")
 
@@ -339,18 +465,20 @@ if view == "All-Time Leaders":
 
 # ══════════════════════════════════════════════════════════════════════════════
 elif view == "Best Seasons":
-    st.markdown(f"#### Best single seasons, {first}–{CUR} (Modern Era)")
+    st.markdown(f"#### Best single seasons, {ERA_FIRST}–{ERA_LAST} ({ERA_LABEL})")
+    _classic_disclaimer()
     with st.container():
         c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
-        yr = c1.slider("Seasons", first, CUR, (first, CUR), key="hps_yrs")
-        full = c2.toggle(f"Full seasons only (leave out {CUR})", value=False, key="hps_full")
-    b = q[q["season"].between(*yr)]
+        yr = c1.slider("Seasons", ERA_FIRST, ERA_LAST, (ERA_FIRST, ERA_LAST), key=f"hps_yrs_{era}")
+        full = c2.toggle(f"Full seasons only (leave out {CUR})", value=False, key="hps_full",
+                         disabled=ERA_LAST != CUR)
+    b = ERA_ROWS[ERA_ROWS["season"].between(*yr)]
     if full:
         b = b[b["season"] < CUR]
     b = b.sort_values("mint", ascending=False).reset_index(drop=True)
     b["rank"] = range(1, len(b) + 1)
     b["wins"] = b["mint"] / PPW
-    b["range"] = b["se"].map(lambda s: f"± {s:.0f}")
+    b["range"] = b["se"].map(lambda s: "—" if pd.isna(s) else f"± {s:.0f}")
     st.markdown('<div class="mint-note">The ± column is the rough uncertainty in each '
                 'season\'s MINT; seasons within it of each other are close to a tie.</div>',
                 unsafe_allow_html=True)

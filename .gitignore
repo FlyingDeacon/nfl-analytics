@@ -13,3 +13,6 @@ data/derived/guide_art/
 
 # Whatever the terminal agent has learned (personal, not shared)
 .agent_memory.json
+
+# Raw NFL.com pages cached by scripts/collect_nflcom_history.py
+data/raw/nflcom_history/_pages/
