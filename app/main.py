@@ -63,7 +63,7 @@ PLAYER_CARDS = [
 ]
 GAME_CARDS = [
     ("QB_Rankings", "QB Showdown", "Pick between two QBs until all 32 are ranked, then face MINT.", "Play", "versus", RED),
-    ("MVP_Marble_Race", "MVP Marble Race", "Win the game, take their marbles. Who has the biggest bag?", "Race", "trophy", MUSTARD),
+    ("MVP_Marble_Race", "MVP Marble Race", "Ball out, take their marbles. Who has the biggest bag?", "Race", "trophy", MUSTARD),
 ]
 FANTASY_CARDS = [
     ("Fantasy", "Fantasy Leaders", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),
