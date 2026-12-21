@@ -109,17 +109,16 @@ q["honors"] = [honors_icon(m, y, t) for m, y, t in zip(q["mvp"], q["yds_lead"], 
 # A blank image, so a row without honors shows nothing rather than "None".
 _BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 q["honors"] = q["honors"].fillna(_BLANK)
-HONORS = st.column_config.ImageColumn("Honors", width=112,
+HONORS = st.column_config.ImageColumn("Honors", width=92,
                                       help="AP MVP finish, passing-yards leader, passing-TD leader. "
                                            "See the key above the table.")
 
 
 def _legend(current: bool = False) -> None:
-    items = [("mvp1", "MVP"), ("mvp2", "2nd in MVP vote"), ("mvp3", "3rd in MVP vote"),
-             ("yards", "Led NFL in passing yards"), ("tds", "Led NFL in passing TDs")]
+    items = [("mvp1", "MVP"), ("mvp2", "2nd"), ("mvp3", "3rd"),
+             ("yards", "Yds leader"), ("tds", "TD leader")]
     if current:
-        items = [("yards", f"Leads NFL in passing yards (through week {cur_week})"),
-                 ("tds", "Leads NFL in passing TDs")]
+        items = items[3:]
     chips = "".join(f'<span class="hon-chip"><img src="{legend_icon(k)}" alt="">{t}</span>'
                     for k, t in items)
     st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{chips}</div>',
@@ -206,13 +205,12 @@ with filter_bar("hps"):
 
 st.markdown("""<style>
 .mint-note { font-size: 0.85rem; color: #4a3b2b; margin: -4px 0 10px; }
-.hon-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  background: var(--stock-light); border: 2px solid var(--ink); border-radius: 5px;
-  box-shadow: 3px 3px 0 var(--ink); padding: 8px 12px; margin: 4px 0 12px; }
-.hon-key { font-family: var(--font-label); font-weight: 700; font-size: .72rem; letter-spacing: .16em;
+.hon-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  padding: 2px 0; margin: 2px 0 8px; }
+.hon-key { font-family: var(--font-label); font-weight: 700; font-size: .62rem; letter-spacing: .14em;
   text-transform: uppercase; background: var(--ink); color: #f8f0dc; border-radius: 3px; padding: 1px 8px; }
-.hon-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--ink); }
-.hon-chip img { height: 28px; width: auto; }
+.hon-chip { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; color: #4a3b2b; }
+.hon-chip img { height: 16px; width: auto; }
 </style>""", unsafe_allow_html=True)
 
 
@@ -245,7 +243,7 @@ def _pale(c: str) -> bool:
 
 def _table(df, cols, config, height=None):
     st.dataframe(df[cols], hide_index=True, use_container_width=True,
-                 column_config=config, height=height or "auto", row_height=40)
+                 column_config=config, height=height or "auto")
 
 
 # ══════════════════════════════════════════════════════════════════════════════

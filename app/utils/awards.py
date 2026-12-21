@@ -129,7 +129,7 @@ def _uri(im) -> str:
 
 
 @lru_cache(maxsize=None)
-def honors_icon(mvp: int, yards: bool, tds: bool, px: int = 40) -> str | None:
+def honors_icon(mvp: int, yards: bool, tds: bool, px: int = 22, cell: int = 40) -> str | None:
     """One strip of icons for a table cell, as a data URI (None if no honors).
 
     st.dataframe draws one image per cell, so the honors are composed side by
@@ -141,16 +141,17 @@ def honors_icon(mvp: int, yards: bool, tds: bool, px: int = 40) -> str | None:
     if not parts:
         return None
     gap = px // 8
-    strip = Image.new("RGBA", (sum(p.width for p in parts) + gap * (len(parts) - 1), px), (0, 0, 0, 0))
+    gap = max(gap, 3)
+    strip = Image.new("RGBA", (sum(p.width for p in parts) + gap * (len(parts) - 1), cell), (0, 0, 0, 0))
     x = 0
     for p in parts:
-        strip.alpha_composite(p, (x, (px - p.height) // 2))
+        strip.alpha_composite(p, (x, (cell - p.height) // 2))
         x += p.width + gap
     return _uri(strip)
 
 
 @lru_cache(maxsize=None)
-def legend_icon(kind: str, px: int = 44) -> str:
+def legend_icon(kind: str, px: int = 36) -> str:
     """A single icon for the legend: "mvp1", "mvp2", "mvp3", "yards" or "tds"."""
     if kind.startswith("mvp"):
         return _uri(_medal(int(kind[-1]), px))
