@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from utils.styles import NFL_CSS
-from utils.data_loader import load_teams, get_base_dir, get_logo, _file_mtime
+from utils.data_loader import get_base_dir, _file_mtime
 from utils.helmets import helmet_img
 from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
@@ -52,7 +52,6 @@ def _qbs(mtime: float) -> pd.DataFrame:
 
 
 QBS = _qbs(_file_mtime(DERIVED / "mint.parquet"))
-TEAMS = load_teams()
 N = len(QBS)
 
 
@@ -108,11 +107,9 @@ def _strengths(results: list) -> list:
 
 def _card(i: int) -> str:
     r = QBS.iloc[i]
-    logo = get_logo(r["team"], TEAMS)
     face = f'<img class="qbg-face" src="{html.escape(r["face"])}" alt="">' if r["face"] else ""
-    crest = f'<img class="qbg-logo" src="{html.escape(logo)}" alt="">' if logo else ""
     return (f'<div class="qbg-card"><div class="qbg-art">{face}</div>'
-            f'<div class="qbg-badges">{crest}{helmet_img(r["team"], size=64)}</div>'
+            f'<div class="qbg-badges">{helmet_img(r["team"], size=72)}</div>'
             f'<div class="qbg-name">{html.escape(r["player"])}</div></div>')
 
 
@@ -141,7 +138,25 @@ st.markdown("""<style>
 .qbg-face { width: 100% !important; height: 100% !important; object-fit: contain; }
 .qbg-badges { display: flex; justify-content: center; align-items: center; gap: 10px;
   border-top: 3px solid var(--ink); padding-top: 8px; }
-.qbg-logo { width: 46px; height: 46px; object-fit: contain; }
+/* The whole card is the button: an invisible one is stretched over it. */
+[class*="st-key-qbg_side"] { position: relative; }
+[class*="st-key-qbg_side"] [class*="st-key-qbg_btn"] { position: absolute; inset: 0; z-index: 5;
+  width: 100% !important; height: 100% !important; margin: 0 !important; }
+[class*="st-key-qbg_btn"] div, [class*="st-key-qbg_btn"] button { width: 100% !important;
+  height: 100% !important; }
+[class*="st-key-qbg_btn"] button { opacity: 0; cursor: pointer; }
+[class*="st-key-qbg_side"]:has(button:focus-visible) .qbg-card { outline: 4px solid var(--red);
+  outline-offset: 3px; }
+@keyframes qbg-wiggle {
+  0%, 100% { transform: rotate(0) scale(1.03); }
+  25% { transform: rotate(-2deg) scale(1.03); }
+  75% { transform: rotate(2deg) scale(1.03); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [class*="st-key-qbg_side"]:hover .qbg-card { animation: qbg-wiggle 0.45s ease-in-out 2;
+    transform: scale(1.03); }
+}
+[class*="st-key-qbg_side"]:active .qbg-card { transform: scale(0.97); box-shadow: 2px 2px 0 var(--ink); }
 .qbg-name { font-family: var(--font-display); text-transform: uppercase; margin-top: 6px;
   font-size: clamp(0.95rem, 2.4vw, 1.5rem); line-height: 1.15; min-height: 2.3em; }
 .qbg-grade { border: 3px solid var(--ink); border-radius: 10px; background: var(--stock-light);
@@ -155,7 +170,7 @@ st.markdown("""
     <div class="icon">🕹️</div>
     <div>
         <div class="title">QB Showdown</div>
-        <div class="subtitle">Pick your guy, rank all 32, then see how you stack up against MINT</div>
+        <div class="subtitle">Tap your guy, rank all 32, then see how you stack up against MINT</div>
     </div>
 </div>
 <div class="gold-rule"></div>
@@ -170,10 +185,11 @@ total = ROUNDS * (N // 2)
 if matchup:
     st.progress(len(picks) / total, text=f"Pick {len(picks) + 1} of {total}")
     with st.container(key="qbg_duel"):
-        for col, i in zip(st.columns(2), matchup):
-            col.markdown(_card(i), unsafe_allow_html=True)
-            col.button("Pick this QB", key=f"qbg_{len(picks)}_{i}", on_click=_pick, args=(i,),
-                       use_container_width=True)
+        for side, (col, i) in enumerate(zip(st.columns(2), matchup)):
+            with col.container(key=f"qbg_side{side}"):
+                st.markdown(_card(i), unsafe_allow_html=True)
+                st.button(f"Pick {QBS['player'].iloc[i]}", key=f"qbg_btn_{len(picks)}_{i}",
+                          on_click=_pick, args=(i,))
     c1, c2 = st.columns(2)
     c1.button("Undo last pick", on_click=_undo, disabled=not picks, use_container_width=True)
     c2.button("Start over", on_click=_restart, disabled=not picks, use_container_width=True)
