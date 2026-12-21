@@ -384,8 +384,34 @@ import inspect as _inspect
 _CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).parameters
 
 
+# Tight widths (px) and short headers, so a whole table fits across a laptop
+# screen without scrolling sideways. Full names stay in each column's help.
+WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 58,
+          "honors": 64, "mint": 108, "wins": 54, "per_season": 62, "years": 64, "seasons": 50,
+          "games": 50, "dropbacks": 60, "n_pass": 60, "epa_db": 64, "above_avg": 60,
+          "best": 78, "season": 56, "range": 46, "mint_pg": 60, "pace": 56, "pace_rank": 54}
+SHORT = {"seasons": ("Szns", "Seasons played."), "games": ("G", "Games played."),
+         "dropbacks": ("DBs", "Dropbacks: pass attempts plus sacks."),
+         "n_pass": ("DBs", "Dropbacks: pass attempts plus sacks."),
+         "epa_db": ("EPA/db", None), "above_avg": ("vs Avg", None),
+         "per_season": ("Per szn", None), "best": ("Best", "His best season and its MINT."),
+         "mint_pg": ("Per G", "MINT per game."), "pace": ("Pace", "MINT over a 17-game season at this rate.")}
+
+
 def _table(df, cols, config, height=None, row_height=None):
     d = df[cols]
+    config = dict(config)
+    for c in cols:
+        cfg = config.get(c)
+        cfg = {"label": cfg} if isinstance(cfg, str) else dict(cfg or {})
+        if c in WIDTHS:
+            cfg["width"] = WIDTHS[c]
+        if c in SHORT:
+            label, help_text = SHORT[c]
+            cfg["label"] = label
+            if help_text and not cfg.get("help"):
+                cfg["help"] = help_text
+        config[c] = cfg
     if _CAN_ALIGN:     # centre the number columns (Streamlit 1.51+; older ones skip it)
         config = dict(config)
         for c in cols:
