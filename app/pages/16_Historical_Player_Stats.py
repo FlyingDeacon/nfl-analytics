@@ -31,7 +31,7 @@ st.markdown("""
 <div class="nfl-page-header">
     <div class="icon">📈</div>
     <div>
-        <div class="title">Historical Player Stats</div>
+        <div class="title">Historical Player Stats <span style="white-space:nowrap">(Modern Era)</span></div>
         <div class="subtitle">MINT leaders · quarterbacks · 1999 to today · career, best seasons and this year</div>
     </div>
 </div>
