@@ -128,11 +128,12 @@ _ICONS = {
         <path d="M30 8 L40 18 L14 44 L9 39 Z" fill="{BROWN}" {_S}/>
         <path d="M22 6 Q34 4 38 14 L30 20 Q27 12 18 12 Z" fill="#c9c3b6" {_S}/>
         <path d="M24 9 Q31 9 34 14" stroke="{CREAM}" stroke-width="1.6" stroke-linecap="round"/>""",
+    # Side view facing right: round shell, stripe, ear hole and a two-bar mask
     "helmet": f"""
-        <path d="M8 30 C6 16 16 7 27 7 C38 7 44 15 42 25 L35 26 L33 32 L21 34 C16 38 10 36 8 30 Z" fill="{RED}" {_S}/>
-        <path d="M20 8 C14 12 11 19 12 27" stroke="{CREAM}" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="25" cy="24" r="2.6" fill="{INK}"/>
-        <path d="M35 26 H45 M33 31 H45 M44 24 V34" stroke="#9a948a" stroke-width="2.6" stroke-linecap="round"/>""",
+        <path d="M6 25 C6 14 14 7 25 7 C35 7 42 14 42 23 H29 L27 31 L31 39 H22 L17 33 C10 33 6 30 6 25 Z" fill="{RED}" {_S}/>
+        <path d="M13 12.5 C21 8.5 33 10 39 17" stroke="{CREAM}" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="19" cy="24" r="3.4" fill="{CREAM}" {_S}/>
+        <path d="M29 26 H44 V36 H30 M28 31 H44" {_S}/>""",
 }
 
 # Which icon each page header uses (keyed by the render_sidebar_nav current_page

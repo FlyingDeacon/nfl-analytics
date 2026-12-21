@@ -7,7 +7,7 @@ import streamlit as st
 from utils.styles import NFL_CSS, TEAM_COLORS
 from utils.data_loader import load_teams, load_schedules, get_base_dir, _file_mtime
 from utils.helmets import helmet_img
-from utils.survivor import MARKET_WEIGHT
+from utils.survivor import MARKET_WEIGHT, current_week
 from utils.projection import matchup_tables, input_paths
 from utils.nav import render_sidebar_nav, render_last_updated
 
@@ -85,7 +85,9 @@ if _kick_cols:
         on=["week", "home_team", "away_team"], how="left")
 
 weeks = sorted(blended["week"].unique())
-wk = st.selectbox("Week", weeks, key="wm_week", format_func=lambda w: f"Week {w}")
+_now = current_week(schedules)
+wk = st.selectbox("Week", weeks, index=weeks.index(_now) if _now in weeks else len(weeks) - 1,
+                  key="wm_week", format_func=lambda w: f"Week {w}")
 
 slate = blended[blended["week"] == wk].copy()
 # Sort by how strong the favourite is, not by the home side's number — sorting
