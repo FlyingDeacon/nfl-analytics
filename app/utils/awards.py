@@ -251,15 +251,40 @@ def _trophy(label: str, px: int):
     return im.resize((px, px), Image.LANCZOS)
 
 
+_CARTOONS = Path(__file__).resolve().parent.parent / "static" / "cartoons"
+
+
 @lru_cache(maxsize=None)
-def career_icon(titles: int, mvps: int, px: int = 40, cell: int = 40) -> str | None:
-    """Trophy with the title count, then a gold medal with the MVP count."""
+def _art(name: str):
     from PIL import Image
-    parts = ([_trophy(str(titles), px)] if titles else []) + \
-            ([_medal(1, px, str(mvps))] if mvps else [])
+    return Image.open(_CARTOONS / f"{name}.png").convert("RGBA")
+
+
+def _counted(name: str, label: str, px: int):
+    """A trophy picture with its count beside it. The trophies are tall and
+    narrow, so a number inside one would be unreadable at table size."""
+    from PIL import Image, ImageDraw
+    h = px * S
+    art = _art(name)
+    art = art.resize((max(1, round(art.width * h / art.height)), h), Image.LANCZOS)
+    size = int(h * .62)
+    font = _font(size)
+    tw = int(ImageDraw.Draw(art).textlength(label, font=font)) + size // 8
+    im = Image.new("RGBA", (art.width + size // 10 + tw, h), (0, 0, 0, 0))
+    im.alpha_composite(art, (0, 0))
+    _num(ImageDraw.Draw(im), (art.width + size // 10 + tw / 2, h * .6), label, size)
+    return im.resize((max(1, im.width // S), px), Image.LANCZOS)
+
+
+@lru_cache(maxsize=None)
+def career_icon(titles: int, mvps: int, px: int = 28, cell: int = 40) -> str | None:
+    """Silver Lombardi with the title count, then the gold MVP trophy with the MVP count."""
+    from PIL import Image
+    parts = ([_counted("trophy_lombardi", str(titles), px)] if titles else []) + \
+            ([_counted("trophy_mvp", str(mvps), px)] if mvps else [])
     if not parts:
         return None
-    gap = 4
+    gap = 6
     strip = Image.new("RGBA", (sum(p.width for p in parts) + gap * (len(parts) - 1), cell), (0, 0, 0, 0))
     x = 0
     for p in parts:
@@ -270,5 +295,7 @@ def career_icon(titles: int, mvps: int, px: int = 40, cell: int = 40) -> str | N
 
 @lru_cache(maxsize=None)
 def career_legend_icon(kind: str, px: int = 36) -> str:
-    """Legend icons: "title" (trophy) or "mvp" (gold medal)."""
-    return _uri(_trophy("#", px) if kind == "title" else _medal(1, px, "#"))
+    """Legend icons: "title" (silver Lombardi) or "mvp" (gold MVP trophy)."""
+    from PIL import Image
+    art = _art("trophy_lombardi" if kind == "title" else "trophy_mvp")
+    return _uri(art.resize((max(1, round(art.width * px / art.height)), px), Image.LANCZOS))

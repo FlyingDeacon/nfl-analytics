@@ -444,12 +444,12 @@ if view == "All-Time Leaders":
                 f'<span class="hon-chip"><img src="{career_legend_icon("title")}" alt="">'
                 f'Championships</span><span class="hon-chip"><img src="{career_legend_icon("mvp")}" '
                 f'alt="">MVP awards</span></div>', unsafe_allow_html=True)
-    _table(car, ["rank", "face", "player", "trophies", "teams", "years", "seasons", "games", "dropbacks",
-                 "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
+    _table(car, ["rank", "face", "player", "trophies", "mint", "wins", "per_season", "teams", "years",
+                 "seasons", "games", "dropbacks", "epa_db", "above_avg", "best"], {
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
         "trophies": st.column_config.ImageColumn(
-            "Honors", width=72,
+            "Honors", width=76,
             help="Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
                  "games through 1965, Super Bowls since). Gold medal: AP MVP awards (since 1957). "
                  "Only seasons in the selected era count."),
