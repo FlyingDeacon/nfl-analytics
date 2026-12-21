@@ -11,7 +11,6 @@ import streamlit as st
 
 from utils.styles import NFL_CSS
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
-from utils.helmets import helmet_img
 from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
 
@@ -25,6 +24,9 @@ ANTE = 0.10         # of every player's bag, each time his team plays
 # How each game's pot is split. Winning is only a slice, so a great game in a
 # loss still pays and a passenger on a good team does not get rich.
 PRIZES = {"production": 0.45, "impact": 0.45, "winning": 0.10}
+# Column headings that say how each prize is worked out
+HEADINGS = {"production": "Production (Yds+TD−TO)", "impact": "Impact (EPA)",
+            "winning": "Winning (Team W)"}
 EPA = ["passing_epa", "rushing_epa", "receiving_epa"]
 # Production score: what each stat is worth. Passing yards count half because
 # the receiver shares the credit for them.
@@ -130,7 +132,8 @@ st.markdown("""<style>
   white-space: nowrap; }
 .lb-c span b { font-size: 0.6rem; margin-left: 1px; }
 .lb-now { display: flex; align-items: center; gap: 6px; }
-.lb-now > b { font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
+.lb-now .lb-face { margin: 0; flex: none; }
+.lb-now b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
   line-height: 1.1; }
 .lb-face { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto 2px; }
 .lb-key { font-size: 0.85rem; margin-bottom: 8px; }
@@ -157,8 +160,9 @@ st.markdown("""<style>
 @media (max-width: 640px) {
   .lb-wrap table { min-width: 880px; }
   .lb-wrap .place { width: 32px; }
-  .lb-wrap .now { width: 86px; padding: 3px 5px !important; }
-  .lb-now .helmet { display: none; } .lb-now > b { font-size: 0.72rem; }
+  .lb-wrap .now { width: 116px; padding: 3px 5px !important; }
+  .lb-now { gap: 4px; } .lb-now .lb-face { width: 28px; height: 28px; }
+  .lb-now b { font-size: 0.68rem; } .lb-now span { font-size: 0.65rem; }
 }
 </style>""", unsafe_allow_html=True)
 
@@ -189,9 +193,61 @@ WEEKS = range(1, 19)                    # the full regular season; the rest stay
 POSITIONS = ["QB", "RB", "WR", "TE"]
 PLACES = 10
 
+
+def _example() -> None:
+    """Work through the leader's latest winning game, one step at a time."""
+    paid = log[(log[list(PRIZES)] > 0).all(axis=1)]
+    mine = paid[paid["player_id"] == bags[weeks[-1]].idxmax()]
+    x = (mine if len(mine) else paid).iloc[-1]
+    w = load_weekly()
+    line = w[(w["season"] == SEASON) & (w["week"] == x["week"])
+             & (w["player_id"] == x["player_id"])].iloc[0]
+    sums = "\n".join(
+        f"| {stat.replace('_', ' ').replace('tds', 'touchdowns').capitalize()} | {line[stat]:.0f} "
+        f"| × {each:g} | {line[stat] * each:+.1f} |"
+        for stat, each in SCORE.items() if pd.notna(line[stat]) and line[stat])
+    size = {k: x["pot"] * v for k, v in PRIZES.items()}
+    share = {k: x[k] / size[k] for k in PRIZES}
+    who = x["player"].split()[-1] if not x["player"].endswith((".", "II", "III")) else x["player"]
+    st.markdown(f"""
+---
+
+**Worked example: {x["player"]}, week {x["week"]} ({x["result"]} vs {x["opp"]})**
+
+**1. Fill the pot.** {who} started the week with {x["start"]:.1f} marbles and put in
+{ANTE:.0%}, which is **{-x["ante"]:.1f}**. Add everyone else on both teams and the pot was
+**{x["pot"]:.1f}**. It splits into {size["production"]:.1f} for production, {size["impact"]:.1f}
+for impact and {size["winning"]:.1f} for winning.
+
+**2. Add up production points.**
+
+| Stat | Total | Worth | Points |
+|---|---|---|---|
+{sums}
+| **Total** | | | **{x["score"]:.1f}** |
+
+**3. Share the production prize.** All players on both teams had
+{x["score"] / share["production"]:,.1f} production points between them. {who} had {x["score"]:.1f}
+of those, or {share["production"]:.1%}. So {who} won {share["production"]:.1%} of
+{size["production"]:.1f} = **{x["production"]:.1f} marbles**.
+
+**4. Share the impact prize.** Players who helped their team score had
+{x["epa"] / share["impact"]:.1f} EPA between them. {who} had {x["epa"]:.1f} of it, or {share["impact"]:.1%}. That share of
+{size["impact"]:.1f} = **{x["impact"]:.1f} marbles**.
+
+**5. Share the winning prize.** Only {x["team"]} players count here. They had
+{x["score"] / share["winning"]:,.1f} production points, and {who} had {share["winning"]:.1%} of
+them. That share of {size["winning"]:.1f} = **{x["winning"]:.1f} marbles**.
+
+**6. Close the bag.** {x["start"]:.1f} − {-x["ante"]:.1f} + {x["production"]:.1f} +
+{x["impact"]:.1f} + {x["winning"]:.1f} = **{x["marbles"]:.1f} marbles**.
+
+Players with a score below zero count as zero when the totals are added up. Numbers are
+rounded, so a sum can be off by a tenth or so.
+""")
+
+
 with st.expander("House rules"):
-    lead = bags[weeks[-1]].idxmax()
-    ex = log[(log["player_id"] == lead) & log["score"].notna()].iloc[-1]
     st.markdown(f"""
 **The goal:** finish the season with the most marbles. Everyone starts with **{START:.0f}**.
 
@@ -211,11 +267,8 @@ more than what you put in.
 
 **Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
 minus 45 per turnover.
-
-**Example:** in week {ex["week"]}, {ex["player"]} put in {-ex["ante"]:.0f} marbles and won back
-{ex["production"]:.0f} for production, {ex["impact"]:.0f} for impact and {ex["winning"]:.0f} for
-winning, finishing with **{ex["marbles"]:.0f}**.
 """)
+    _example()
 
 st.subheader("Leaderboard")
 group = st.radio("Who's racing", ["Everyone", *POSITIONS], horizontal=True)
@@ -250,8 +303,9 @@ for place in range(PLACES):
     now = ""
     if place < len(board[last]):
         p = info.loc[board[last][place]]
-        now = (f'<div class="lb-c lb-now {seen[board[last][place]]}">{helmet_img(p["team"], size=28)}'
-               f'<b>{html.escape(p["player"])}</b></div>')
+        now = (f'<div class="lb-c lb-now {seen[board[last][place]]}">{_face(p["face"], "lb-face")}'
+               f'<div><b>{html.escape(p["player"])}</b>'
+               f'<span>{pool[last][board[last][place]]:.0f} marbles</span></div></div>')
     rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
 heads = "".join(f"<th>{w}</th>" for w in WEEKS)
 follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for c in seen.values())
@@ -309,8 +363,8 @@ def _why(prize: str) -> str:
 
 
 steps = [("", "Started with", g["start"], "", "end"),
-         ("−", "Put in", -g["ante"], f"{ANTE:.0%} of {g['start']:.0f}", "loss")]
-steps += [("+", k.capitalize(), g[k], _why(k), "gain") for k in PRIZES]
+         ("−", f"Put in ({ANTE:.0%})", -g["ante"], f"{ANTE:.0%} of {g['start']:.0f}", "loss")]
+steps += [("+", HEADINGS[k], g[k], _why(k), "gain") for k in PRIZES]
 steps += [("=", "Finished with", g["marbles"], f"{g['marbles'] - g['start']:+.0f} on the week", "end")]
 st.markdown('<div class="bg-steps">' + "".join(
     f'<div class="bg-step {tone}"><small>{name}</small><b>{sign} {n:.0f}</b><span>{why}</span></div>'
@@ -326,8 +380,8 @@ st.dataframe(
     column_config={
         "week": "Week", "opp": "Opponent", "result": "Result",
         "start": st.column_config.NumberColumn("Started with", format="%.0f"),
-        "ante": st.column_config.NumberColumn("Put in", format="%.0f"),
-        **{k: st.column_config.NumberColumn(k.capitalize(), format="%+.0f") for k in PRIZES},
-        "net": st.column_config.NumberColumn("Change", format="%+.0f"),
+        "ante": st.column_config.NumberColumn(f"Put in ({ANTE:.0%})", format="%.0f"),
+        **{k: st.column_config.NumberColumn(HEADINGS[k], format="%+.0f") for k in PRIZES},
+        "net": st.column_config.NumberColumn("Change (End−Start)", format="%+.0f"),
         "marbles": st.column_config.NumberColumn("Finished with", format="%.0f"),
     })
