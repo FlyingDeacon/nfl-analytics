@@ -67,9 +67,20 @@ _MEDAL = {1: ((232, 180, 58), (176, 128, 24), "1"),
 S = 4  # supersampling
 
 
-def _medal(place: int, px: int):
+def _font(size: int):
+    from PIL import ImageFont
+    for name in ("Arial Bold.ttf", "DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def _medal(place: int, px: int, label: str | None = None):
     from PIL import Image, ImageDraw, ImageFont
-    face, rim, label = _MEDAL[place]
+    face, rim, label0 = _MEDAL[place]
+    label = label or label0
     w = px * S
     im = Image.new("RGBA", (w, w), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -156,3 +167,112 @@ def legend_icon(kind: str, px: int = 36) -> str:
     if kind.startswith("mvp"):
         return _uri(_medal(int(kind[-1]), px))
     return _uri(_football(px) if kind == "yards" else _ref(px))
+
+
+# ── Career trophies: league titles and MVP awards ───────────────────────────
+# The winning team's starting QB for each league championship: the NFL title
+# game through 1965, the AAFC (1946-49) and AFL (1960-65) title games, and the
+# Super Bowl from the 1966 season on (so 1966-69 AFL titles aren't counted
+# twice). Seasons before 1936, and 1938-39 and 1951, are left out: in the
+# single-wing era, or with two QBs splitting the game, no one passer clearly
+# led the team. Super Bowl V (1970) goes to starter Johnny Unitas.
+TITLES = {
+    1936: "Arnie Herber", 1937: "Sammy Baugh", 1940: "Sid Luckman", 1941: "Sid Luckman",
+    1942: "Sammy Baugh", 1943: "Sid Luckman", 1944: "Irv Comp", 1945: "Bob Waterfield",
+    1946: ("Sid Luckman", "Otto Graham"), 1947: ("Paul Christman", "Otto Graham"),
+    1948: ("Tommy Thompson", "Otto Graham"), 1949: ("Tommy Thompson", "Otto Graham"),
+    1950: "Otto Graham", 1952: "Bobby Layne", 1953: "Bobby Layne", 1954: "Otto Graham",
+    1955: "Otto Graham", 1956: "Charlie Conerly", 1957: "Tobin Rote", 1958: "Johnny Unitas",
+    1959: "Johnny Unitas", 1960: ("Norm Van Brocklin", "George Blanda"),
+    1961: ("Bart Starr", "George Blanda"), 1962: ("Bart Starr", "Len Dawson"),
+    1963: ("Billy Wade", "Tobin Rote"), 1964: ("Frank Ryan", "Jack Kemp"),
+    1965: ("Bart Starr", "Jack Kemp"),
+    1966: "Bart Starr", 1967: "Bart Starr", 1968: "Joe Namath", 1969: "Len Dawson",
+    1970: "Johnny Unitas", 1971: "Roger Staubach", 1972: "Bob Griese", 1973: "Bob Griese",
+    1974: "Terry Bradshaw", 1975: "Terry Bradshaw", 1976: "Ken Stabler", 1977: "Roger Staubach",
+    1978: "Terry Bradshaw", 1979: "Terry Bradshaw", 1980: "Jim Plunkett", 1981: "Joe Montana",
+    1982: "Joe Theismann", 1983: "Jim Plunkett", 1984: "Joe Montana", 1985: "Jim McMahon",
+    1986: "Phil Simms", 1987: "Doug Williams", 1988: "Joe Montana", 1989: "Joe Montana",
+    1990: "Jeff Hostetler", 1991: "Mark Rypien", 1992: "Troy Aikman", 1993: "Troy Aikman",
+    1994: "Steve Young", 1995: "Troy Aikman", 1996: "Brett Favre", 1997: "John Elway",
+    1998: "John Elway", 1999: "Kurt Warner", 2000: "Trent Dilfer", 2001: "Tom Brady",
+    2002: "Brad Johnson", 2003: "Tom Brady", 2004: "Tom Brady", 2005: "Ben Roethlisberger",
+    2006: "Peyton Manning", 2007: "Eli Manning", 2008: "Ben Roethlisberger", 2009: "Drew Brees",
+    2010: "Aaron Rodgers", 2011: "Eli Manning", 2012: "Joe Flacco", 2013: "Russell Wilson",
+    2014: "Tom Brady", 2015: "Peyton Manning", 2016: "Tom Brady", 2017: "Nick Foles",
+    2018: "Tom Brady", 2019: "Patrick Mahomes", 2020: "Tom Brady", 2021: "Matthew Stafford",
+    2022: "Patrick Mahomes", 2023: "Patrick Mahomes", 2024: "Jalen Hurts", 2025: "Sam Darnold",
+}
+
+# AP MVP quarterbacks before 1999 (the AP award began in 1957). 1997 was shared
+# by Brett Favre and Barry Sanders. 1999 on comes from MVP above.
+MVP_CLASSIC = {
+    1959: "Johnny Unitas", 1960: "Norm Van Brocklin", 1963: "Y.A. Tittle", 1964: "Johnny Unitas",
+    1966: "Bart Starr", 1967: "Johnny Unitas", 1968: "Earl Morrall", 1969: "Roman Gabriel",
+    1970: "John Brodie", 1974: "Ken Stabler", 1975: "Fran Tarkenton", 1976: "Bert Jones",
+    1978: "Terry Bradshaw", 1980: "Brian Sipe", 1981: "Ken Anderson", 1983: "Joe Theismann",
+    1984: "Dan Marino", 1987: "John Elway", 1988: "Boomer Esiason", 1989: "Joe Montana",
+    1990: "Joe Montana", 1992: "Steve Young", 1994: "Steve Young", 1995: "Brett Favre",
+    1996: "Brett Favre", 1997: "Brett Favre",
+}
+
+
+def _names(v) -> tuple:
+    return v if isinstance(v, tuple) else (v,)
+
+
+def title_count(name: str) -> int:
+    return sum(name in _names(v) for v in TITLES.values())
+
+
+def mvp_count(name: str) -> int:
+    modern = sum(name in places[0] for places in MVP.values())
+    return modern + sum(name == v for v in MVP_CLASSIC.values())
+
+
+def _trophy(label: str, px: int):
+    """A gold cup with handles, the count on its bowl."""
+    from PIL import Image, ImageDraw
+    w = px * S
+    im = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    gold, dark, lw = (232, 180, 58, 255), (176, 128, 24, 255), S * 2
+    # handles, drawn first so the bowl covers their inner ends
+    for box in ([w * .0, w * .1, w * .3, w * .44], [w * .7, w * .1, w * 1.0, w * .44]):
+        d.ellipse(box, outline=_INK, width=lw * 2)
+        d.ellipse(box, outline=gold, width=lw)
+    # bowl: wide and deep, so the count can be large
+    d.chord([w * .12, -w * .36, w * .88, w * .7], 0, 180, fill=gold, outline=_INK, width=lw)
+    d.rectangle([w * .12, w * .02, w * .88, w * .17], fill=gold)
+    for x in (.12, .88):
+        d.line([(w * x, w * .02), (w * x, w * .17)], fill=_INK, width=lw)
+    d.line([(w * .12, w * .02), (w * .88, w * .02)], fill=_INK, width=lw)
+    # stem and two-step base
+    d.rectangle([w * .44, w * .69, w * .56, w * .8], fill=dark, outline=_INK, width=lw)
+    d.rectangle([w * .3, w * .8, w * .7, w * .89], fill=gold, outline=_INK, width=lw)
+    d.rectangle([w * .22, w * .89, w * .78, w * .98], fill=dark, outline=_INK, width=lw)
+    d.text((w * .5, w * .33), label, fill=_INK, font=_font(int(w * .5)), anchor="mm")
+    return im.resize((px, px), Image.LANCZOS)
+
+
+@lru_cache(maxsize=None)
+def career_icon(titles: int, mvps: int, px: int = 64, cell: int = 64) -> str | None:
+    """Trophy with the title count, then a gold medal with the MVP count."""
+    from PIL import Image
+    parts = ([_trophy(str(titles), px)] if titles else []) + \
+            ([_medal(1, px, str(mvps))] if mvps else [])
+    if not parts:
+        return None
+    gap = 4
+    strip = Image.new("RGBA", (sum(p.width for p in parts) + gap * (len(parts) - 1), cell), (0, 0, 0, 0))
+    x = 0
+    for p in parts:
+        strip.alpha_composite(p, (x, (cell - p.height) // 2))
+        x += p.width + gap
+    return _uri(strip)
+
+
+@lru_cache(maxsize=None)
+def career_legend_icon(kind: str, px: int = 36) -> str:
+    """Legend icons: "title" (trophy) or "mvp" (gold medal)."""
+    return _uri(_trophy("#", px) if kind == "title" else _medal(1, px, "#"))

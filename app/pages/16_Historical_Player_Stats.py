@@ -18,7 +18,8 @@ from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_m
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
 from utils.mint import load_or_build, history_path, mint_input
-from utils.awards import mvp_place, honors_icon, legend_icon
+from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon,
+                          career_legend_icon, TITLES, MVP, MVP_CLASSIC)
 from utils.art import cartoon
 
 st.set_page_config(page_title="Historical Player Stats · NFL", page_icon="📈", layout="wide")
@@ -378,7 +379,7 @@ import inspect as _inspect
 _CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).parameters
 
 
-def _table(df, cols, config, height=None):
+def _table(df, cols, config, height=None, row_height=None):
     d = df[cols]
     if _CAN_ALIGN:     # centre the number columns (Streamlit 1.51+; older ones skip it)
         config = dict(config)
@@ -388,7 +389,7 @@ def _table(df, cols, config, height=None):
                 cfg = {"label": cfg} if isinstance(cfg, str) else dict(cfg or {})
                 cfg["alignment"] = "center"
                 config[c] = cfg
-    st.dataframe(d, hide_index=True, use_container_width=True,
+    st.dataframe(d, hide_index=True, use_container_width=True, row_height=row_height,
                  column_config=config, height=height or "auto")
 
 
@@ -410,6 +411,17 @@ if view == "All-Time Leaders":
     car["per_season"] = car["mint"] / car["seasons"]
     car["years"] = car["first"].astype(str) + "–" + car["last"].astype(str).str[-2:]
     car["best"] = car["peak_yr"].astype(str) + " · " + car["peak"].round(0).map("{:+.0f}".format)
+    # Titles and MVPs won in seasons this view covers, so Modern doesn't credit
+    # Favre's 1996 ring and Classic doesn't credit Manning's later MVPs.
+    def _won(row, table):
+        yrs = seasons_of[row.player_id]
+        return sum(row.player in (v if isinstance(v, tuple) else (v,))
+                   for y, v in table.items() if y in yrs)
+    seasons_of = q.groupby("player_id")["season"].agg(set)
+    mvp_tbl = {**MVP_CLASSIC, **{y: tuple(p[0]) for y, p in MVP.items()}}
+    car["titles"] = [_won(r, TITLES) for r in car.itertuples()]
+    car["mvps"] = [_won(r, mvp_tbl) for r in car.itertuples()]
+    car["trophies"] = [career_icon(t, m) or _BLANK for t, m in zip(car["titles"], car["mvps"])]
     car = car.sort_values("mint", ascending=False).reset_index(drop=True)
     car["rank"] = range(1, len(car) + 1)
 
@@ -428,10 +440,19 @@ if view == "All-Time Leaders":
     st.markdown(f'<div class="mint-note">{note}</div>', unsafe_allow_html=True)
     _classic_disclaimer()
 
-    _table(car, ["rank", "face", "player", "teams", "years", "seasons", "games", "dropbacks",
+    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>'
+                f'<span class="hon-chip"><img src="{career_legend_icon("title")}" alt="">'
+                f'Championships</span><span class="hon-chip"><img src="{career_legend_icon("mvp")}" '
+                f'alt="">MVP awards</span></div>', unsafe_allow_html=True)
+    _table(car, ["rank", "face", "player", "trophies", "teams", "years", "seasons", "games", "dropbacks",
                  "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
+        "trophies": st.column_config.ImageColumn(
+            "Honors", width=96,
+            help="Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
+                 "games through 1965, Super Bowls since). Gold medal: AP MVP awards (since 1957). "
+                 "Only seasons in the selected era count."),
         "teams": st.column_config.TextColumn("Teams", width="medium", help="Every team he played for, in order."),
         "years": "Years",
         "seasons": "Seasons", "games": "Games",
@@ -442,7 +463,7 @@ if view == "All-Time Leaders":
         "wins": st.column_config.NumberColumn("Wins", format="%+.1f"),
         "per_season": _pts("MINT / season", "Career MINT divided by seasons played."),
         "best": st.column_config.TextColumn("Best season"),
-    }, height=620)
+    }, height=640, row_height=46)   # taller rows so the numbers on the trophies read
 
     # ── Cumulative chart ──
     names = car["player"].tolist()
