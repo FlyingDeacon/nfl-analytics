@@ -10,8 +10,9 @@ import pandas as pd
 import streamlit as st
 
 from utils.styles import NFL_CSS
-from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
-from utils.awards import MVP, career_legend_icon
+from utils.data_loader import load_weekly, load_schedules, load_divisions, get_base_dir, _file_mtime
+from utils.helmets import helmet_img
+from utils.awards import MVP, career_legend_icon, honors_icon, legend_icon
 from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
 
@@ -19,7 +20,7 @@ st.set_page_config(page_title="MVP Marble Race · NFL", page_icon="🔮", layout
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 render_sidebar_nav(current_page="19_MVP_Marble_Race")
 
-SEASONS = list(range(2026, 2015, -1))     # weekly EPA starts in 2016
+SEASONS = list(range(2026, 2014, -1))
 START = 100.0
 ANTE = 0.10         # of every player's bag, each time his team plays
 # How each game's pot is split. Winning is only a slice, so a great game in a
@@ -40,15 +41,21 @@ CROWN = 25
 CROWNS = {"passing_yards": "Passing yards", "passing_tds": "Passing TDs",
           "rushing_yards": "Rushing yards", "rushing_tds": "Rushing TDs",
           "receiving_yards": "Receiving yards", "receiving_tds": "Receiving TDs"}
+# The (yards, touchdowns) each position is judged on for the honors icons
+POSITION_STATS = {"QB": ("passing_yards", "passing_tds"), "RB": ("rushing_yards", "rushing_tds"),
+                  "WR": ("receiving_yards", "receiving_tds"),
+                  "TE": ("receiving_yards", "receiving_tds")}
 # How well the voters did, by where their MVP finished in marbles (worst place, grade)
 GRADES = [(1, "Nailed it", "good"), (3, "Near miss", "near"), (6, "Big miss", "bad"),
           (10**6, "Egregious", "bad")]
 # One wisecrack a year, aimed at the voters
 QUIPS = {
+    2015: "Forty-five touchdowns, a 15-1 record and a whole lot of dabbing. Russell Wilson had more "
+          "marbles, but nobody ever did his dance at a wedding.",
     2016: "Tom Brady sat out the first four games and still ended up with more marbles. "
           "But sure, attendance matters.",
-    2017: "The voters saw a famous name and called it a day. Philip Rivers had the marbles and, "
-          "true to form, no hardware to show for it.",
+    2017: "The voters took Tom Brady over Case Keenum. The marbles demand a recount. "
+          "The marbles may also have been drinking.",
     2018: "Fifty touchdown passes. A golden retriever could have filled out this ballot.",
     2019: "He led the league in touchdown passes and ran like the building was on fire. "
           "Even the voters couldn't mess this one up.",
@@ -74,11 +81,13 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
     Both teams ante, including players who sat out. Production is shared by
     production score, impact by expected points added (EPA), and the winning
     prize goes to the winners by production score (to everyone in a tie)."""
-    w = load_weekly()
+    w = _stats(season)
     w = w[(w["season"] == season) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
     w = w.assign(epa=w[EPA].fillna(0).sum(axis=1), pts=w[list(SCORE)].fillna(0).mul(pd.Series(SCORE)).sum(axis=1))
     box = {k: g for k, g in w.groupby(["week", "recent_team"])}
-    d = load_schedules()
+    # who played for whom, so a traded player never antes for two teams in a week
+    suited = dict(zip(zip(w["week"], w["player_id"]), w["recent_team"]))
+    d = _games(season)
     d = d[(d["season"] == season) & (d["game_type"] == "REG") & d["home_score"].notna()]
     bag, who, log = {}, {}, []
     for g in d.sort_values(["week", "gameday"]).itertuples():
@@ -91,7 +100,8 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
             who[pid] = (r.player_display_name, r.position, r.recent_team, r.headshot_url)
         margin = {g.home_team: g.home_score - g.away_score,
                   g.away_team: g.away_score - g.home_score}
-        ante = {pid: bag[pid] * ANTE for pid, info in who.items() if info[2] in margin}
+        ante = {pid: bag[pid] * ANTE for pid, info in who.items()
+                if info[2] in margin and suited.get((g.week, pid), info[2]) == info[2]}
         pot = sum(ante.values())
         pts = {pid: max(r.pts, 0.0) for pid, r in played.items()}
         claims = {
@@ -119,16 +129,92 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
                                       "ante", *PRIZES, "marbles"])
 
 
+def _stats(season: int) -> pd.DataFrame:
+    """One season's weekly player stats. The site's main files start in 2016, so
+    2015 comes from the MINT history file."""
+    if season >= 2016:
+        w = load_weekly()
+        return w[w["season"] == season]
+    return pd.read_parquet(BASE / "data" / "raw" / "mint_history.parquet",
+                           filters=[("season", "==", season)])
+
+
+def _games(season: int) -> pd.DataFrame:
+    """One season's schedule and scores (2015 has its own small file)."""
+    if season >= 2016:
+        d = load_schedules()
+        return d[d["season"] == season]
+    return pd.read_csv(BASE / "data" / "raw" / f"schedules_{season}.csv")
+
+
 @st.cache_data(show_spinner=False)
 def _crowns(season: int, weekly_mtime: float, sched_mtime: float) -> tuple:
-    """({stat: (leading total, [player ids])}, whether the regular season is over)."""
-    w = load_weekly()
+    """({stat: (leading total, [player ids])}, {player id: (led yards, led TDs)}
+    among players at the same position, whether the regular season is over)."""
+    w = _stats(season)
     w = w[(w["season"] == season) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
     sums = w.groupby("player_id")[list(CROWNS)].sum()
-    d = load_schedules()
+    spot = w.groupby("player_id")["position"].last().replace("FB", "RB")
+    led = {}
+    for pos, stats in POSITION_STATS.items():
+        peers = sums[spot == pos]
+        for n, stat in enumerate(stats):
+            for pid in peers.index[peers[stat] == peers[stat].max()]:
+                led.setdefault(pid, [False, False])[n] = True
+    d = _games(season)
     d = d[(d["season"] == season) & (d["game_type"] == "REG")]
     return ({k: (int(sums[k].max()), list(sums.index[sums[k] == sums[k].max()])) for k in CROWNS},
+            {pid: tuple(v) for pid, v in led.items()},
             bool(d["home_score"].notna().all()))
+
+
+def _division_winner(teams: list, games: pd.DataFrame, conf: set) -> str:
+    """First place under the NFL's division tiebreakers, down to strength of schedule."""
+    def pct(team, versus=None, table=games):
+        g = table[(table["team"] == team) & (True if versus is None else table["opp"].isin(versus))]
+        return g["won"].mean() if len(g) else 0.0
+
+    foes = {t: list(games.loc[games["team"] == t, "opp"]) for t in teams}
+    beat = {t: list(games.loc[(games["team"] == t) & (games["won"] == 1), "opp"]) for t in teams}
+    overall = games.groupby("team")["won"].mean()
+    left = list(teams)
+    tests = [lambda t: pct(t), lambda t: pct(t, [x for x in left if x != t]), lambda t: pct(t, teams),
+             lambda t: pct(t, set.intersection(*(set(foes[x]) for x in left))),
+             lambda t: pct(t, conf),
+             lambda t: overall[beat[t]].mean() if beat[t] else 0.0,
+             lambda t: overall[foes[t]].mean()]
+    n = 0
+    while len(left) > 1 and n < len(tests):
+        got = {t: round(tests[n](t), 6) for t in left}
+        ahead = [t for t in left if got[t] == max(got.values())]
+        # Once a tie shrinks, the teams still level start again from head-to-head
+        n = 1 if len(ahead) < len(left) and n else n + 1
+        left = ahead
+    return left[0]
+
+
+@st.cache_data(show_spinner=False)
+def _team_crowns(season: int, sched_mtime: float) -> tuple:
+    """({division: leading team}, [teams with the best record], {team: "14-3"})."""
+    d = _games(season)
+    d = d[(d["game_type"] == "REG") & d["home_score"].notna()]
+    home = pd.DataFrame({"team": d["home_team"], "opp": d["away_team"], "by": d["home_score"] - d["away_score"]})
+    away = pd.DataFrame({"team": d["away_team"], "opp": d["home_team"], "by": d["away_score"] - d["home_score"]})
+    games = pd.concat([home, away], ignore_index=True)
+    games["won"] = (games["by"] > 0) + 0.5 * (games["by"] == 0)
+    if games.empty:
+        return {}, [], {}
+    record = {}
+    for team, by in games.groupby("team")["by"]:
+        w, l, t = int((by > 0).sum()), int((by < 0).sum()), int((by == 0).sum())
+        record[team] = f"{w}-{l}" + (f"-{t}" if t else "")
+    divs = load_divisions()
+    champs = {}
+    for (conf, div), g in divs.groupby(["conference", "division"]):
+        champs[div] = _division_winner(list(g["team_abbr"]), games,
+                                       set(divs.loc[divs["conference"] == conf, "team_abbr"]))
+    pct = games.groupby("team")["won"].mean().round(6)
+    return champs, list(pct.index[pct == pct.max()]), record
 
 
 def _by_week(log: pd.DataFrame) -> pd.DataFrame:
@@ -182,7 +268,11 @@ st.markdown("""<style>
 .cr b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.9rem;
   line-height: 1.15; }
 .cr span { font-size: 0.85rem; }
-@media (max-width: 900px) { .cr-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cr-row.cr-teams { grid-template-columns: 1fr 3fr; }
+.cr-t { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 6px 10px; margin-top: 4px; }
+.cr-t > div { min-width: 62px; }
+.cr-t span { white-space: nowrap; }
+@media (max-width: 900px) { .cr-row.cr-teams { grid-template-columns: 1fr !important; } .cr-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lb-c { position: relative; }
 .lb-mvp { height: 20px; width: auto; }
 .lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
@@ -204,7 +294,9 @@ st.markdown("""<style>
   .lb-stamp { margin: 0 auto; }
 }
 .lb-now { display: flex; align-items: center; gap: 6px; }
-.lb-now .lb-face { margin: 0; flex: none; }
+.lb-now .lb-face { margin: 0 auto; flex: none; }
+.lb-stack { flex: none; text-align: center; }
+.lb-hon { height: 18px; width: auto; vertical-align: middle; }
 .lb-now b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
   line-height: 1.1; }
 .lb-face { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto 2px; }
@@ -267,12 +359,16 @@ WEEKS = range(1, 19 if SEASON >= 2021 else 18)
 POSITIONS = ["QB", "RB", "WR", "TE"]
 PLACES = 10
 # Crowns are paid once, after the last game; until then they are only "on track"
-crowns, season_over = _crowns(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"),
-                              _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
+crowns, led, season_over = _crowns(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"),
+                                   _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
+champs, best_teams, records = _team_crowns(SEASON, _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
 bonus = pd.Series(0, index=bags.index)
 if season_over:
     for _, holders in crowns.values():
         bonus[holders] += CROWN
+    # Team crowns go to everyone on the team (a traded player's last one)
+    bonus += CROWN * info["team"].isin(champs.values()).astype(int)
+    bonus += CROWN * info["team"].isin(best_teams).astype(int)
 totals = bags[weeks[-1]] + bonus
 # Who really won the AP award; empty until it is voted on
 winners = set(info.index[info["player"].isin(MVP.get(SEASON, ((), (), ()))[0])])
@@ -284,8 +380,8 @@ def _example() -> None:
     paid = log[(log[list(PRIZES)] > 0).all(axis=1)]
     mine = paid[paid["player_id"] == totals.idxmax()]
     x = (mine if len(mine) else paid).iloc[-1]
-    w = load_weekly()
-    line = w[(w["season"] == SEASON) & (w["week"] == x["week"])
+    w = _stats(SEASON)
+    line = w[(w["week"] == x["week"])
              & (w["player_id"] == x["player_id"])].iloc[0]
     sums = "\n".join(
         f"| {stat.replace('_', ' ').replace('tds', 'touchdowns').capitalize()} | {line[stat]:.0f} "
@@ -353,9 +449,14 @@ more than what you put in.
 **Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
 minus 45 per turnover.
 
-**Crowns:** when the regular season ends, the league leader in each of six stats gets a
-**{CROWN}-marble** bonus: passing, rushing and receiving yards, and passing, rushing and
-receiving touchdowns. Players who tie each get the full {CROWN}.
+**Crowns:** when the regular season ends, each crown pays a **{CROWN}-marble** bonus.
+
+- **Stat crowns** go to the league leader in passing, rushing and receiving yards, and in
+  passing, rushing and receiving touchdowns.
+- **Team crowns** go to every player on a team that won its division, and to every player on the
+  team with the best record in the NFL. A player who was traded counts for their last team.
+
+Ties each get the full {CROWN}.
 """)
     _example()
 
@@ -391,7 +492,10 @@ last = weeks[-1]
 st.markdown('<div class="lb-key">Each face is who held that place after the week, with their '
             'marbles below. <span><b class="up">▲</b> up or <b class="down">▼</b> down from the '
             'week before.</span> <span>Hover or tap a face to follow that player.</span>'
-            + (" <span>The trophy marks the real MVP.</span>" if winners else "") + "</div>",
+            + (" <span>The trophy marks the real MVP.</span>" if winners else "")
+            + f' <span>Under a face in the last column: <img class="lb-hon" src="{legend_icon("yards", 22)}" '
+              f'alt=""> {"led" if season_over else "leads"} their position in yards, '
+              f'<img class="lb-hon" src="{legend_icon("tds", 22)}" alt=""> in touchdowns.</span></div>',
             unsafe_allow_html=True)
 
 finish = list(totals[pool.index].nlargest(PLACES).index)     # crowns included
@@ -420,8 +524,11 @@ for place in range(PLACES):
         pid = finish[place]
         p = info.loc[pid]
         extra = f'<span class="up">+{bonus[pid]} crowns</span>' if bonus[pid] else ""
+        honors = honors_icon(0, *led[pid], px=22, cell=22) if pid in led else None
+        badge = f'<img class="lb-hon" src="{honors}" alt="Led their position">' if honors else ""
         now = (f'<div class="lb-c lb-now {seen.setdefault(pid, f"f{len(seen)}")}">'
-               f'{_face(p["face"], "lb-face")}{TROPHY if pid in winners else ""}'
+               f'<div class="lb-stack">{_face(p["face"], "lb-face")}{badge}</div>'
+               f'{TROPHY if pid in winners else ""}'
                f'<div><b>{html.escape(p["player"])}</b>'
                f'<span>{totals[pid]:.0f} marbles</span>{extra}</div></div>')
     rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
@@ -438,11 +545,21 @@ for k, (lead, holders) in crowns.items():
     faces = "".join(_face(info["face"][p], "lb-face", info["player"][p]) for p in holders)
     cards += (f'<div class="cr"><small>{CROWNS[k]}</small><div class="cr-f">{faces}</div>'
               f'<b>{names}</b><span>{lead:,}</span></div>')
+def _team(team: str, note: str) -> str:
+    return f'<div>{helmet_img(team, 44)}<b>{team}</b><span>{note}</span></div>'
+
+
+team_cards = (
+    '<div class="cr"><small>Best record in the NFL</small><div class="cr-t">'
+    + "".join(_team(t, records[t]) for t in best_teams)
+    + f'</div></div><div class="cr"><small>Division {"winners" if season_over else "leaders"}</small>'
+    '<div class="cr-t">' + "".join(_team(t, div) for div, t in champs.items()) + "</div></div>")
 st.markdown('<div class="lb-key">' + (
-    f"Each league leader was paid <b>{CROWN} marbles</b> after the final week. They count in the "
-    "Final column." if season_over else
-    f"On track for <b>{CROWN} marbles</b> each. Nothing is paid until the regular season ends.")
-    + f'</div><div class="cr-row">{cards}</div>', unsafe_allow_html=True)
+    f"Each crown paid <b>{CROWN} marbles</b> after the final week. They count in the Final column. "
+    "Team crowns went to every player on the team." if season_over else
+    f"On track for <b>{CROWN} marbles</b> each. Nothing is paid until the regular season ends. "
+    "Team crowns go to every player on the team.")
+    + f'</div><div class="cr-row">{cards}</div><div class="cr-row cr-teams">{team_cards}</div>', unsafe_allow_html=True)
 
 st.subheader("Open a bag")
 # The real MVP can be opened even from outside the top ten
@@ -474,8 +591,11 @@ for w in WEEKS:
 if bonus[who]:
     bars += (f'<div class="bg-w"><span>{totals[who]:.0f}</span>'
              f'<i style="height:{totals[who] / tall * 110:.0f}px"></i><small>Final</small></div>')
+    team = info["team"][who]
     won = [CROWNS[k].lower().replace("tds", "TDs") for k, (_, holders) in crowns.items() if who in holders]
-    st.markdown(f"Led the league in **{' and '.join(won)}**, so {bags[last][who]:.0f} after the last "
+    won = [f"league lead in {x}" for x in won] + [f"{team} won the {d}" for d, t in champs.items() if t == team]
+    won += [f"{team} had the NFL's best record"] if team in best_teams else []
+    st.markdown(f"**Crowns ({CROWN} each):** {', '.join(won)}. So {bags[last][who]:.0f} after the last "
                 f"week plus {bonus[who]} in crowns makes **{totals[who]:.0f} marbles**.")
 st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class="up">Green</b> weeks '
             'grew the bag, <b class="down">red</b> weeks shrank it.</span></div>'
