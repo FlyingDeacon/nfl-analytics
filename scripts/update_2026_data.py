@@ -288,9 +288,25 @@ def update_weekly() -> None:
           + (f"; empty columns: {', '.join(missing)}" if missing else ""))
 
 
+def update_mint() -> None:
+    """Refit MINT and save it to data/derived/mint.parquet.
+
+    The Historical Player Stats page reads that file; without a fresh copy the
+    first visitor after a data change waits for the fit (a minute or more on a
+    small server). Uses the app's loaders so team codes match what it sees.
+    """
+    import sys
+    sys.path.insert(0, str(ROOT / "app"))
+    from utils.data_loader import load_weekly, load_schedules
+    from utils.mint import load_or_build
+    out, _ = load_or_build(RAW, ROOT / "data" / "derived", load_weekly(), load_schedules())
+    print(f"mint.parquet: {len(out)} player-seasons")
+
+
 if __name__ == "__main__":
     update_schedule()
     update_def_stats()
     update_depth_chart()
     update_headshots()
     update_weekly()
+    update_mint()

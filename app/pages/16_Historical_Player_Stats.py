@@ -16,7 +16,8 @@ from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
-from utils.mint import build_mint
+from utils.mint import load_or_build
+from utils.art import cartoon
 
 st.set_page_config(page_title="Historical Player Stats · NFL", page_icon="📈", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
@@ -41,11 +42,12 @@ W_MTIME = _file_mtime(RAW / "weekly.csv")
 S_MTIME = _file_mtime(RAW / "schedules.csv")
 
 
-@st.cache_data(show_spinner="Calculating MINT for every season (about 30 seconds the first time)…",
-               persist="disk")
+@st.cache_data(show_spinner="Updating MINT for the latest games (about a minute)…")
 def _mint(w_mtime: float, s_mtime: float):
-    out, info = build_mint(load_weekly(w_mtime), load_schedules(s_mtime))
-    return out, info
+    # Reads the saved data/derived/mint.parquet; refits only when weekly.csv or
+    # schedules.csv has changed since it was written.
+    return load_or_build(RAW, get_base_dir() / "data" / "derived",
+                         load_weekly(w_mtime), load_schedules(s_mtime))
 
 
 @st.cache_data(show_spinner=False)
@@ -79,6 +81,60 @@ CUR = int(q["season"].max())
 first = int(q["season"].min())
 w_all = load_weekly(W_MTIME)
 cur_week = int(w_all.loc[w_all["season"] == CUR, "week"].max())
+
+# ── How MINT works: the illustrated explainer ───────────────────────────────
+st.markdown("""<style>
+.mint-hero { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 18px;
+  align-items: center; background: var(--stock-light); border: 2.5px solid var(--ink);
+  border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); padding: 26px 20px 18px;
+  margin: 6px 0 22px; }
+.mint-hero::before { content: "How MINT works"; position: absolute; top: -13px; left: 14px;
+  font-family: var(--font-label); font-weight: 700; font-size: .74rem; letter-spacing: .16em;
+  text-transform: uppercase; color: #fff; background: var(--red); border: 2px solid var(--ink);
+  padding: 1px 20px 1px 10px; clip-path: polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%); }
+.mint-hero .toon { background: #fff; border: 2.5px solid var(--ink); border-radius: 50%;
+  width: 150px; height: 150px; display: grid; place-items: center; overflow: hidden;
+  box-shadow: 3px 3px 0 var(--mustard); transform: rotate(-4deg); }
+.mint-hero .toon img { width: 128px; height: auto; }
+.mint-hero .lede { font-size: .98rem; line-height: 1.45; color: var(--ink); margin: 0 0 12px; }
+.mint-hero .lede b { color: var(--red); }
+.mint-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.mint-step { position: relative; background: var(--stock); border: 2px solid var(--ink);
+  border-radius: 5px; padding: 18px 10px 9px; font-size: .83rem; line-height: 1.35; }
+.mint-step .n { position: absolute; top: -12px; left: 10px; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--mustard); border: 2px solid var(--ink);
+  font-family: var(--font-display); font-size: .8rem; display: grid; place-items: center; }
+.mint-step .h { font-family: var(--font-label); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; font-size: .78rem; display: block; margin-bottom: 2px; }
+.mint-formula { margin-top: 12px; background: var(--ink); color: #f8f0dc; border-radius: 4px;
+  padding: 7px 12px; font-family: var(--font-label); letter-spacing: .05em; font-size: .9rem;
+  text-align: center; }
+.mint-formula b { color: var(--mustard); }
+@media (max-width: 760px) {
+  .mint-hero { grid-template-columns: 1fr; justify-items: center; padding-top: 22px; }
+  .mint-hero .toon { width: 110px; height: 110px; } .mint-hero .toon img { width: 94px; }
+  .mint-hero .lede { text-align: center; }
+  .mint-steps { grid-template-columns: 1fr 1fr; row-gap: 16px; }
+}
+</style>""", unsafe_allow_html=True)
+st.markdown(f"""<div class="mint-hero">
+<div class="toon">{cartoon("qb_pass", 128)}</div>
+<div>
+<p class="lede"><b>MINT</b> (Marginal Impact Net of Teammates) is our one-number grade for a
+QB: how many points he added over the backup a team could sign off the street.
+Think <b>VORP for football</b>.</p>
+<div class="mint-steps">
+<div class="mint-step"><span class="n">1</span><span class="h">Score every snap</span>
+Each dropback and run is graded by expected points added (EPA).</div>
+<div class="mint-step"><span class="n">2</span><span class="h">Take out the help</span>
+His receivers' share comes off, and tough defenses count for more.</div>
+<div class="mint-step"><span class="n">3</span><span class="h">Measure vs a backup</span>
+Compare his points per play with a replacement-level QB's that season.</div>
+<div class="mint-step"><span class="n">4</span><span class="h">Turn it into wins</span>
+Add it up over every play: about {PPW:.0f} points = 1 win.</div>
+</div>
+<div class="mint-formula">MINT = <b>plays</b> × ( <b>his points per play</b> − <b>a backup's</b> )</div>
+</div></div>""", unsafe_allow_html=True)
 
 # ── View buttons ─────────────────────────────────────────────────────────────
 VIEWS = ["All-Time Leaders", "Best Seasons", f"{CUR} Leaders"]

@@ -27,6 +27,8 @@ value away from the target (there is no route data).
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -244,3 +246,45 @@ def build_mint(weekly: pd.DataFrame, schedules: pd.DataFrame,
     out["mint_pg"] = out["mint"] / out["games"]
     out["mint_wins"] = out["mint"] / info["points_per_win"]
     return out.sort_values(["season", "mint"], ascending=[False, False]), info
+
+
+# ── Saved results ────────────────────────────────────────────────────────────
+# Fitting takes 30+ seconds (minutes on a small server), so the result is saved
+# beside the data and reused for as long as the player logs are byte-for-byte
+# the same. The key is a hash of the files, not their mtimes: a git checkout
+# rewrites every mtime but not the content.
+def _fingerprint(*paths) -> str:
+    import hashlib
+    h = hashlib.sha1()
+    for p in paths:
+        h.update(Path(p).read_bytes())
+    return h.hexdigest()
+
+
+def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
+    """(table, info) from data/derived/mint.parquet, rebuilt if the data changed.
+
+    `weekly` and `schedules` are only read when a rebuild is needed; pass them
+    if the caller already has them, or leave them None to read the CSVs.
+    """
+    import json
+    raw, der = Path(raw_dir), Path(derived_dir)
+    # Keyed on the player logs only. The weekly score pull rewrites
+    # schedules.csv, which feeds nothing but points-per-win; refitting for that
+    # would cost every deployed visitor minutes for a rounding change.
+    key = _fingerprint(raw / "weekly.csv")
+    table, meta = der / "mint.parquet", der / "mint.json"
+    if table.exists() and meta.exists():
+        m = json.loads(meta.read_text())
+        if m.get("key") == key:
+            return pd.read_parquet(table), m["info"]
+    if weekly is None:
+        weekly = pd.read_csv(raw / "weekly.csv", low_memory=False)
+        weekly.columns = [c.lower().strip() for c in weekly.columns]
+    if schedules is None:
+        schedules = pd.read_csv(raw / "schedules.csv", low_memory=False)
+    out, info = build_mint(weekly, schedules)
+    der.mkdir(parents=True, exist_ok=True)
+    out.to_parquet(table, index=False)
+    meta.write_text(json.dumps({"key": key, "info": info}, indent=1, default=float))
+    return out, info
