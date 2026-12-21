@@ -222,6 +222,10 @@ st.markdown("""<style>
 .mint-formula .official .tag { font-family: var(--font-label); font-size: .66rem; letter-spacing: .14em;
   text-transform: uppercase; background: var(--mustard); color: var(--ink); border-radius: 3px;
   padding: 0 6px; margin-right: 8px; vertical-align: 2px; }
+.mint-formula .official a.tag { text-decoration: none; cursor: pointer; border: 1.5px solid var(--mustard);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; }
+.mint-formula .official a.tag:hover { background: #fff; transform: translate(-1px,-1px);
+  box-shadow: 3px 3px 0 rgba(0,0,0,.45); color: var(--ink); }
 .mint-formula .official .eq { font-style: italic; font-size: .98rem; }
 .mint-formula .official .def { display: block; margin-top: 4px; font-size: .74rem; line-height: 1.4;
   color: rgba(248,240,220,.78); font-style: normal; }
@@ -250,7 +254,8 @@ Add it up over every play: about {PPW:.0f} points = 1 win.</div>
 </div>
 <div class="mint-formula">
 <div class="casual">MINT = <b>plays</b> × ( <b>his points per play</b> − <b>a backup's</b> )</div>
-<div class="official"><span class="tag">Official</span>
+<div class="official"><a class="tag" href="MINT_Example" target="_self"
+title="See MINT worked out step by step for Cam Newton's 2015 season">Official · see it worked out ›</a>
 <span class="eq">MINT<sub>i,s</sub> = Σ<sub>c ∈ {{pass, rush}}</sub> n<sub>c</sub> · ( r̂<sub>c</sub> − r<sub>c</sub><sup>repl</sup> )
 &nbsp;·&nbsp; Wins = MINT ÷ {PPW:.1f}</span>
 <span class="def">where r̂<sub>c</sub> is the player's effect in
