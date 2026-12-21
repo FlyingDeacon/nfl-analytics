@@ -113,11 +113,13 @@ def build_logo_scatter(chart_df, get_logo):
     y_range = chart_df["ppg"].max() - chart_df["ppg"].min()
     logo_size = max(x_range, y_range) * 0.08
 
-    # Add team logos
+    # Add team logos, all at once: plotly re-checks the whole layout on every
+    # add_layout_image call, so one by one is many times slower.
+    logos = []
     for _, row in chart_df.iterrows():
         logo_url = get_logo(row["team"])
         if pd.notna(logo_url) and str(logo_url).strip() != "":
-            fig.add_layout_image(
+            logos.append(
                 dict(
                     source=logo_url,
                     xref="x",
@@ -131,6 +133,7 @@ def build_logo_scatter(chart_df, get_logo):
                     layer="above"
                 )
             )
+    fig.update_layout(images=list(fig.layout.images) + logos)
 
     # --- ADD QUADRANT LINES ---
     avg_ppg = chart_df["ppg"].mean()

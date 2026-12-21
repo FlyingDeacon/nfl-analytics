@@ -35,9 +35,10 @@ ACTIVE_32 = {
 
 def norm_abbr(series: pd.Series) -> pd.Series:
     """Replace legacy team abbreviations with canonical ones."""
-    return series.map(
-        lambda x: ABBR_MAP.get(str(x).strip(), str(x).strip()) if pd.notna(x) else x
-    )
+    # Vectorised (a per-value lambda took ~0.2 s over the weekly logs); blanks stay blank.
+    s = series.where(series.isna(), series.astype(str).str.strip())
+    m = s.map(ABBR_MAP)
+    return m.where(m.notna(), s)
 
 
 def normalize_name(name: str) -> str:

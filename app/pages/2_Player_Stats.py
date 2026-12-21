@@ -178,15 +178,18 @@ fig.update_layout(
     yaxis_range=[0, y_max * 1.22],
 )
 if team_col:
+    # Logos all at once: one add_layout_image per bar re-checks the layout each time.
+    logos = []
     for idx, (_, row) in enumerate(agg_df.iterrows()):
         url = get_logo(row[team_col], teams)
         if url:
-            fig.add_layout_image(dict(
+            logos.append(dict(
                 source=url, xref="x", yref="y",
                 x=idx, y=row[cfg["sort"]] + y_max * 0.01,
                 sizex=0.8, sizey=logo_h,
                 xanchor="center", yanchor="bottom", layer="above",
             ))
+    fig.update_layout(images=list(fig.layout.images) + logos)
 st.plotly_chart(fig, use_container_width=True)
 
 # ── Full table ────────────────────────────────────────────────────────────────
@@ -423,21 +426,26 @@ def _epa_section() -> None:
     hi = (max(tops.max(), 0) - r * lo) / (1 - r)
     unit = (hi - lo) / PLOT_PX          # data units per pixel
 
+    # Headshots and names all at once: adding them one by one re-checks the
+    # whole layout each time, which made this chart the page's slowest part.
+    shots_img, names = [], []
     for row, top in zip(d.itertuples(), tops):
         url = shots.get(row.player_id)
         if url:
-            fig.add_layout_image(dict(
+            shots_img.append(dict(
                 source=_face(url), xref="x", yref="y", x=row.key, y=top + 8 * unit,
                 sizex=0.95, sizey=SHOT_PX * unit, sizing="contain",
                 xanchor="center", yanchor="bottom", layer="above",
             ))
-        fig.add_annotation(
+        names.append(dict(
             x=row.key, y=top, yshift=SHOT_PX + 11, showarrow=False,
             text=(f"<b>{row.last}</b>" if row.player_display_name == sel_player
                   else row.last),
             textangle=-90, xanchor="center", yanchor="bottom",
             font=dict(size=11, color="#1e1e2e"),
-        )
+        ))
+    fig.update_layout(images=list(fig.layout.images) + shots_img,
+                      annotations=list(fig.layout.annotations) + names)
 
     layout = dict(PLOTLY_LAYOUT)
     layout["yaxis"] = dict(PLOTLY_LAYOUT["yaxis"], zeroline=True,

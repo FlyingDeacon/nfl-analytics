@@ -236,15 +236,18 @@ fig.update_layout(
     yaxis_range=[0, y_max * 1.22],
 )
 if team_col:
+    # Logos all at once: one add_layout_image per bar re-checks the layout each time.
+    logos = []
     for idx, (_, row) in enumerate(agg.iterrows()):
         url = get_logo(row[team_col], teams)
         if url:
-            fig.add_layout_image(dict(
+            logos.append(dict(
                 source=url, xref="x", yref="y",
                 x=idx, y=row[pts_col] + y_max * 0.01,
                 sizex=0.8, sizey=logo_h,
                 xanchor="center", yanchor="bottom", layer="above",
             ))
+    fig.update_layout(images=list(fig.layout.images) + logos)
 st.plotly_chart(fig, use_container_width=True)
 
 # ── Points per game chart ────────────────────────────────────────────────────
@@ -270,15 +273,17 @@ if not ppg_df.empty:
         yaxis_range=[0, ppg_max * 1.22],
     )
     if team_col:
+        logos = []
         for idx, (_, row) in enumerate(ppg_df.iterrows()):
             url = get_logo(row[team_col], teams)
             if url:
-                fig_ppg.add_layout_image(dict(
+                logos.append(dict(
                     source=url, xref="x", yref="y",
                     x=idx, y=row["ppg"] + ppg_max * 0.01,
                     sizex=0.8, sizey=ppg_logo_h,
                     xanchor="center", yanchor="bottom", layer="above",
                 ))
+        fig_ppg.update_layout(images=list(fig_ppg.layout.images) + logos)
     st.plotly_chart(fig_ppg, use_container_width=True)
 
 st.markdown("---")

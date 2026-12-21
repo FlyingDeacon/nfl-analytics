@@ -265,15 +265,18 @@ def _scatter_section():
         ),
     )
 
+    # Logos all at once: one add_layout_image per team re-checks the layout each time.
+    logos = []
     for _, row in scatter_df.iterrows():
         url = get_logo(row["team"], _teams)
         if url:
-            fig2.add_layout_image(dict(
+            logos.append(dict(
                 source=url, xref="x", yref="y",
                 x=row["oppg"], y=row["ppg"],
                 sizex=logo_size, sizey=logo_size,
                 xanchor="center", yanchor="middle", layer="above",
             ))
+    fig2.update_layout(images=list(fig2.layout.images) + logos)
 
     fig2.add_hline(y=avg_ppg,  line_dash="dot", line_color="rgba(79,70,229,0.25)")
     fig2.add_vline(x=avg_oppg, line_dash="dot", line_color="rgba(79,70,229,0.25)")

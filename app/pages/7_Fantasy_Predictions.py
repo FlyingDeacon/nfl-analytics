@@ -1717,7 +1717,16 @@ def apply_expert_adjustments(df: pd.DataFrame,
     return out.drop(columns=["_curated_ppg"], errors="ignore").reset_index(drop=True)
 
 
-all_preds = apply_expert_adjustments(all_preds_raw, weekly)
+@st.cache_data(show_spinner=False)
+def _adjusted(raw_preds: pd.DataFrame, scoring: str, _weekly: pd.DataFrame) -> pd.DataFrame:
+    """apply_expert_adjustments, cached: it loops over every player (about half a
+    second) and would otherwise rerun on every click. Its inputs are the raw
+    projections (hashed) and the scoring choice, which sets the globals it reads;
+    the player logs behind both are already part of raw_preds' hash."""
+    return apply_expert_adjustments(raw_preds, _weekly)
+
+
+all_preds = _adjusted(all_preds_raw, sel_scoring, weekly)
 
 
 def apply_games_overrides(df: pd.DataFrame) -> pd.DataFrame:

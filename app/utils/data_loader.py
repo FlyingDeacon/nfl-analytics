@@ -18,8 +18,27 @@ from utils.nfl_data_core import (
 
 
 # ── Loaders ──────────────────────────────────────────────────────────────────
+def _by_file(relpath: str):
+    """Cache a loader on its file's modified time, whatever the caller passes.
 
-@st.cache_data(show_spinner=False)
+    Pages call these as load_weekly(), load_weekly(mtime) or with their own key,
+    and st.cache_data used to keep a separate copy for each different argument:
+    two 65 MB copies of weekly.csv for one file. Keying on the file itself gives
+    every page the same entry, and still reloads when the file changes.
+    """
+    import functools
+
+    def deco(fn):
+        cached = st.cache_data(show_spinner=False)(fn)
+
+        @functools.wraps(fn)
+        def load(mtime: float = 0.0):
+            return cached(_file_mtime(get_base_dir() / relpath))
+        load.clear = cached.clear
+        return load
+    return deco
+
+@_by_file("data/processed/team_ratings.csv")
 def load_ratings(mtime: float = 0.0) -> pd.DataFrame:
     path = get_base_dir() / "data" / "processed" / "team_ratings.csv"
     if not path.exists():
@@ -31,7 +50,7 @@ def load_ratings(mtime: float = 0.0) -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/teams.csv")
 def load_teams(mtime: float = 0.0) -> pd.DataFrame:
     path = get_base_dir() / "data" / "raw" / "teams.csv"
     if not path.exists():
@@ -49,7 +68,7 @@ def load_teams(mtime: float = 0.0) -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/schedules.csv")
 def load_schedules(mtime: float = 0.0) -> pd.DataFrame:
     path = get_base_dir() / "data" / "raw" / "schedules.csv"
     if not path.exists():
@@ -64,7 +83,7 @@ def load_schedules(mtime: float = 0.0) -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/weekly.csv")
 def load_weekly(mtime: float = 0.0) -> pd.DataFrame:
     path = get_base_dir() / "data" / "raw" / "weekly.csv"
     if not path.exists():
@@ -84,7 +103,7 @@ def load_weekly(mtime: float = 0.0) -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/weekly_def.csv")
 def load_weekly_def(mtime: float = 0.0) -> pd.DataFrame:
     """Load 2025 per-defender box stats used by the record model's defense side."""
     path = get_base_dir() / "data" / "raw" / "weekly_def.csv"
@@ -117,7 +136,7 @@ def load_preseason_rankings() -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/headshots.csv")
 def load_headshots(mtime: float = 0.0) -> dict:
     """Map normalized player name → current-season headshot URL.
 
@@ -140,7 +159,7 @@ def load_headshots(mtime: float = 0.0) -> dict:
     return dict(zip(df["player_name"].map(_normalize_name), df["headshot_url"]))
 
 
-@st.cache_data(show_spinner=False)  # mtime arg handles invalidation
+@_by_file("data/raw/headshots.csv")
 def load_jerseys(mtime: float = 0.0) -> dict:
     """Map gsis id and normalized player name → current jersey number (str).
 
@@ -160,7 +179,7 @@ def load_jerseys(mtime: float = 0.0) -> dict:
     return out
 
 
-@st.cache_data(show_spinner=False)  # mtime arg handles invalidation
+@_by_file("data/raw/depth_charts.csv")
 def load_depth_charts(mtime: float = 0.0) -> pd.DataFrame:
     """Load depth charts from local cache or nflverse GitHub releases.
 
@@ -193,7 +212,7 @@ def load_depth_charts(mtime: float = 0.0) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@st.cache_data(show_spinner=False)
+@_by_file("data/raw/nfl_divisions.csv")
 def load_divisions(mtime: float = 0.0) -> pd.DataFrame:
     """Load NFL divisions and conference structure (canonical 32-team reference)."""
     path = get_base_dir() / "data" / "raw" / "nfl_divisions.csv"
