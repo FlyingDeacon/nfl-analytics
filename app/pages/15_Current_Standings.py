@@ -215,6 +215,22 @@ def clinch_marks(table: pd.DataFrame, played: pd.DataFrame, left: pd.DataFrame) 
     def wins_tie(a: str, b: str) -> bool:
         return _worst_case_tiebreak(a, b, played, left, div_of, conf_of)
 
+    def can_reach(r: str, v: int) -> bool:
+        return lo[r] <= v <= hi[r]
+
+    def ahead_of(team: str, rivals) -> list:
+        """Those of `rivals` sure to finish above `team`: better at their worst
+        than it is at its best, or level then and winning a two-team tie. A tie
+        counts only when no other rival can also end on that record, since the
+        NFL breaks three-way ties differently."""
+        v = hi[team]
+        out = [r for r in rivals if lo[r] > v]
+        level = [r for r in rivals if lo[r] == v]
+        others = [r for r in rivals if r not in out and r not in level and can_reach(r, v)]
+        if len(level) == 1 and not others and wins_tie(level[0], team):
+            out.append(level[0])
+        return out
+
     def surely_ahead(team: str, rivals) -> bool:
         """`team` finishes above every one of `rivals` whatever happens."""
         level = [r for r in rivals if hi[r] == lo[team]]
@@ -235,17 +251,22 @@ def clinch_marks(table: pd.DataFrame, played: pd.DataFrame, left: pd.DataFrame) 
         # only draw level, and loses that tie, is no threat.
         could_pass = hi[mates][hi[mates] >= lo[team]]
         level = could_pass.index[could_pass == lo[team]]
-        if len(level) == 1 and wins_tie(team, level[0]):
+        others = [r for r in could_pass.index if r not in level and can_reach(r, lo[team])]
+        if len(level) == 1 and not others and wins_tie(team, level[0]):
             could_pass = could_pass.drop(level)
-        # Teams already sure to finish ahead of it.
-        sure_ahead = lo[mates][lo[mates] > hi[team]]
+        # Teams already sure to finish ahead of it: better even at their worst
+        # and its best, or level then and winning that tie (only when a single
+        # team can be level; three-way ties have their own rules).
+        sure_ahead = lo[ahead_of(team, mates)]
+        # The division is decided among its own four, so judge that separately.
+        out_of_division = bool(ahead_of(team, div_rivals))
         if surely_ahead(team, mates):
             marks[team] = "z"
         elif surely_ahead(team, div_rivals):
             marks[team] = "y"
         elif wildcard_threats(could_pass) <= 2:
             marks[team] = "x"
-        elif (lo[div_rivals] > hi[team]).any() and wildcard_threats(sure_ahead) >= 3:
+        elif out_of_division and wildcard_threats(sure_ahead) >= 3:
             marks[team] = "e"
     return marks
 
