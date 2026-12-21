@@ -18,22 +18,38 @@ from utils.nfl_data_core import (
 
 
 # ── Loaders ──────────────────────────────────────────────────────────────────
-def _by_file(relpath: str):
-    """Cache a loader on its file's modified time, whatever the caller passes.
+# Copy-on-write: a copy shares its data with the original until one of them is
+# changed, and a change never reaches the other. pandas 3 (what Streamlit Cloud
+# installs) always works this way; turning it on for pandas 2 keeps local runs
+# the same, and it is what lets the loaders below hand out cheap copies.
+if int(pd.__version__.split(".")[0]) < 3:
+    pd.set_option("mode.copy_on_write", True)
 
-    Pages call these as load_weekly(), load_weekly(mtime) or with their own key,
-    and st.cache_data used to keep a separate copy for each different argument:
-    two 65 MB copies of weekly.csv for one file. Keying on the file itself gives
-    every page the same entry, and still reloads when the file changes.
+
+def _by_file(relpath: str):
+    """Cache a loader once per file version and hand each caller a cheap copy.
+
+    Keyed on the file's modified time, whatever the caller passes: pages call
+    these as load_weekly(), load_weekly(mtime) or with their own key, and each
+    different argument used to get its own cached copy.
+
+    One shared table (st.cache_resource) instead of st.cache_data, which unpickles
+    a full new copy for every call on every page run: about 100 MB each time for
+    weekly.csv, and on Streamlit Cloud that churn is what pushed the app past its
+    memory limit. Callers get copy(deep=False): under copy-on-write it costs
+    nothing, and anything a page changes stays in its own copy.
     """
     import functools
 
     def deco(fn):
-        cached = st.cache_data(show_spinner=False)(fn)
+        cached = st.cache_resource(show_spinner=False, max_entries=2)(fn)
 
         @functools.wraps(fn)
         def load(mtime: float = 0.0):
-            return cached(_file_mtime(get_base_dir() / relpath))
+            out = cached(_file_mtime(get_base_dir() / relpath))
+            if isinstance(out, pd.DataFrame):
+                return out.copy(deep=False)
+            return dict(out) if isinstance(out, dict) else out
         load.clear = cached.clear
         return load
     return deco

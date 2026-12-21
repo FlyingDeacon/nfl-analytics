@@ -98,12 +98,45 @@ def _render_pull_button() -> None:
             "games final.")
 
 
+# ── Memory on Linux (Streamlit Cloud) ────────────────────────────────────────
+# Each session runs in its own thread, and glibc gives threads their own memory
+# pools (up to 8 per core) that keep freed memory instead of returning it. On
+# Cloud that made the app creep past its memory limit and restart. Cap the pools
+# once, and hand freed memory back at the start of every page run.
+def _libc():
+    import sys
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        import ctypes
+        lib = ctypes.CDLL("libc.so.6")
+        lib.mallopt(-8, 2)          # M_ARENA_MAX = 2
+        return lib
+    except Exception:
+        return None
+
+
+_LIBC = _libc()
+
+
+def release_memory() -> None:
+    """Return freed heap to the system (Linux only; a few milliseconds)."""
+    if _LIBC is not None:
+        try:
+            import gc
+            gc.collect()
+            _LIBC.malloc_trim(0)
+        except Exception:
+            pass
+
+
 def render_sidebar_nav(current_page: str = ""):
     """Render the branded sidebar header followed by manual page links.
 
     We use st.page_link instead of Streamlit's auto-discovered nav so we
     control the order: brand → nav links → page-specific filters.
     """
+    release_memory()
     # ── Brand header ──────────────────────────────────────────────────────────
     st.sidebar.markdown("""
     <div class="sidebar-brand">
