@@ -54,7 +54,10 @@ CHANNELS = {
 
 
 def _prep(weekly: pd.DataFrame) -> pd.DataFrame:
-    w = weekly[(weekly["season_type"] == "REG")].copy()
+    # A game with no team on it (one in 1999) has no passer or opponent to
+    # credit, and a single missing code turns the whole channel's fit to NaN.
+    w = weekly[(weekly["season_type"] == "REG")
+               & weekly["recent_team"].notna() & weekly["opponent_team"].notna()].copy()
     w["position"] = w["position"].replace({"FB": "RB", "HB": "RB"})
     w = w[w["position"].isin(POS)]
     num = {c for ch in CHANNELS.values() for c in ch["box"] + [ch["epa"]]}
@@ -261,6 +264,30 @@ def _fingerprint(*paths) -> str:
     return h.hexdigest()
 
 
+def history_path(raw_dir) -> Path:
+    """Completed seasons, 1999 on, from nflverse's current player-stats release.
+
+    weekly.csv's 2016-2025 rows came from an older release whose EPA model runs
+    about 16% wider. Ranks agree (r = 0.997) but mixing the two would shrink
+    every pre-2016 season, so MINT reads all completed seasons from this one
+    file and takes only the in-progress season from weekly.csv (whose current
+    rows already come from the new release). Rebuild with
+    scripts/update_2026_data.py's update_mint_history().
+    """
+    return Path(raw_dir) / "mint_history.parquet"
+
+
+def mint_input(raw_dir, weekly: pd.DataFrame) -> pd.DataFrame:
+    """Frozen history plus whatever weekly.csv has after it."""
+    hp = history_path(raw_dir)
+    if not hp.exists():
+        return weekly
+    hist = pd.read_parquet(hp)
+    later = weekly[weekly["season"] > hist["season"].max()]
+    return pd.concat([hist, later[[c for c in hist.columns if c in later.columns]]],
+                     ignore_index=True)
+
+
 def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
     """(table, info) from data/derived/mint.parquet, rebuilt if the data changed.
 
@@ -272,7 +299,9 @@ def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
     # Keyed on the player logs only. The weekly score pull rewrites
     # schedules.csv, which feeds nothing but points-per-win; refitting for that
     # would cost every deployed visitor minutes for a rounding change.
-    key = _fingerprint(raw / "weekly.csv")
+    srcs = [raw / "weekly.csv"] + ([history_path(raw)] if history_path(raw).exists() else [])
+    # This file is part of the key too, so a change to the method refits.
+    key = _fingerprint(*srcs, Path(__file__))
     table, meta = der / "mint.parquet", der / "mint.json"
     if table.exists() and meta.exists():
         m = json.loads(meta.read_text())
@@ -283,7 +312,7 @@ def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
         weekly.columns = [c.lower().strip() for c in weekly.columns]
     if schedules is None:
         schedules = pd.read_csv(raw / "schedules.csv", low_memory=False)
-    out, info = build_mint(weekly, schedules)
+    out, info = build_mint(mint_input(raw, weekly), schedules)
     der.mkdir(parents=True, exist_ok=True)
     out.to_parquet(table, index=False)
     meta.write_text(json.dumps({"key": key, "info": info}, indent=1, default=float))

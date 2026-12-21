@@ -288,6 +288,35 @@ def update_weekly() -> None:
           + (f"; empty columns: {', '.join(missing)}" if missing else ""))
 
 
+def update_mint_history(first: int = 1999) -> None:
+    """Rewrite data/raw/mint_history.parquet: every completed season from nflverse.
+
+    MINT's frozen input (see utils/mint.history_path for why it is a separate
+    file). Run once a year, after SEASON's playoffs, so the finished season
+    moves from weekly.csv into the history at the new release's EPA scale.
+    """
+    import sys
+    sys.path.insert(0, str(ROOT / "app"))
+    from utils.mint import CHANNELS, history_path
+    num = sorted({c for ch in CHANNELS.values() for c in ch["box"] + [ch["epa"]]})
+    keep = ["player_id", "player_display_name", "position", "headshot_url", "recent_team",
+            "season", "week", "season_type", "opponent_team", "fantasy_points_ppr"] + num
+    frames = []
+    for yr in range(first, SEASON):
+        d = pd.read_csv(WEEKLY_URL.replace(f"_{SEASON}.csv", f"_{yr}.csv"), low_memory=False)
+        d.columns = [c.lower().strip() for c in d.columns]
+        d = d.rename(columns=WEEKLY_RENAMES)
+        frames.append(d[d["position"].isin(["QB", "RB", "FB", "HB", "WR", "TE"])][keep])
+    h = pd.concat(frames, ignore_index=True)
+    for c in ("recent_team", "opponent_team"):
+        h[c] = _norm_abbr(h[c])
+    for c in num + ["fantasy_points_ppr"]:
+        h[c] = pd.to_numeric(h[c], errors="coerce").astype("float32")
+    h["season"], h["week"] = h["season"].astype("int16"), h["week"].astype("int8")
+    h.to_parquet(history_path(RAW), index=False, compression="zstd")
+    print(f"mint_history.parquet: {first}-{SEASON - 1}, {len(h)} player-weeks")
+
+
 def update_mint() -> None:
     """Refit MINT and save it to data/derived/mint.parquet.
 

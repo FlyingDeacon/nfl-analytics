@@ -16,7 +16,7 @@ from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
-from utils.mint import load_or_build
+from utils.mint import load_or_build, history_path
 from utils.art import cartoon
 
 st.set_page_config(page_title="Historical Player Stats · NFL", page_icon="📈", layout="wide")
@@ -31,7 +31,7 @@ st.markdown("""
     <div class="icon">📈</div>
     <div>
         <div class="title">Historical Player Stats</div>
-        <div class="subtitle">MINT leaders · quarterbacks · career, best seasons and this year</div>
+        <div class="subtitle">MINT leaders · quarterbacks · 1999 to today · career, best seasons and this year</div>
     </div>
 </div>
 <div class="gold-rule"></div>
@@ -43,7 +43,7 @@ S_MTIME = _file_mtime(RAW / "schedules.csv")
 
 
 @st.cache_data(show_spinner="Updating MINT for the latest games (about a minute)…")
-def _mint(w_mtime: float, s_mtime: float):
+def _mint(w_mtime: float, s_mtime: float, h_mtime: float, code_mtime: float):
     # Reads the saved data/derived/mint.parquet; refits only when weekly.csv or
     # schedules.csv has changed since it was written.
     return load_or_build(RAW, get_base_dir() / "data" / "derived",
@@ -53,6 +53,10 @@ def _mint(w_mtime: float, s_mtime: float):
 @st.cache_data(show_spinner=False)
 def _faces(w_mtime: float) -> dict:
     w = load_weekly(w_mtime)
+    hp = history_path(RAW)
+    if hp.exists():          # 1999-2015 players are only in MINT's history file
+        w = pd.concat([pd.read_parquet(hp, columns=["player_id", "season", "week", "headshot_url"]),
+                       w[["player_id", "season", "week", "headshot_url"]]], ignore_index=True)
     if "headshot_url" not in w.columns:
         return {}
     s = (w.dropna(subset=["headshot_url"]).sort_values(["season", "week"])
@@ -62,7 +66,9 @@ def _faces(w_mtime: float) -> dict:
                          regex=False).to_dict()
 
 
-allm, info = _mint(W_MTIME, S_MTIME)
+import utils.mint as _mint_mod
+allm, info = _mint(W_MTIME, S_MTIME, _file_mtime(history_path(RAW)),
+                   _file_mtime(Path(_mint_mod.__file__)))
 if allm.empty:
     st.warning("No player data found. Run load_nfl_data.py first.")
     st.stop()
@@ -110,6 +116,14 @@ st.markdown("""<style>
   padding: 7px 12px; font-family: var(--font-label); letter-spacing: .05em; font-size: .9rem;
   text-align: center; }
 .mint-formula b { color: var(--mustard); }
+.mint-formula .official { margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(248,240,220,.35);
+  font-family: Georgia, 'Times New Roman', serif; letter-spacing: 0; }
+.mint-formula .official .tag { font-family: var(--font-label); font-size: .66rem; letter-spacing: .14em;
+  text-transform: uppercase; background: var(--mustard); color: var(--ink); border-radius: 3px;
+  padding: 0 6px; margin-right: 8px; vertical-align: 2px; }
+.mint-formula .official .eq { font-style: italic; font-size: .98rem; }
+.mint-formula .official .def { display: block; margin-top: 4px; font-size: .74rem; line-height: 1.4;
+  color: rgba(248,240,220,.78); font-style: normal; }
 @media (max-width: 760px) {
   .mint-hero { grid-template-columns: 1fr; justify-items: center; padding-top: 22px; }
   .mint-hero .toon { width: 110px; height: 110px; } .mint-hero .toon img { width: 94px; }
@@ -133,7 +147,16 @@ Compare his points per play with a replacement-level QB's that season.</div>
 <div class="mint-step"><span class="n">4</span><span class="h">Turn it into wins</span>
 Add it up over every play: about {PPW:.0f} points = 1 win.</div>
 </div>
-<div class="mint-formula">MINT = <b>plays</b> × ( <b>his points per play</b> − <b>a backup's</b> )</div>
+<div class="mint-formula">
+<div class="casual">MINT = <b>plays</b> × ( <b>his points per play</b> − <b>a backup's</b> )</div>
+<div class="official"><span class="tag">Official</span>
+<span class="eq">MINT<sub>i,s</sub> = Σ<sub>c ∈ {{pass, rush}}</sub> n<sub>c</sub> · ( r̂<sub>c</sub> − r<sub>c</sub><sup>repl</sup> )
+&nbsp;·&nbsp; Wins = MINT ÷ {PPW:.1f}</span>
+<span class="def">where r̂<sub>c</sub> is the player's effect in
+y = α·EPA + (1 − α)·EPA<sub>box</sub> ~ player + opponent (+ receivers / blockers) + ε,
+shrunk by a mixed model (EM-REML) and centred on season s's league average;
+r<sup>repl</sup> is the average rate of players below the league's 32 starting jobs.</span></div>
+</div>
 </div></div>""", unsafe_allow_html=True)
 
 # ── View buttons ─────────────────────────────────────────────────────────────
@@ -170,6 +193,12 @@ def _close(a: str, b: str) -> bool:
     return sum((p - q) ** 2 for p, q in zip(x, y)) < 90 ** 2
 
 
+def _pale(c: str) -> bool:
+    """Too light to read as a line on the cream page (Saints gold, Raiders silver)."""
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150
+
+
 def _table(df, cols, config, height=None):
     st.dataframe(df[cols], hide_index=True, use_container_width=True,
                  column_config=config, height=height or "auto")
@@ -196,7 +225,8 @@ if view == "All-Time Leaders":
 
     st.markdown(f"#### Career MINT leaders, {first}–{CUR}")
     st.markdown(f'<div class="mint-note">{CUR} is in progress (through week {cur_week}). '
-                f'Careers start in {first}, the first season in this data.</div>',
+                f'Careers are counted from {first}, the first season with play-by-play, so anyone who '
+                f'started earlier (Brett Favre, Peyton Manning\'s 1998 rookie year) is missing those years.</div>',
                 unsafe_allow_html=True)
 
     # ── Cumulative chart ──
@@ -216,7 +246,7 @@ if view == "All-Time Leaders":
             per = s.set_index("season").reindex(yrs)
             cum = per["mint"].fillna(0).cumsum()
             color = TEAM_COLORS.get(str(s["team"].iloc[-1]), fallback[i % len(fallback)])
-            if any(_close(color, u) for u in used):
+            if _pale(color) or any(_close(color, u) for u in used):
                 color = next(c for c in fallback if not any(_close(c, u) for u in used))
             used.add(color)
             top = max(top, cum.max())
@@ -233,8 +263,8 @@ if view == "All-Time Leaders":
                                showarrow=False, xanchor="left", xshift=9, xref="x",
                                font=dict(size=12, color=color))
         lay = dict(PLOTLY_LAYOUT)
-        lay["xaxis"] = dict(PLOTLY_LAYOUT["xaxis"], title="Season", tickmode="array", tickvals=list(range(first, CUR + 1)),
-                            range=[first - 0.4, CUR + 0.4])
+        lay["xaxis"] = dict(PLOTLY_LAYOUT["xaxis"], title="Season", tickformat="d",
+                            range=[first - 0.6, CUR + 0.6])
         lay["yaxis"] = dict(PLOTLY_LAYOUT["yaxis"], title="Cumulative MINT (points)",
                             zeroline=True, zerolinewidth=1.5)
         lay["margin"] = dict(l=20, r=78, t=40, b=20)
