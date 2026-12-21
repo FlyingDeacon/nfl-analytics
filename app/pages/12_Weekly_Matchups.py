@@ -77,7 +77,8 @@ blended, _ = matchup_tables()
 
 # Kickoff day/time is not part of the projection, so pull it back off the
 # schedule — it is what turns a row of numbers into a recognisable fixture.
-_kick_cols = [c for c in ("weekday", "gametime") if c in schedules.columns]
+_kick_cols = [c for c in ("weekday", "gametime", "home_score", "away_score")
+              if c in schedules.columns and c not in blended.columns]
 if _kick_cols:
     _kick = schedules[(schedules["season"] == 2026) & (schedules["game_type"] == "REG")]
     blended = blended.merge(
@@ -93,7 +94,9 @@ slate = blended[blended["week"] == wk].copy()
 # Sort by how strong the favourite is, not by the home side's number — sorting
 # on p_home interleaves road favourites with genuine coin flips.
 slate["fav_p"] = slate["p_home_blend"].clip(lower=1 - slate["p_home_blend"])
-slate = slate.sort_values("fav_p", ascending=False)
+slate["final"] = slate["home_score"].notna() & slate["away_score"].notna()
+# Games still to play first, then the finals.
+slate = slate.sort_values(["final", "fav_p"], ascending=[True, False])
 
 
 def _band(fav_p: float) -> tuple[str, str]:
@@ -133,13 +136,19 @@ def _card(row) -> str:
     p_home, p_away = ph, 1 - ph
     fav_p = max(ph, 1 - ph)
     label, colour = _band(fav_p)
+    final = bool(row["final"])
+    if final:
+        label, colour = "Final", "#2a2119"
 
     # Colour each side with its own team, so the split bar reads as "this much
     # of the game belongs to that club" without needing a legend.
     c_home = TEAM_COLORS.get(home, "#4f46e5")
     c_away = TEAM_COLORS.get(away, "#8b8fa8")
 
-    if row["has_market"]:
+    if final:
+        hs, as_ = int(row["home_score"]), int(row["away_score"])
+        foot_right = "Tie" if hs == as_ else f"{home if hs > as_ else away} by {abs(hs - as_)}"
+    elif row["has_market"]:
         mkt_home = float(row["p_home_mkt"])
         fav_mkt = mkt_home if ph >= 0.5 else 1 - mkt_home
         foot_right = f"Vegas {fav_mkt:.0%}"
@@ -147,12 +156,22 @@ def _card(row) -> str:
         foot_right = "No line yet"
 
     def side(abbr: str, p: float, colour: str, home: bool = False) -> str:
-        # Mute the underdog so the favourite is the number the eye lands on.
-        strong = p >= 0.5
+        # Mute the underdog (or loser) so the eye lands on the other number.
+        if final:
+            pts, other = (hs, as_) if home else (as_, hs)
+            strong, value = pts >= other, str(pts)
+        else:
+            strong, value = p >= 0.5, f"{p:.0%}"
         return (f'<div class="mu-side">{_crest(abbr, home)}'
                 f'<div class="mu-abbr">{abbr}</div>'
                 f'<div class="mu-pct" style="color:{colour if strong else "var(--muted)"};'
-                f'opacity:{1 if strong else 0.75};">{p:.0%}</div></div>')
+                f'opacity:{1 if strong else 0.75};">{value}</div></div>')
+
+    # The split bar is a forecast, so a finished game has none.
+    bar = "" if final else (
+        f'<div class="mu-bar">'
+        f'<div style="width:{p_away:.4%};background:{c_away};"></div>'
+        f'<div style="width:{p_home:.4%};background:{c_home};"></div></div>')
 
     return (
         f'<div class="mu-card">'
@@ -160,23 +179,19 @@ def _card(row) -> str:
         f'<span class="mu-badge" style="background:{colour};">{label}</span></div>'
         f'<div class="mu-teams">{side(away, p_away, c_away)}'
         f'<span class="mu-at">@</span>{side(home, p_home, c_home, home=True)}</div>'
-        f'<div class="mu-bar">'
-        f'<div style="width:{p_away:.4%};background:{c_away};"></div>'
-        f'<div style="width:{p_home:.4%};background:{c_home};"></div></div>'
+        f'{bar}'
         f'<div class="mu-foot"><span>{away} at {home}</span>'
         f'<span>{foot_right}</span></div></div>'
     )
 
 
 # ── Week summary ─────────────────────────────────────────────────────────────
-_locks = int((slate["fav_p"] >= 0.75).sum())
-_tossups = int((slate["fav_p"] < 0.55).sum())
-_priced = int(slate["has_market"].sum())
+_open = slate[~slate["final"]]
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Games", len(slate))
-c2.metric("Locks (75%+)", _locks)
-c3.metric("Toss-ups (<55%)", _tossups)
-c4.metric("Vegas lines", f"{_priced}/{len(slate)}")
+c2.metric("Final", len(slate) - len(_open))
+c3.metric("Locks left (75%+)", int((_open["fav_p"] >= 0.75).sum()))
+c4.metric("Toss-ups left (<55%)", int((_open["fav_p"] < 0.55).sum()))
 
 st.markdown('<div class="mu-grid">'
             + "".join(_card(r) for _, r in slate.iterrows())
