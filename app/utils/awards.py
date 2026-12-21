@@ -260,31 +260,36 @@ def _art(name: str):
     return Image.open(_CARTOONS / f"{name}.png").convert("RGBA")
 
 
+# Where the count sits on each trophy, as a fraction of its height: the
+# Lombardi's pedestal, and the open gap between the MVP trophy's two arms.
+_COUNT_Y = {"trophy_lombardi": .7, "trophy_mvp": .6}
+
+
 def _counted(name: str, label: str, px: int):
-    """A trophy picture with its count beside it. The trophies are tall and
-    narrow, so a number inside one would be unreadable at table size."""
+    """A trophy picture with its count centred on it, dark with a white halo
+    so it reads on silver, gold or the page behind the MVP trophy's gap."""
     from PIL import Image, ImageDraw
     h = px * S
     art = _art(name)
     art = art.resize((max(1, round(art.width * h / art.height)), h), Image.LANCZOS)
-    size = int(h * .62)
-    font = _font(size)
-    tw = int(ImageDraw.Draw(art).textlength(label, font=font)) + size // 8
-    im = Image.new("RGBA", (art.width + size // 10 + tw, h), (0, 0, 0, 0))
-    im.alpha_composite(art, (0, 0))
-    _num(ImageDraw.Draw(im), (art.width + size // 10 + tw / 2, h * .6), label, size)
-    return im.resize((max(1, im.width // S), px), Image.LANCZOS)
+    size = int(min(h * .42, art.width * (.95 if len(label) == 1 else .6)))
+    d = ImageDraw.Draw(art)
+    d.text((art.width / 2, h * _COUNT_Y[name]), label, fill=_INK, font=_font(size), anchor="mm",
+           stroke_width=max(2, size // 7), stroke_fill=(255, 255, 255, 255))
+    d.text((art.width / 2, h * _COUNT_Y[name]), label, fill=_INK, font=_font(size), anchor="mm",
+           stroke_width=max(1, size // 30), stroke_fill=_INK)
+    return art.resize((max(1, art.width // S), px), Image.LANCZOS)
 
 
 @lru_cache(maxsize=None)
-def career_icon(titles: int, mvps: int, px: int = 28, cell: int = 40) -> str | None:
+def career_icon(titles: int, mvps: int, px: int = 34, cell: int = 40) -> str | None:
     """Silver Lombardi with the title count, then the gold MVP trophy with the MVP count."""
     from PIL import Image
     parts = ([_counted("trophy_lombardi", str(titles), px)] if titles else []) + \
             ([_counted("trophy_mvp", str(mvps), px)] if mvps else [])
     if not parts:
         return None
-    gap = 6
+    gap = 8
     strip = Image.new("RGBA", (sum(p.width for p in parts) + gap * (len(parts) - 1), cell), (0, 0, 0, 0))
     x = 0
     for p in parts:
