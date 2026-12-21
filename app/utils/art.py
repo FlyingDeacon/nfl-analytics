@@ -40,6 +40,9 @@ def _svg(body: str, box: str = "0 0 48 48") -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" fill="none">{body}</svg>'
 
 
+_MVP_TROPHY = base64.b64encode(
+    (Path(__file__).resolve().parent.parent / "static" / "cartoons" / "trophy_mvp.png").read_bytes()
+).decode()
 _BLANK_HELMET = base64.b64encode(
     (Path(__file__).resolve().parent.parent / "static" / "helmets" / "blank.png").read_bytes()
 ).decode()
@@ -133,6 +136,7 @@ _ICONS = {
         <path d="M30 8 L40 18 L14 44 L9 39 Z" fill="{BROWN}" {_S}/>
         <path d="M22 6 Q34 4 38 14 L30 20 Q27 12 18 12 Z" fill="#c9c3b6" {_S}/>
         <path d="M24 9 Q31 9 34 14" stroke="{CREAM}" stroke-width="1.6" stroke-linecap="round"/>""",
+    "mvp": f"""<image href="data:image/png;base64,{_MVP_TROPHY}" x="14" y="0" width="20" height="48"/>""",
     # The team-helmet art with its logo painted out (static/helmets/blank.png)
     "helmet": f"""<image href="data:image/png;base64,{_BLANK_HELMET}" x="0" y="1.6" width="48" height="44.8"/>""",
 }
@@ -148,7 +152,7 @@ PAGE_ICONS = {
     "Team_Profile": "helmet", "Fantasy_Predictions": "projections",
     "Current_Standings": "trophy", "Historical_Player_Stats": "trends", "MINT_Example": "report",
     "QB_Rankings": "versus",
-    "MVP_Marble_Race": "trophy",
+    "MVP_Marble_Race": "mvp",
 }
 
 

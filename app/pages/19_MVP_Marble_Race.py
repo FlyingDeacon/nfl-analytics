@@ -35,6 +35,29 @@ SCORE = {"passing_yards": 0.5, "rushing_yards": 1, "receiving_yards": 1,
          "passing_tds": 20, "rushing_tds": 20, "receiving_tds": 20,
          "interceptions": -45, "sack_fumbles_lost": -45,
          "rushing_fumbles_lost": -45, "receiving_fumbles_lost": -45}
+# How well the voters did, by where their MVP finished in marbles (worst place, grade)
+GRADES = [(1, "Nailed it", "good"), (3, "Near miss", "near"), (6, "Big miss", "bad"),
+          (10**6, "Egregious", "bad")]
+# One wisecrack a year, aimed at the voters
+QUIPS = {
+    2016: "Tom Brady sat out the first four games and still ended up with more marbles. "
+          "But sure, attendance matters.",
+    2017: "The voters saw a famous name and called it a day. Philip Rivers had the marbles and, "
+          "true to form, no hardware to show for it.",
+    2018: "Fifty touchdown passes. A golden retriever could have filled out this ballot.",
+    2019: "He led the league in touchdown passes and ran like the building was on fire. "
+          "Even the voters couldn't mess this one up.",
+    2020: "Forty-eight touchdowns, five picks. Congratulations to the voters on owning a television.",
+    2021: "Brady led the league in passing yards and touchdowns. The voters looked at that and "
+          "said, \"Yes, but have you considered the other guy?\"",
+    2022: "Most yards, most touchdowns, most marbles. It was an open-book test and they passed.",
+    2023: "Dak Prescott threw a league-best 36 touchdowns. The winner threw 24. "
+          "Math is hard, and so is voting.",
+    2024: "Lamar Jackson threw 41 touchdowns and four interceptions. The voters must have been "
+          "holding the box score upside down.",
+    2025: "They took the guy who led the league in yards and touchdowns. How original. "
+          "The marbles had a crush on the kid.",
+}
 SKILL = ["QB", "RB", "FB", "WR", "TE"]
 BASE = get_base_dir()
 
@@ -139,7 +162,19 @@ st.markdown("""<style>
 .lb-verdict { display: flex; align-items: center; gap: 14px; border: 3px solid var(--ink);
   border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); background: var(--stock-light);
   padding: 10px 16px; margin: 0 6px 1rem 0; }
-.lb-verdict .lb-mvp { height: 44px; flex: none; }
+.lb-verdict .lb-mvp { height: 56px; flex: none; }
+.lb-verdict p { margin: 4px 0 0; font-style: italic; }
+.lb-stamp { flex: none; margin-left: auto; transform: rotate(-4deg); text-align: center;
+  font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; text-transform: uppercase;
+  color: var(--c); border: 3px solid var(--c); border-radius: 8px; padding: 6px 14px; }
+.lb-stamp small { display: block; font-size: 0.65rem; }
+.lb-stamp.good { --c: var(--kelly); } .lb-stamp.near { --c: var(--orange); }
+.lb-stamp.bad { --c: var(--red); }
+@media (max-width: 640px) {
+  .lb-verdict { flex-wrap: wrap; }
+  .lb-verdict > div:not(.lb-stamp) { flex: 1 1 200px; }
+  .lb-stamp { margin: 0 auto; }
+}
 .lb-now { display: flex; align-items: center; gap: 6px; }
 .lb-now .lb-face { margin: 0; flex: none; }
 .lb-now b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
@@ -186,7 +221,7 @@ st.markdown("""
 <div class="gold-rule"></div>
 """, unsafe_allow_html=True)
 
-SEASON = st.radio("Season", SEASONS, horizontal=True)
+SEASON = st.columns([1, 3])[0].selectbox("Season", SEASONS)
 log = _race(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"),
             _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
 if log.empty:
@@ -300,7 +335,14 @@ if winners:
 else:
     verdict = (f"The {SEASON} AP MVP has not been awarded yet. Right now the marbles pick "
                f"<b>{html.escape(pick)}</b>.")
-st.markdown(f'<div class="lb-verdict">{TROPHY}<div>{verdict}</div></div>', unsafe_allow_html=True)
+stamp = quip = ""
+if winners:
+    best = int(min(final.rank(ascending=False, method="min")[pid] for pid in winners))
+    grade, tone = next((g, t) for floor, g, t in GRADES if best <= floor)
+    stamp = f'<div class="lb-stamp {tone}"><small>Voters\' grade</small>{grade}</div>'
+    quip = f'<p>{html.escape(QUIPS.get(SEASON, ""))}</p>'
+st.markdown(f'<div class="lb-verdict">{TROPHY}<div>{verdict}{quip}</div>{stamp}</div>',
+            unsafe_allow_html=True)
 group = st.radio("Who's racing", ["Everyone", *POSITIONS], horizontal=True)
 pool = bags if group == "Everyone" else bags[bags.index.map(info["position"]) == group]
 # week -> the ten biggest bags, in order
