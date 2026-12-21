@@ -1,0 +1,246 @@
+"""MINT: Marginal Impact Net of Teammates. Points (and wins) above replacement.
+
+One number for how much a QB, RB, WR or TE was worth over a freely available
+player, in points. It is the football cousin of the NBA's VORP:
+
+    MINT = sum over channels of  opportunities x (net rate - replacement rate)
+
+Channels are passing (per dropback), receiving (per target) and rushing (per
+carry). The pieces, in order:
+
+1. Signal. Each play total is a blend of EPA and "box EPA", the EPA its plain
+   box score line usually earns. EPA knows the situation; the box score is less
+   exposed to one-play swings. The weights are whatever best predicted the same
+   player's EPA the following season.
+2. Credit. A weighted mixed model splits each rate into player + passer (or, for
+   runs, team blocking) + opponent + noise. Passing EPA and receiving EPA are
+   the same plays, so the passer is then scored net of what his receivers added.
+3. Shrinkage. The same model pulls a rate toward what is typical for the
+   player's position and workload, by exactly as much as his sample deserves.
+   The variances are estimated from the data (EM-REML), not chosen by hand.
+4. Replacement. The average net rate of players ranked below the league's
+   starting jobs, pooled over seasons. Receivers (WR and TE) share one baseline.
+5. Wins. Points / points-per-win, the latter from actual results.
+
+Not covered: defenders, linemen, kickers, blocking, returns, and pass-catcher
+value away from the target (there is no route data).
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+POS = ["QB", "RB", "WR", "TE"]
+# League-wide starting jobs; anyone ranked below these by volume is replacement.
+JOBS = {"QB": 32, "RB": 64, "WR": 96, "TE": 32}
+# Receivers share one baseline: a missing tight end's targets go to whoever is
+# open, not to the backup tight end, who sees a few easy looks a week.
+POOL = {"WR": "WR/TE", "TE": "WR/TE"}
+EM_ITERS = 60
+
+CHANNELS = {
+    "pass": dict(epa="passing_epa", pos=["QB"], box=[
+        "attempts", "completions", "passing_yards", "passing_tds", "interceptions",
+        "sacks", "sack_yards", "sack_fumbles_lost"]),
+    "rec": dict(epa="receiving_epa", pos=["RB", "WR", "TE"], box=[
+        "targets", "receptions", "receiving_yards", "receiving_tds",
+        "receiving_first_downs", "receiving_fumbles_lost"]),
+    "rush": dict(epa="rushing_epa", pos=POS, box=[
+        "carries", "rushing_yards", "rushing_tds", "rushing_first_downs",
+        "rushing_fumbles_lost"]),
+}
+
+
+def _prep(weekly: pd.DataFrame) -> pd.DataFrame:
+    w = weekly[(weekly["season_type"] == "REG")].copy()
+    w["position"] = w["position"].replace({"FB": "RB", "HB": "RB"})
+    w = w[w["position"].isin(POS)]
+    num = {c for ch in CHANNELS.values() for c in ch["box"] + [ch["epa"]]}
+    w[list(num)] = w[list(num)].fillna(0.0)
+    w["n_pass"] = w["attempts"] + w["sacks"]
+    w["n_rec"], w["n_rush"] = w["targets"], w["carries"]
+    qb = (w[w["position"] == "QB"].sort_values("n_pass", ascending=False)
+          .drop_duplicates(["season", "week", "recent_team"]))
+    return w.merge(qb[["season", "week", "recent_team", "player_id"]]
+                   .rename(columns={"player_id": "passer"}),
+                   on=["season", "week", "recent_team"], how="left")
+
+
+def _box_epa(d: pd.DataFrame, ch: str) -> np.ndarray:
+    """EPA predicted from the box line alone (least squares, no intercept)."""
+    X = d[CHANNELS[ch]["box"]].to_numpy(float)
+    if ch == "rush":                       # scrambles and handoffs differ
+        X = np.hstack([X, X * (d["position"] == "QB").to_numpy()[:, None]])
+    b = np.linalg.lstsq(X, d[CHANNELS[ch]["epa"]].to_numpy(float), rcond=None)[0]
+    return X @ b
+
+
+def _blend_weight(d: pd.DataFrame, n: str, epa: str) -> float:
+    """Share of the signal given to EPA: whatever best predicts next year's EPA."""
+    s = (d.groupby(["player_id", "position", "season"])[[n, epa, "box"]].sum().reset_index())
+    for c in (epa, "box"):
+        s[c] = s[c] / s[n]
+        mu = (s[c] * s[n]).groupby([s["position"], s["season"]]).transform("sum") \
+            / s[n].groupby([s["position"], s["season"]]).transform("sum")
+        s[c] -= mu
+    nx = s[["player_id", "season", n, epa]].assign(season=s["season"] - 1)
+    m = s.merge(nx, on=["player_id", "season"], suffixes=("", "_next"))
+    wt = np.sqrt(2 / (1 / m[n] + 1 / m[n + "_next"]))
+    best, best_w = np.inf, 0.5
+    for a in np.linspace(0, 1, 21):
+        x = a * m[epa] + (1 - a) * m["box"]
+        # Reliability depends on volume, so shrink before scoring.
+        xs = x * m[n] / (m[n] + m[n].median())
+        b = (wt**2 * xs * m[epa + "_next"]).sum() / (wt**2 * xs**2).sum()
+        sse = (wt**2 * (m[epa + "_next"] - b * xs) ** 2).sum()
+        if sse < best:
+            best, best_w = sse, a
+    return float(best_w)
+
+
+class _Season:
+    """Cross-products for one season's mixed model: y = Xb + Zu + e, e ~ s2/n."""
+
+    def __init__(self, d, n, factors, pos):
+        self.d, self.w = d, d[n].to_numpy(float)
+        self.y = (d["y"] / d[n]).to_numpy(float)
+        # Role prior: position intercept and slope on log workload per game.
+        load = np.log(d.groupby("player_id")[n].transform("sum")
+                      / d.groupby("player_id")["week"].transform("nunique"))
+        cols = []
+        for p in pos:
+            k = (d["position"] == p).to_numpy(float)
+            if k.sum():
+                c = np.average(load, weights=self.w * k)
+                cols += [k, k * (load - c).to_numpy()]
+        self.X = np.column_stack(cols)
+        self.codes, self.levels, Z = [], [], []
+        for f in factors:
+            c, lv = pd.factorize(d[f])
+            z = np.zeros((len(d), len(lv)))
+            z[np.arange(len(d)), c] = 1
+            self.codes.append(c); self.levels.append(lv); Z.append(z)
+        self.W = np.hstack([self.X] + Z)
+        self.C = self.W.T @ (self.W * self.w[:, None])
+        self.r = self.W.T @ (self.w * self.y)
+        self.p = self.X.shape[1]
+
+    def solve(self, s2, taus):
+        C = self.C.copy()
+        i = self.p
+        idx = []
+        for t, lv in zip(taus, self.levels):
+            j = np.arange(i, i + len(lv)); C[j, j] += s2 / t
+            idx.append(j); i += len(lv)
+        inv = np.linalg.pinv(C, hermitian=True)
+        return inv @ self.r, inv, idx
+
+
+def _fit(seasons: list[_Season]) -> tuple[float, list[float]]:
+    """EM-REML for the noise and factor variances, shared by all seasons."""
+    y2 = np.average(np.concatenate([s.y for s in seasons]) ** 2)
+    k = len(seasons[0].levels)
+    s2, taus = float(y2), [float(y2) / 50] * k
+    for _ in range(EM_ITERS):
+        num, den, sse, dof = np.zeros(k), np.zeros(k), 0.0, 0.0
+        for s in seasons:
+            b, inv, idx = s.solve(s2, taus)
+            for i, j in enumerate(idx):
+                num[i] += b[j] @ b[j] + s2 * np.trace(inv[np.ix_(j, j)])
+                den[i] += len(j)
+            sse += (s.w * s.y**2).sum() - b @ s.r
+            dof += len(s.y) - s.p
+        s2, taus = float(sse / dof), [max(float(v), 1e-8) for v in num / den]
+    return s2, taus
+
+
+def points_per_win(schedules: pd.DataFrame) -> float:
+    g = schedules[(schedules["game_type"] == "REG") & schedules["result"].notna()]
+    long = pd.concat([
+        pd.DataFrame(dict(s=g["season"], t=g["home_team"], m=g["result"])),
+        pd.DataFrame(dict(s=g["season"], t=g["away_team"], m=-g["result"]))])
+    long["w"] = (long["m"] > 0) + 0.5 * (long["m"] == 0)
+    t = long.groupby(["s", "t"]).agg(m=("m", "sum"), w=("w", "sum"), n=("m", "size"))
+    x, y = t["m"], t["w"] - t["n"] / 2
+    return float((x * x).sum() / (x * y).sum())
+
+
+def build_mint(weekly: pd.DataFrame, schedules: pd.DataFrame,
+               blend: dict[str, float] | None = None,
+               credit: bool = True) -> tuple[pd.DataFrame, dict]:
+    """Player-season MINT table and the fitted constants.
+
+    `blend` overrides the EPA weight per channel and `credit=False` drops the
+    teammate/opponent split; both exist so the validation script can ablate.
+    """
+    w = _prep(weekly)
+    info: dict = {"points_per_win": points_per_win(schedules)}
+    rates, rec_credit = [], None
+    for ch in ("rec", "pass", "rush"):              # receivers first: passers net them out
+        spec, n = CHANNELS[ch], f"n_{ch}"
+        d = w[w["position"].isin(spec["pos"]) & (w[n] > 0)].copy().reset_index(drop=True)
+        d["box"] = _box_epa(d, ch)
+        a = (blend or {}).get(ch)
+        a = _blend_weight(d, n, spec["epa"]) if a is None else a
+        d["y"] = a * d[spec["epa"]] + (1 - a) * d["box"]
+        if ch == "pass" and credit:
+            d = d.merge(rec_credit, on=["season", "week", "recent_team"], how="left")
+            team = d.groupby(["season", "week", "recent_team"])[n].transform("sum")
+            d["y"] -= d["rec_credit"].fillna(0) * d[n] / team
+        factors = ["player_id"]
+        if credit:
+            factors += {"rec": ["passer"], "pass": [], "rush": ["recent_team"]}[ch]
+            factors += ["opponent_team"]
+        d["passer"] = d["passer"].fillna("none")
+        ss = [_Season(g.reset_index(drop=True), n, factors, spec["pos"])
+              for _, g in d.groupby("season")]
+        s2, taus = _fit(ss)
+        info[ch] = dict(epa_weight=a, noise_sd=s2**0.5,
+                        **{f"sd_{f}": t**0.5 for f, t in zip(factors, taus)})
+        credits = []
+        for s in ss:
+            b, inv, idx = s.solve(s2, taus)
+            j = idx[0][s.codes[0]]
+            prior = s.X @ b[:s.p]
+            s.d["rate"] = prior + b[j]
+            s.d["var"] = s2 * np.diag(inv)[j]
+            # What the receivers added over an average target, by team game.
+            mean = np.average(prior, weights=s.w)
+            s.d["rec_credit"] = (s.d["rate"] - mean) * s.w
+            credits.append(s.d)
+        d = pd.concat(credits)
+        if ch == "rec":
+            rec_credit = (d.groupby(["season", "week", "recent_team"])["rec_credit"]
+                          .sum().reset_index())
+        r = d.groupby(["season", "player_id", "position"]).agg(
+            n=(n, "sum"), rate=("rate", "first"), var=("var", "first"),
+            raw=(spec["epa"], "sum")).reset_index()
+        # Era: express rates against that season's own league average.
+        r["pool"] = r["position"].replace(POOL) if ch == "rec" else r["position"]
+        key = [r["season"], r["pool"]]
+        r["rate"] -= (r["rate"] * r["n"]).groupby(key).transform("sum") \
+            / r["n"].groupby(key).transform("sum")
+        r["rank"] = r.groupby(["season", "position"])["n"].rank(ascending=False, method="first")
+        bench = r[r["rank"] > r["position"].map(JOBS)]
+        repl = bench.groupby("pool").apply(lambda g: np.average(g["rate"], weights=g["n"]))
+        info[ch]["replacement"] = repl.to_dict()
+        r["value"] = r["n"] * (r["rate"] - r["pool"].map(repl))
+        r["vvar"] = r["n"] ** 2 * r["var"]
+        rates.append(r.assign(channel=ch))
+    r = pd.concat(rates)
+    piv = r.pivot_table(index=["season", "player_id"], columns="channel",
+                        values=["value", "n", "raw", "rate"], aggfunc="sum")
+    piv.columns = [f"{a}_{b}" for a, b in piv.columns]
+    piv["se"] = np.sqrt(r.groupby(["season", "player_id"])["vvar"].sum())
+    who = (w.sort_values("week").groupby(["season", "player_id"])
+           .agg(player=("player_display_name", "last"), position=("position", "last"),
+                team=("recent_team", "last"), ppr=("fantasy_points_ppr", "sum")))
+    used = w[(w["n_pass"] + w["n_rec"] + w["n_rush"]) > 0]
+    who["games"] = used.groupby(["season", "player_id"])["week"].nunique()
+    out = who.join(piv, how="inner").reset_index()
+    vals = [f"value_{c}" for c in CHANNELS]
+    out[vals] = out[vals].fillna(0.0)
+    out["mint"] = out[vals].sum(axis=1)
+    out["mint_pg"] = out["mint"] / out["games"]
+    out["mint_wins"] = out["mint"] / info["points_per_win"]
+    return out.sort_values(["season", "mint"], ascending=[False, False]), info
