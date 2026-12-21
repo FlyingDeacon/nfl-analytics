@@ -147,15 +147,13 @@ st.markdown("""<style>
 [class*="st-key-qbg_btn"] button { opacity: 0; cursor: pointer; }
 [class*="st-key-qbg_side"]:has(button:focus-visible) .qbg-card { outline: 4px solid var(--red);
   outline-offset: 3px; }
-@keyframes qbg-wiggle {
-  0%, 100% { transform: rotate(0) scale(1.03); }
-  25% { transform: rotate(-2deg) scale(1.03); }
-  75% { transform: rotate(2deg) scale(1.03); }
+/* On hover the card lifts a little, like pulling it out of the stack */
+.qbg-card { transition: transform 0.25s ease-out, box-shadow 0.25s ease-out; }
+@media (hover: hover) {
+  [class*="st-key-qbg_side"]:hover .qbg-card { transform: translateY(-10px);
+    box-shadow: 7px 12px 0 var(--ink); }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [class*="st-key-qbg_side"]:hover .qbg-card { animation: qbg-wiggle 0.45s ease-in-out 2;
-    transform: scale(1.03); }
-}
+@media (prefers-reduced-motion: reduce) { .qbg-card { transition: none; } }
 [class*="st-key-qbg_side"]:active .qbg-card { transform: scale(0.97); box-shadow: 2px 2px 0 var(--ink); }
 .qbg-name { font-family: var(--font-display); text-transform: uppercase; margin-top: 6px;
   font-size: clamp(0.95rem, 2.4vw, 1.5rem); line-height: 1.15; min-height: 2.3em; }
