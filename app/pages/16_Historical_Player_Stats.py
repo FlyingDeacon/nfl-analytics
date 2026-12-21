@@ -449,7 +449,7 @@ if view == "All-Time Leaders":
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
         "trophies": st.column_config.ImageColumn(
-            "Honors", width=96,
+            "Honors", width=72,
             help="Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
                  "games through 1965, Super Bowls since). Gold medal: AP MVP awards (since 1957). "
                  "Only seasons in the selected era count."),
@@ -463,7 +463,7 @@ if view == "All-Time Leaders":
         "wins": st.column_config.NumberColumn("Wins", format="%+.1f"),
         "per_season": _pts("MINT / season", "Career MINT divided by seasons played."),
         "best": st.column_config.TextColumn("Best season"),
-    }, height=640, row_height=46)   # taller rows so the numbers on the trophies read
+    }, height=620)
 
     # ── Cumulative chart ──
     names = car["player"].tolist()

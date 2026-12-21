@@ -68,13 +68,16 @@ S = 4  # supersampling
 
 
 def _font(size: int):
+    """Pillow's built-in scalable font: present everywhere, Streamlit Cloud
+    included (system fonts like Arial aren't installed there)."""
     from PIL import ImageFont
-    for name in ("Arial Bold.ttf", "DejaVuSans-Bold.ttf"):
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            pass
-    return ImageFont.load_default()
+    return ImageFont.load_default(size=size)
+
+
+def _num(d, xy, label: str, size: int) -> None:
+    """A bold count: the built-in font is regular weight, so thicken it with a stroke."""
+    d.text(xy, label, fill=_INK, font=_font(size), anchor="mm",
+           stroke_width=max(1, size // 30), stroke_fill=_INK)
 
 
 def _medal(place: int, px: int, label: str | None = None):
@@ -91,14 +94,7 @@ def _medal(place: int, px: int, label: str | None = None):
     d.ellipse([c[0] - r0, c[1] - r0, c[0] + r0, c[1] + r0], fill=rim + (255,), outline=_INK, width=S * 2)
     r1 = r0 * .74
     d.ellipse([c[0] - r1, c[1] - r1, c[0] + r1, c[1] + r1], fill=face + (255,))
-    try:
-        font = ImageFont.truetype("Arial Bold.ttf", int(r1 * 1.25))
-    except OSError:
-        try:
-            font = ImageFont.truetype("DejaVuSans-Bold.ttf", int(r1 * 1.25))
-        except OSError:
-            font = ImageFont.load_default()
-    d.text(c, label, fill=_INK, font=font, anchor="mm")
+    _num(d, c, label, int(r1 * 1.35))
     return im.resize((px, px), Image.LANCZOS)
 
 
@@ -251,12 +247,12 @@ def _trophy(label: str, px: int):
     d.rectangle([w * .44, w * .69, w * .56, w * .8], fill=dark, outline=_INK, width=lw)
     d.rectangle([w * .3, w * .8, w * .7, w * .89], fill=gold, outline=_INK, width=lw)
     d.rectangle([w * .22, w * .89, w * .78, w * .98], fill=dark, outline=_INK, width=lw)
-    d.text((w * .5, w * .33), label, fill=_INK, font=_font(int(w * .5)), anchor="mm")
+    _num(d, (w * .5, w * .4), label, int(w * .44))
     return im.resize((px, px), Image.LANCZOS)
 
 
 @lru_cache(maxsize=None)
-def career_icon(titles: int, mvps: int, px: int = 64, cell: int = 64) -> str | None:
+def career_icon(titles: int, mvps: int, px: int = 40, cell: int = 40) -> str | None:
     """Trophy with the title count, then a gold medal with the MVP count."""
     from PIL import Image
     parts = ([_trophy(str(titles), px)] if titles else []) + \
