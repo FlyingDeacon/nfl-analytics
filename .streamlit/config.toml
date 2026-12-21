@@ -9,6 +9,11 @@ headingFont = "Oswald:https://fonts.googleapis.com/css2?family=Oswald:wght@500;6
 baseRadius = "0.3rem"
 borderColor = "#6b5638"
 showWidgetBorder = true
+# Table headers: the site's kelly green with white text. dataframeHeaderTextColor
+# needs Streamlit 1.51+ (Cloud); older versions ignore it and keep their own
+# darker text.
+dataframeHeaderBackgroundColor = "#1f6b37"
+dataframeHeaderTextColor = "#ffffff"
 
 [server]
 # Serves app/static/ (the team helmet icons) at app/static/...

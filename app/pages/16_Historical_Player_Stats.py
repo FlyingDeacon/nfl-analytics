@@ -260,14 +260,18 @@ VIEWS = ["All-Time Leaders", "Best Seasons", f"{CUR} Leaders"]
 with filter_bar("hps"):
     c1, c3, c2 = st.columns([3.2, 2, 1.2], vertical_alignment="bottom")
     view = c1.segmented_control("View", VIEWS, default=VIEWS[0], key="hps_view") or VIEWS[0]
+    # Running backs and receivers have season leaders; careers stay QB-only for now.
+    career = view == VIEWS[0]
+    pos = c2.selectbox("Position", ["QB"] if career else ["QB", "RB", "WR", "TE"],
+                       key=f"hps_pos_{career}",
+                       help="QB only for career leaders. RB, WR and TE have Best Seasons and "
+                            f"{CUR} Leaders (1999 on).")
     era = "Modern"
-    if classic_on and view != VIEWS[2]:
+    if classic_on and view != VIEWS[2] and pos == "QB":
         era = c3.segmented_control(
             "Era", ["Modern", "Classic", "All"], default="Modern", key="hps_era",
             help="Modern: 1999 on, full MINT from play-by-play. Classic: 1932–1998, "
                  "MINT Classic from season totals. All: both on one scale.") or "Modern"
-    c2.selectbox("Position", ["QB"], key="hps_pos",
-                 help="Running backs and receivers are coming later.")
 
 ERA_ROWS = qa if era == "All" else qa[qa["era"] == era]
 ERA_FIRST = int(ERA_ROWS["season"].min())
@@ -379,13 +383,20 @@ _CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).pa
 WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 58,
           "honors": 64, "mint": 108, "wins": 54, "per_season": 62, "years": 64, "seasons": 50,
           "games": 50, "dropbacks": 60, "n_pass": 60, "epa_db": 64, "above_avg": 60,
-          "best": 78, "season": 56, "range": 46, "mint_pg": 60, "pace": 56, "pace_rank": 54}
+          "best": 78, "season": 56, "range": 46, "mint_pg": 60, "pace": 56, "pace_rank": 54,
+          "n_rush": 56, "n_rec": 56, "rate_rush": 66, "rate_rec": 66}
 SHORT = {"seasons": ("Szns", "Seasons played."), "games": ("G", "Games played."),
          "dropbacks": ("DBs", "Dropbacks: pass attempts plus sacks."),
          "n_pass": ("DBs", "Dropbacks: pass attempts plus sacks."),
          "epa_db": ("EPA/db", None), "above_avg": ("vs Avg", None),
          "per_season": ("Per szn", None), "best": ("Best", "His best season and its MINT."),
-         "mint_pg": ("Per G", "MINT per game."), "pace": ("Pace", "MINT over a 17-game season at this rate.")}
+         "mint_pg": ("Per G", "MINT per game."), "pace": ("Pace", "MINT over a 17-game season at this rate."),
+         "n_rush": ("Car", "Carries."), "n_rec": ("Tgts", "Targets."),
+         "rate_rush": ("EPA/car", "Expected points added per carry, compared with that season's "
+                                  "league average, after the model's adjustments."),
+         "rate_rec": ("EPA/tgt", "Expected points added per target, compared with that season's "
+                                 "league average, after crediting the passer and adjusting "
+                                 "for opponents.")}
 
 
 def _table(df, cols, config, height=None, row_height=None):
@@ -414,8 +425,108 @@ def _table(df, cols, config, height=None, row_height=None):
                  column_config=config, height=height or "auto")
 
 
+NO_TARGETS = (2003, 2008)
+
+
+def _skill_view(pos: str) -> None:
+    """Best Seasons and this season's leaders for RB, WR or TE.
+
+    The same MINT fit grades every snap: a back's carries and targets, a
+    receiver's targets, each net of his passer, blockers and opponents, against
+    a replacement-level player at his position."""
+    s = allm[allm["position"] == pos].copy()
+    s["n_rush"] = s["n_rush"].fillna(0)
+    s["n_rec"] = s["n_rec"].fillna(0)
+    s = s[s["n_rush"] + s["n_rec"] > 0]
+    # nflverse's 2003-2008 player logs have almost no targets (incompletions
+    # aren't tied to a receiver), so MINT has no receiving plays for those
+    # years. Leave them out here rather than show seasons missing their catches.
+    s = s[~s["season"].between(*NO_TARGETS)]
+    # No carries or no targets: show 0 rather than a blank rate.
+    s.loc[s["n_rush"] == 0, "rate_rush"] = 0.0
+    s.loc[s["n_rec"] == 0, "rate_rec"] = 0.0
+    s["face"] = s["player_id"].map(faces).fillna(_BLANK)
+    s["above_avg"] = s["n_rec"] * s["rate_rec"].fillna(0) + s["n_rush"] * s["rate_rush"].fillna(0)
+    s["wins"] = s["mint"] / PPW
+    name = {"RB": "running back", "WR": "wide receiver", "TE": "tight end"}[pos]
+    help_mint = (f"Points the {name} added over a replacement-level {name} (a typical "
+                 "backup), after removing his passer's and blockers' share and adjusting "
+                 "for opponents.")
+    usage = ["n_rush", "n_rec", "rate_rush", "rate_rec"] if pos == "RB" else ["n_rec", "rate_rec"]
+    base_cfg = {
+        "rank": st.column_config.NumberColumn("Rank", width="small"),
+        "face": FACE, "player": pos, "team": "Team", "games": "Games",
+        "season": st.column_config.NumberColumn("Season", format="%d"),
+        "n_rush": st.column_config.NumberColumn("Carries", format="%d"),
+        "n_rec": st.column_config.NumberColumn("Targets", format="%d"),
+        "rate_rush": st.column_config.NumberColumn("EPA/carry", format="%+.3f"),
+        "rate_rec": st.column_config.NumberColumn("EPA/target", format="%+.3f"),
+        "above_avg": _pts("Pts vs avg", f"Points added over an average {name} in the same season."),
+        "wins": st.column_config.NumberColumn("Wins", format="%+.1f"),
+    }
+    if view == "Best Seasons":
+        st.markdown(f"#### Best single seasons by a {name}, {first}–{CUR}")
+        c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
+        yr = c1.slider("Seasons", first, CUR, (first, CUR), key=f"hps_yrs_{pos}")
+        full = c2.toggle(f"Full seasons only (leave out {CUR})", value=False, key=f"hps_full_{pos}")
+        b = s[s["season"].between(*yr)]
+        if full:
+            b = b[b["season"] < CUR]
+        b = b.sort_values("mint", ascending=False).reset_index(drop=True)
+        b["rank"] = range(1, len(b) + 1)
+        b["range"] = b["se"].map(lambda v: "—" if pd.isna(v) else f"± {v:.0f}")
+        st.markdown('<div class="mint-note">The ± column is the rough uncertainty in each '
+                    'season\'s MINT; seasons within it of each other are close to a tie.</div>',
+                    unsafe_allow_html=True)
+        st.markdown(f'<div class="cl-warn"><b>{NO_TARGETS[0]}–{NO_TARGETS[1]} are left out.</b> '
+                    'The play-by-play for those seasons doesn\'t record who incomplete passes '
+                    'were thrown to, so receiving can\'t be graded fairly.</div>',
+                    unsafe_allow_html=True)
+        _table(b, ["rank", "face", "player", "season", "team", "games", *usage, "above_avg",
+                   "mint", "wins", "range"], {
+            **base_cfg,
+            "mint": _pts("MINT", help_mint, b["mint"].max() if len(b) else 1),
+            "range": st.column_config.TextColumn("±", help="One standard error."),
+        }, height=620)
+        return
+    c = s[s["season"] == CUR].sort_values("mint", ascending=False).reset_index(drop=True)
+    c["rank"] = range(1, len(c) + 1)
+    c["mint_pg"] = c["mint"] / c["games"]
+    c["pace"] = c["mint_pg"] * 17
+    past = s.loc[s["season"] < CUR, "mint"].to_numpy()
+    c["pace_rank"] = c["pace"].map(lambda v: int((past > v).sum()) + 1)
+    st.markdown(f"#### {CUR} MINT leaders · {name}s · through week {cur_week}")
+    if len(c):
+        lead = c.iloc[0]
+        k1, k2, k3 = st.columns(3)
+        k1.metric("MINT leader", lead["player"], f"{lead['mint']:+.0f} pts")
+        k2.metric("17-game pace", f"{lead['pace']:+.0f} pts",
+                  f"#{lead['pace_rank']} {pos} season since {first}", delta_color="off")
+        col, floor, label = (("rate_rush", 100, "Best EPA per carry") if pos == "RB"
+                             else ("rate_rec", 50, "Best EPA per target"))
+        volume = "n_rush" if pos == "RB" else "n_rec"
+        best = c[c[volume] >= floor].sort_values(col, ascending=False)
+        if len(best):
+            r = best.iloc[0]
+            k3.metric(label, r["player"], f"{r[col]:+.3f}")
+    _table(c, ["rank", "face", "player", "team", "games", *usage, "above_avg", "mint", "wins",
+               "mint_pg", "pace", "pace_rank"], {
+        **base_cfg,
+        "mint": _pts("MINT", help_mint, c["mint"].max() if len(c) else 1),
+        "mint_pg": st.column_config.NumberColumn("MINT / game", format="%+.1f"),
+        "pace": st.column_config.NumberColumn("17-game pace", format="%+.0f"),
+        "pace_rank": st.column_config.NumberColumn(
+            "Pace rank", help=f"Where the 17-game pace would rank among all {pos} seasons "
+                              f"{first}–{CUR - 1} (except {NO_TARGETS[0]}–{NO_TARGETS[1]}).",
+            format="#%d"),
+    }, height=620)
+
+
 # ══════════════════════════════════════════════════════════════════════════════
-if view == "All-Time Leaders":
+if pos != "QB":
+    _skill_view(pos)
+
+elif view == "All-Time Leaders":
     q = ERA_ROWS.assign(player_id=ERA_ROWS["key"])
     car = (q.sort_values("season").groupby("player_id").agg(
         player=("player", "last"), team=("team", "last"), face=("face", "last"),
