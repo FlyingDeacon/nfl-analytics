@@ -134,6 +134,70 @@ def build_standings(games: pd.DataFrame, divs: pd.DataFrame) -> pd.DataFrame:
 
 table = build_standings(played, divisions)
 
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CLINCHED AND ELIMINATED (the NFL's x / y / z / e)
+# ══════════════════════════════════════════════════════════════════════════════
+def clinch_marks(table: pd.DataFrame, left: pd.DataFrame) -> dict:
+    """{team: "z" | "y" | "x" | "e"} for teams whose fate is already settled.
+
+    Pure arithmetic on the games left, with no tiebreakers: a team is marked
+    only when no mix of remaining results (ties included) can change it, so a
+    mark can come a week after the NFL's (which also counts tiebreakers) but
+    is never wrong. Records are in half-wins: a win is 2, a tie 1.
+      z  clinched the first-round bye (the 1 seed: also home field throughout)
+      y  clinched the division
+      x  clinched a playoff spot
+      e  eliminated from the playoffs
+    """
+    rem = pd.concat([left["home_team"], left["away_team"]]).value_counts()
+    t = table.set_index("team")
+    lo = 2 * t["w"] + t["t"]                      # if it loses every game left
+    hi = lo + 2 * t.index.map(lambda x: int(rem.get(x, 0)))   # if it wins them all
+    div, conf = t["division"], t["conference"]
+
+    def wildcard_threats(team: str, rivals) -> int:
+        # Most of `rivals` that could finish as non-division-winners: in each
+        # division at most all but one (its winner) can be wild-card contenders.
+        n = 0
+        for _, grp in rivals.groupby(div[rivals.index]):
+            n += max(0, len(grp) - 1)
+        return n
+
+    marks = {}
+    for team in t.index:
+        mates = t.index[(conf == conf[team]) & (t.index != team)]
+        div_rivals = t.index[(div == div[team]) & (t.index != team)]
+        # Teams that could still finish level with or ahead of it...
+        could_pass = hi[mates][hi[mates] >= lo[team]]
+        # ...and teams already sure to finish ahead of it.
+        sure_ahead = lo[mates][lo[mates] > hi[team]]
+        if (hi[mates] < lo[team]).all():
+            marks[team] = "z"
+        elif (hi[div_rivals] < lo[team]).all():
+            marks[team] = "y"
+        elif wildcard_threats(team, could_pass) <= 2:
+            marks[team] = "x"
+        elif (lo[div_rivals] > hi[team]).any() and wildcard_threats(team, sure_ahead) >= 3:
+            marks[team] = "e"
+    return marks
+
+
+left = schedules[(schedules["season"] == season) & (schedules["game_type"] == "REG")
+                 & (schedules["home_score"].isna() | schedules["away_score"].isna())]
+MARKS = clinch_marks(table, left)
+MARK_HELP = {"z": "Clinched the first-round bye and home field throughout",
+             "y": "Clinched the division", "x": "Clinched a playoff spot",
+             "e": "Eliminated from playoff contention"}
+MARK_KEY = ("z – clinched first-round bye · y – clinched division · "
+            "x – clinched playoff spot · e – eliminated")
+
+
+def _marked(team: str) -> str:
+    """'BUF – y': the clinch mark after the team."""
+    m = MARKS.get(team)
+    return f"{team} – {m}" if m else team
+
 ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 
 
@@ -170,7 +234,7 @@ with st.container(key="cs_front"):
 
     disp = pd.DataFrame({
         "Logo": [get_logo(t, teams_df) for t in league["team"]],
-        "Team": league["team"],
+        "Team": [_marked(t) for t in league["team"]],
         "Division": league["division"],
         "Record": [_record(r) for _, r in league.iterrows()],
         "Win %": league["pct"].round(3),
@@ -204,6 +268,9 @@ with st.container(key="cs_front"):
         },
     )
     st.caption(
+        f"{MARK_KEY}. Marks are set by the games left, without tiebreakers, so one can "
+        f"appear a week after the NFL's.")
+    st.caption(
         f"Sorted by win percentage, then point differential · {len(played)} games through "
         f"Week {last_week} · seeds break ties on division record, conference record and "
         f"point differential, a short form of the NFL's tiebreakers"
@@ -231,10 +298,14 @@ with st.container(key="cs_front"):
             gb = "—" if r["gb"] <= 0 else f'{r["gb"]:g} GB'
             seed = (f'<span style="color:#c8322b;font-weight:700;">#{int(r["seed"])} seed</span>'
                     if pd.notna(r["seed"]) else "")
+            m = MARKS.get(r["team"])
+            mark = (f'<span title="{MARK_HELP[m]}" style="font-family:var(--font-label);'
+                    f'font-weight:700;color:{"var(--muted)" if m == "e" else "var(--kelly)"};'
+                    f'margin-left:6px;">– {m}</span>' if m else "")
             html += (
                 f'<tr style="border-bottom:1.5px dashed #b9a57e;{lead}">'
                 f'<td style="padding:6px 4px;color:var(--muted);width:28px;">{ORD[place]}</td>'
-                f'<td style="padding:6px 4px;">{logo}{r["team"]}</td>'
+                f'<td style="padding:6px 4px;">{logo}{r["team"]}{mark}</td>'
                 f'<td style="padding:6px 4px;text-align:right;">{_record(r)}</td>'
                 f'<td style="padding:6px 4px;text-align:right;color:var(--muted);">{gb}</td>'
                 f'<td style="padding:6px 4px;text-align:right;width:80px;">{seed}</td>'
@@ -242,3 +313,4 @@ with st.container(key="cs_front"):
             )
         html += "</table>"
         grid[i % 2].markdown(html, unsafe_allow_html=True)
+    st.caption(MARK_KEY)
