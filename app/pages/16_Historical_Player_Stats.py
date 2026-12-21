@@ -425,9 +425,6 @@ def _table(df, cols, config, height=None, row_height=None):
                  column_config=config, height=height or "auto")
 
 
-NO_TARGETS = (2003, 2008)
-
-
 def _skill_view(pos: str) -> None:
     """Best Seasons and this season's leaders for RB, WR or TE.
 
@@ -438,10 +435,6 @@ def _skill_view(pos: str) -> None:
     s["n_rush"] = s["n_rush"].fillna(0)
     s["n_rec"] = s["n_rec"].fillna(0)
     s = s[s["n_rush"] + s["n_rec"] > 0]
-    # nflverse's 2003-2008 player logs have almost no targets (incompletions
-    # aren't tied to a receiver), so MINT has no receiving plays for those
-    # years. Leave them out here rather than show seasons missing their catches.
-    s = s[~s["season"].between(*NO_TARGETS)]
     # No carries or no targets: show 0 rather than a blank rate.
     s.loc[s["n_rush"] == 0, "rate_rush"] = 0.0
     s.loc[s["n_rec"] == 0, "rate_rec"] = 0.0
@@ -478,10 +471,6 @@ def _skill_view(pos: str) -> None:
         st.markdown('<div class="mint-note">The ± column is the rough uncertainty in each '
                     'season\'s MINT; seasons within it of each other are close to a tie.</div>',
                     unsafe_allow_html=True)
-        st.markdown(f'<div class="cl-warn"><b>{NO_TARGETS[0]}–{NO_TARGETS[1]} are left out.</b> '
-                    'The play-by-play for those seasons doesn\'t record who incomplete passes '
-                    'were thrown to, so receiving can\'t be graded fairly.</div>',
-                    unsafe_allow_html=True)
         _table(b, ["rank", "face", "player", "season", "team", "games", *usage, "above_avg",
                    "mint", "wins", "range"], {
             **base_cfg,
@@ -517,7 +506,7 @@ def _skill_view(pos: str) -> None:
         "pace": st.column_config.NumberColumn("17-game pace", format="%+.0f"),
         "pace_rank": st.column_config.NumberColumn(
             "Pace rank", help=f"Where the 17-game pace would rank among all {pos} seasons "
-                              f"{first}–{CUR - 1} (except {NO_TARGETS[0]}–{NO_TARGETS[1]}).",
+                              f"{first}–{CUR - 1}.",
             format="#%d"),
     }, height=620)
 

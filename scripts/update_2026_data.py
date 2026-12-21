@@ -288,6 +288,85 @@ def update_weekly() -> None:
           + (f"; empty columns: {', '.join(missing)}" if missing else ""))
 
 
+PBP_URL = ("https://github.com/nflverse/nflverse-data/releases/download/"
+           "pbp/play_by_play_{yr}.parquet")
+
+# The receiver as play-by-play text names him: "pass incomplete short left to
+# 83-E.Edwards", "pass intended for 85-D.Tyree INTERCEPTED", "pass to 11-L.Fitzgerald".
+_TARGET_RE = re.compile(
+    r"pass (?:incomplete )?(?:(?:short|deep) )?(?:(?:left|right|middle) )?(?:to|intended for) "
+    r"(\d{1,2})-([A-Za-z][A-Za-z'.\-]*[A-Za-z])")
+
+
+def _pbp_receiving(yr: int) -> pd.DataFrame:
+    """Targets and receiving EPA per player-game, rebuilt from nflverse play-by-play.
+
+    For 2003-2008 nflverse ties only completions to a receiver: incompletions and
+    interceptions have no receiver_player_id, so its weekly stats count no targets
+    and sum receiving EPA over catches alone (about 4x the true total). The play
+    description still names the intended receiver, by jersey and short name, so
+    each one is matched to the id that name carries on that team's catches: the
+    same game first, then the season. Checked on 2002 and 2009, where the ids are
+    complete, this reproduces nflverse's own targets and receiving EPA (r > 0.998).
+    """
+    cols = ["game_id", "season", "week", "season_type", "posteam", "defteam", "pass_attempt",
+            "sack", "two_point_attempt", "receiver_player_id", "desc", "epa"]
+    p = pd.read_parquet(PBP_URL.format(yr=yr), columns=cols)
+    p = p[(p["pass_attempt"] == 1) & (p["sack"] != 1) & (p["two_point_attempt"] != 1)].copy()
+    p[["jersey", "name"]] = p["desc"].str.extract(_TARGET_RE)
+    known = p[p["receiver_player_id"].notna() & p["name"].notna()]
+    p["rid"] = p["receiver_player_id"]
+    for k in (["game_id", "posteam", "jersey", "name"], ["season", "posteam", "jersey", "name"],
+              ["season", "posteam", "name"], ["season", "posteam", "jersey"]):
+        ids = known.groupby(k)["receiver_player_id"]
+        lut = ids.first()[ids.nunique() == 1].rename("cand").reset_index()   # unambiguous only
+        miss = p["rid"].isna() & p["name"].notna()
+        p.loc[miss, "rid"] = p.loc[miss, k].merge(lut, on=k, how="left")["cand"].to_numpy()
+    return (p[p["rid"].notna()]
+            .groupby(["rid", "season", "week", "season_type", "posteam", "defteam"])
+            .agg(targets=("epa", "size"), receiving_epa=("epa", "sum")).reset_index()
+            .rename(columns={"rid": "player_id", "posteam": "recent_team",
+                             "defteam": "opponent_team"}))
+
+
+def _patch_missing_targets(h: pd.DataFrame) -> pd.DataFrame:
+    """Swap in play-by-play targets and receiving EPA where a season has none.
+
+    A season counts as broken when it has fewer targets than receptions. A target
+    with no row in the weekly file (a catchless game) gets one, copying name,
+    position and headshot from the player's other rows, as nflverse does for the
+    seasons it records fully.
+    """
+    reg = h[h["season_type"] == "REG"].groupby("season")[["targets", "receptions"]].sum()
+    bad = reg.index[reg["targets"] < reg["receptions"]].tolist()
+    if not bad:
+        return h
+    r = pd.concat([_pbp_receiving(yr) for yr in bad], ignore_index=True)
+    for c in ("recent_team", "opponent_team"):
+        r[c] = _norm_abbr(r[c])
+    key = ["player_id", "season", "week", "season_type"]
+    h = h.copy()
+    h.loc[h["season"].isin(bad), ["targets", "receiving_epa"]] = 0.0
+    h = h.merge(r, on=key, how="outer", suffixes=("", "_pbp"), indicator=True)
+    new = h["_merge"] == "right_only"
+    for c in ("targets", "receiving_epa"):
+        h[c] = h[c + "_pbp"].combine_first(h[c])
+    for c in ("recent_team", "opponent_team"):
+        h.loc[new, c] = h.loc[new, c + "_pbp"]
+    who = (h.loc[~new].sort_values("season")
+           .drop_duplicates("player_id", keep="last")
+           .set_index("player_id")[["player_display_name", "position", "headshot_url"]])
+    for c in who.columns:
+        h.loc[new, c] = h.loc[new, "player_id"].map(who[c])
+    stats = [c for c in h.columns if c not in key + list(who.columns) + [
+        "recent_team", "opponent_team", "_merge"] and not c.endswith("_pbp")]
+    h.loc[new, stats] = h.loc[new, stats].fillna(0.0)
+    h = h[~new | h["position"].notna()]          # a lineman or defender: not MINT's
+    h = h.drop(columns=[c for c in h.columns if c.endswith("_pbp")] + ["_merge"])
+    print(f"targets rebuilt from play-by-play for {bad}: {int(new.sum())} catchless games added")
+    return h.sort_values(["season", "week", "player_id"], ignore_index=True)
+
+
 def update_mint_history(first: int = 1999) -> None:
     """Rewrite data/raw/mint_history.parquet: every completed season from nflverse.
 
@@ -310,6 +389,7 @@ def update_mint_history(first: int = 1999) -> None:
     h = pd.concat(frames, ignore_index=True)
     for c in ("recent_team", "opponent_team"):
         h[c] = _norm_abbr(h[c])
+    h = _patch_missing_targets(h)
     for c in num + ["fantasy_points_ppr"]:
         h[c] = pd.to_numeric(h[c], errors="coerce").astype("float32")
     h["season"], h["week"] = h["season"].astype("int16"), h["week"].astype("int8")
