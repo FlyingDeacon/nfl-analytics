@@ -14,7 +14,9 @@ Names are spelled as nflverse spells them ("Mike Vick").
 from __future__ import annotations
 
 import base64
+import csv
 import io
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -59,6 +61,7 @@ def mvp_place(season: int, name: str) -> int:
 
 # ── Icons ────────────────────────────────────────────────────────────────────
 # Drawn with Pillow at 4x and shrunk, so the edges stay smooth at table size.
+_STATIC = Path(__file__).resolve().parent.parent / "static"
 _REF = Path(__file__).resolve().parent.parent / "static" / "cartoons" / "ref_touchdown.png"
 _INK = (42, 33, 25, 255)
 _MEDAL = {1: ((232, 180, 58), (176, 128, 24), "1"),
@@ -129,6 +132,40 @@ def _ref(px: int):
     return im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
 
 
+def _jacket(px: int):
+    """The Hall of Fame gold jacket."""
+    from PIL import Image
+    im = Image.open(_STATIC / "hof_jacket.png").convert("RGBA")
+    return im.resize((max(1, round(im.width * px / im.height)), px), Image.LANCZOS)
+
+
+@lru_cache(maxsize=None)
+def jacket_icon(px: int = 36) -> str:
+    """The jacket on its own, for legends and tables with no other honors."""
+    return _uri(_jacket(px))
+
+
+def _name_key(name: str) -> str:
+    # "Y. A. Tittle" and "Y.A. Tittle" match; Jr. and III stay, so sons don't
+    return re.sub(r"[^a-z]", "", str(name).lower())
+
+
+@lru_cache(maxsize=1)
+def _hall() -> dict:
+    path = _STATIC.parent.parent / "data" / "raw" / "hof_players.csv"
+    if not path.exists():
+        return {}
+    with open(path, newline="") as f:
+        return {_name_key(r["player"]): (int(r["first"]), int(r["last"])) for r in csv.DictReader(f)}
+
+
+def in_hall(name: str, season: int) -> bool:
+    """Is this a Hall of Famer? `season` must fall in his career, so a later
+    namesake isn't given the jacket."""
+    years = _hall().get(_name_key(name))
+    return bool(years) and years[0] <= int(season) <= years[1]
+
+
 def _uri(im) -> str:
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)
@@ -136,14 +173,16 @@ def _uri(im) -> str:
 
 
 @lru_cache(maxsize=None)
-def honors_icon(mvp: int, yards: bool, tds: bool, px: int = 22, cell: int = 40) -> str | None:
+def honors_icon(mvp: int, yards: bool, tds: bool, hof: bool = False,
+                px: int = 22, cell: int = 40) -> str | None:
     """One strip of icons for a table cell, as a data URI (None if no honors).
 
     st.dataframe draws one image per cell, so the honors are composed side by
     side into a single picture.
     """
     from PIL import Image
-    parts = ([_medal(mvp, px)] if mvp else []) + ([_football(px)] if yards else []) \
+    parts = ([_jacket(28)] if hof else []) \
+        + ([_medal(mvp, px)] if mvp else []) + ([_football(px)] if yards else []) \
         + ([_ref(px)] if tds else [])
     if not parts:
         return None
@@ -282,10 +321,12 @@ def _counted(name: str, label: str, px: int):
 
 
 @lru_cache(maxsize=None)
-def career_icon(titles: int, mvps: int, px: int = 34, cell: int = 40) -> str | None:
+def career_icon(titles: int, mvps: int, hof: bool = False,
+                px: int = 34, cell: int = 40) -> str | None:
     """Silver Lombardi with the title count, then the gold MVP trophy with the MVP count."""
     from PIL import Image
-    parts = ([_counted("trophy_lombardi", str(titles), px)] if titles else []) + \
+    parts = ([_jacket(px)] if hof else []) + \
+            ([_counted("trophy_lombardi", str(titles), px)] if titles else []) + \
             ([_counted("trophy_mvp", str(mvps), px)] if mvps else [])
     if not parts:
         return None

@@ -18,7 +18,7 @@ from utils.data_loader import get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
 from utils.mint import load_or_build, history_path, load_extras
-from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon,
+from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon, in_hall, jacket_icon,
                           career_legend_icon, TITLES, MVP, MVP_CLASSIC)
 from utils.art import cartoon
 
@@ -80,7 +80,8 @@ cur_week = int(EXTRAS["cur_week"])
 q = q.merge(LEADERS, on=["season", "player_id"], how="left")
 q[["yds_lead", "td_lead"]] = q[["yds_lead", "td_lead"]].fillna(False).astype(bool)
 q["mvp"] = [mvp_place(y, n) for y, n in zip(q["season"], q["player"])]
-q["honors"] = [honors_icon(m, y, t) for m, y, t in zip(q["mvp"], q["yds_lead"], q["td_lead"])]
+q["honors"] = [honors_icon(m, y, t, in_hall(n, s)) for m, y, t, n, s in
+               zip(q["mvp"], q["yds_lead"], q["td_lead"], q["player"], q["season"])]
 # A blank image, so a row without honors shows nothing rather than "None".
 _BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 q["honors"] = q["honors"].fillna(_BLANK)
@@ -137,7 +138,8 @@ if classic_on:
         team=cl["team"].map(TEAM_ABBR).fillna("—"), games=cl["games"],
         n_pass=cl["db"], epa_db=cl["epa_db"], above_avg=cl["above_avg"], mint=cl["mint"],
         se=np.nan, era="Classic", face=_BLANK, mvp=0,
-        honors=[honors_icon(0, y, t) or _BLANK for y, t in zip(cl["yds_lead"], cl["td_lead"])]))
+        honors=[honors_icon(0, y, t, in_hall(n, s)) or _BLANK for y, t, n, s in
+                zip(cl["yds_lead"], cl["td_lead"], cl["player"], cl["season"])]))
     qc["key"] = [same.get(n, "nflcom:" + sl) for n, sl in zip(cl["player"], cl["slug"])]
     qc["player_id"] = qc["key"]
     # Carry a modern headshot back to the same player's Classic seasons.
@@ -147,8 +149,10 @@ if classic_on:
 else:
     qa = q
 
-HONORS = st.column_config.ImageColumn("Honors", width=92,
-                                      help="AP MVP finish, passing-yards leader, passing-TD leader. "
+HOF_CHIP = (f'<span class="hon-chip"><img src="{jacket_icon()}" alt="">Hall of Fame</span>')
+HONORS = st.column_config.ImageColumn("Honors", width=110,
+                                      help="Hall of Fame (gold jacket), AP MVP finish, "
+                                           "passing-yards leader, passing-TD leader. "
                                            "See the key above the table.")
 
 
@@ -159,7 +163,7 @@ def _legend(current: bool = False) -> None:
         items = items[3:]
     chips = "".join(f'<span class="hon-chip"><img src="{legend_icon(k)}" alt="">{t}</span>'
                     for k, t in items)
-    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{chips}</div>',
+    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{HOF_CHIP}{chips}</div>',
                 unsafe_allow_html=True)
 
 # ── How MINT works: the illustrated explainer ───────────────────────────────
@@ -380,8 +384,8 @@ _CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).pa
 
 # Tight widths (px) and short headers, so a whole table fits across a laptop
 # screen without scrolling sideways. Full names stay in each column's help.
-WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 58,
-          "honors": 64, "mint": 108, "wins": 54, "per_season": 62, "years": 64, "seasons": 50,
+WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 76,
+          "honors": 80, "mint": 108, "wins": 54, "per_season": 62, "years": 64, "seasons": 50,
           "games": 50, "dropbacks": 60, "n_pass": 60, "epa_db": 64, "above_avg": 60,
           "best": 78, "season": 56, "range": 46, "mint_pg": 60, "pace": 56, "pace_rank": 54,
           "n_rush": 56, "n_rec": 56, "rate_rush": 66, "rate_rec": 66}
@@ -439,6 +443,8 @@ def _skill_view(pos: str) -> None:
     s.loc[s["n_rush"] == 0, "rate_rush"] = 0.0
     s.loc[s["n_rec"] == 0, "rate_rec"] = 0.0
     s["face"] = s["player_id"].map(faces).fillna(_BLANK)
+    s["honors"] = [jacket_icon() if in_hall(n, y) else _BLANK
+                   for n, y in zip(s["player"], s["season"])]
     s["above_avg"] = s["n_rec"] * s["rate_rec"].fillna(0) + s["n_rush"] * s["rate_rush"].fillna(0)
     s["wins"] = s["mint"] / PPW
     name = {"RB": "running back", "WR": "wide receiver", "TE": "tight end"}[pos]
@@ -449,6 +455,7 @@ def _skill_view(pos: str) -> None:
     base_cfg = {
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": pos, "team": "Team", "games": "Games",
+        "honors": st.column_config.ImageColumn("Honors", help="Gold jacket: Hall of Fame."),
         "season": st.column_config.NumberColumn("Season", format="%d"),
         "n_rush": st.column_config.NumberColumn("Carries", format="%d"),
         "n_rec": st.column_config.NumberColumn("Targets", format="%d"),
@@ -471,7 +478,9 @@ def _skill_view(pos: str) -> None:
         st.markdown('<div class="mint-note">The ± column is the rough uncertainty in each '
                     'season\'s MINT; seasons within it of each other are close to a tie.</div>',
                     unsafe_allow_html=True)
-        _table(b, ["rank", "face", "player", "season", "team", "games", *usage, "above_avg",
+        st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{HOF_CHIP}</div>',
+                    unsafe_allow_html=True)
+        _table(b, ["rank", "face", "player", "honors", "season", "team", "games", *usage, "above_avg",
                    "mint", "wins", "range"], {
             **base_cfg,
             "mint": _pts("MINT", help_mint, b["mint"].max() if len(b) else 1),
@@ -498,7 +507,7 @@ def _skill_view(pos: str) -> None:
         if len(best):
             r = best.iloc[0]
             k3.metric(label, r["player"], f"{r[col]:+.3f}")
-    _table(c, ["rank", "face", "player", "team", "games", *usage, "above_avg", "mint", "wins",
+    _table(c, ["rank", "face", "player", "honors", "team", "games", *usage, "above_avg", "mint", "wins",
                "mint_pg", "pace", "pace_rank"], {
         **base_cfg,
         "mint": _pts("MINT", help_mint, c["mint"].max() if len(c) else 1),
@@ -542,7 +551,8 @@ elif view == "All-Time Leaders":
     mvp_tbl = {**MVP_CLASSIC, **{y: tuple(p[0]) for y, p in MVP.items()}}
     car["titles"] = [_won(r, TITLES) for r in car.itertuples()]
     car["mvps"] = [_won(r, mvp_tbl) for r in car.itertuples()]
-    car["trophies"] = [career_icon(t, m) or _BLANK for t, m in zip(car["titles"], car["mvps"])]
+    car["trophies"] = [career_icon(t, m, any(in_hall(r.player, y) for y in seasons_of[r.player_id]))
+                       or _BLANK for t, m, r in zip(car["titles"], car["mvps"], car.itertuples())]
     car = car.sort_values("mint", ascending=False).reset_index(drop=True)
     car["rank"] = range(1, len(car) + 1)
 
@@ -561,7 +571,7 @@ elif view == "All-Time Leaders":
     st.markdown(f'<div class="mint-note">{note}</div>', unsafe_allow_html=True)
     _classic_disclaimer()
 
-    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>'
+    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{HOF_CHIP}'
                 f'<span class="hon-chip"><img src="{career_legend_icon("title")}" alt="">'
                 f'Championships</span><span class="hon-chip"><img src="{career_legend_icon("mvp")}" '
                 f'alt="">MVP awards</span></div>', unsafe_allow_html=True)
@@ -570,8 +580,8 @@ elif view == "All-Time Leaders":
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
         "trophies": st.column_config.ImageColumn(
-            "Honors", width=64,
-            help="Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
+            "Honors", width=96,
+            help="Gold jacket: Hall of Fame. Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
                  "games through 1965, Super Bowls since). Gold medal: AP MVP awards (since 1957). "
                  "Only seasons in the selected era count."),
         "teams": st.column_config.TextColumn("Teams", width="medium", help="Every team he played for, in order."),
