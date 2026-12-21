@@ -14,10 +14,10 @@ import numpy as np
 import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
-from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
+from utils.data_loader import get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
-from utils.mint import load_or_build, history_path, mint_input
+from utils.mint import load_or_build, history_path, load_extras
 from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon,
                           career_legend_icon, TITLES, MVP, MVP_CLASSIC)
 from utils.art import cartoon
@@ -42,42 +42,28 @@ st.markdown("""
 
 RAW = get_base_dir() / "data" / "raw"
 W_MTIME = _file_mtime(RAW / "weekly.csv")
-S_MTIME = _file_mtime(RAW / "schedules.csv")
+
+
+DERIVED = get_base_dir() / "data" / "derived"
 
 
 @st.cache_data(show_spinner="Updating MINT for the latest games (about a minute)…")
-def _mint(w_mtime: float, s_mtime: float, h_mtime: float, code_mtime: float):
-    # Reads the saved data/derived/mint.parquet; refits only when weekly.csv or
-    # schedules.csv has changed since it was written.
-    return load_or_build(RAW, get_base_dir() / "data" / "derived",
-                         load_weekly(w_mtime), load_schedules(s_mtime))
-
-
-@st.cache_data(show_spinner=False)
-def _faces(w_mtime: float) -> dict:
-    w = load_weekly(w_mtime)
-    hp = history_path(RAW)
-    if hp.exists():          # 1999-2015 players are only in MINT's history file
-        w = pd.concat([pd.read_parquet(hp, columns=["player_id", "season", "week", "headshot_url"]),
-                       w[["player_id", "season", "week", "headshot_url"]]], ignore_index=True)
-    if "headshot_url" not in w.columns:
-        return {}
-    s = (w.dropna(subset=["headshot_url"]).sort_values(["season", "week"])
-         .groupby("player_id")["headshot_url"].last())
-    # nfl.com's CDN crops to the face and shrinks the 5 MB original to a thumbnail.
-    return s.str.replace("/f_auto,q_auto/", "/f_png,q_auto,c_thumb,g_face,w_96,h_96/",
-                         regex=False).to_dict()
+def _mint(w_mtime: float, h_mtime: float, code_mtime: float):
+    # Reads the saved data/derived/mint.parquet, plus the small extras saved
+    # beside it (passing leaders, headshots, current week). The player logs are
+    # only read if those are out of date, so a normal visit stays light on memory.
+    out, info = load_or_build(RAW, DERIVED)
+    return out, info, *load_extras(DERIVED)
 
 
 import utils.mint as _mint_mod
-allm, info = _mint(W_MTIME, S_MTIME, _file_mtime(history_path(RAW)),
-                   _file_mtime(Path(_mint_mod.__file__)))
+allm, info, LEADERS, faces, EXTRAS = _mint(W_MTIME, _file_mtime(history_path(RAW)),
+                                           _file_mtime(Path(_mint_mod.__file__)))
 if allm.empty:
     st.warning("No player data found. Run load_nfl_data.py first.")
     st.stop()
 
 PPW = info["points_per_win"]
-faces = _faces(W_MTIME)
 q = allm[allm["position"] == "QB"].copy()
 q = q[q["n_pass"].fillna(0) > 0]
 q["face"] = q["player_id"].map(faces)
@@ -88,23 +74,10 @@ q["above_avg"] = (q["n_pass"].fillna(0) * q["rate_pass"].fillna(0)
                   + q["n_rush"].fillna(0) * q["rate_rush"].fillna(0))
 CUR = int(q["season"].max())
 first = int(q["season"].min())
-w_all = load_weekly(W_MTIME)
-cur_week = int(w_all.loc[w_all["season"] == CUR, "week"].max())
+cur_week = int(EXTRAS["cur_week"])
 
 
-@st.cache_data(show_spinner=False)
-def _leaders(w_mtime: float, h_mtime: float) -> pd.DataFrame:
-    """Each season's regular-season leaders in passing yards and passing TDs."""
-    w = mint_input(RAW, load_weekly(w_mtime))
-    w = w[w["season_type"] == "REG"]
-    t = w.groupby(["season", "player_id"])[["passing_yards", "passing_tds"]].sum().reset_index()
-    for c, flag in (("passing_yards", "yds_lead"), ("passing_tds", "td_lead")):
-        t[flag] = t[c] == t.groupby("season")[c].transform("max")   # ties share it
-    return t[t["yds_lead"] | t["td_lead"]][["season", "player_id", "yds_lead", "td_lead"]]
-
-
-q = q.merge(_leaders(W_MTIME, _file_mtime(history_path(RAW))),
-            on=["season", "player_id"], how="left")
+q = q.merge(LEADERS, on=["season", "player_id"], how="left")
 q[["yds_lead", "td_lead"]] = q[["yds_lead", "td_lead"]].fillna(False).astype(bool)
 q["mvp"] = [mvp_place(y, n) for y, n in zip(q["season"], q["player"])]
 q["honors"] = [honors_icon(m, y, t) for m, y, t in zip(q["mvp"], q["yds_lead"], q["td_lead"])]

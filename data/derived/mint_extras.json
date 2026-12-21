@@ -1,0 +1,76 @@
+{
+ "key": "9a08f500390c5d90707dafec173e0fc93aee7ddd",
+ "cur_week": 14,
+ "example": {
+  "name": "Cam Newton",
+  "season": 2015,
+  "box": {
+   "attempts": 495.0,
+   "completions": 296.0,
+   "passing_yards": 3837.0,
+   "passing_tds": 35.0,
+   "interceptions": 10.0,
+   "sacks": 33.0,
+   "sack_yards": -284.0,
+   "sack_fumbles_lost": 1.0,
+   "passing_epa": 79.62515699863434,
+   "carries": 132.0,
+   "rushing_yards": 636.0,
+   "rushing_tds": 10.0,
+   "rushing_first_downs": 56.0,
+   "rushing_fumbles_lost": 3.0,
+   "rushing_epa": 25.4716956615448
+  },
+  "league_pass": 0.05175793113300261,
+  "league_rush": -0.007140330973011327,
+  "face": "https://static.www.nfl.com/image/private/f_png,q_auto,c_thumb,g_face,w_160,h_160/league/zwmgw2gmnn2kch4nquft",
+  "explain": {
+   "pass": {
+    "raw": 0.09904729045531999,
+    "receivers": 0.008338993032897979,
+    "opponents": -0.02442016041910975,
+    "sample": -0.03343261528093702,
+    "final": 0.0495335077881712
+   },
+   "receivers": {
+    "Greg Olsen": 9.631720688040595,
+    "Ted Ginn": 2.0942203064195963,
+    "Jerricho Cotchery": 0.7467949798344695,
+    "Corey Brown": -0.15620421321103617,
+    "Scott Simonson": -0.17139621688297407,
+    "Kevin Norwood": -0.2209619158176589,
+    "Cameron Artis-Payne": -0.7659514554303498,
+    "Brenton Bersin": -1.212176298411058,
+    "Ed Dickson": -2.2208932832852217,
+    "Devin Funchess": -2.528085474970805,
+    "Fozzy Whittaker": -2.8601141377319563,
+    "Mike Tolbert": -3.083121372314917,
+    "Jonathan Stewart": -3.2871141828668353
+   },
+   "team": "CAR",
+   "top_receiver": {
+    "name": "Greg Olsen",
+    "targets": 124.0,
+    "catches": 77.0,
+    "yards": 1104.0,
+    "tds": 7.0,
+    "epa": 38.71208792924881,
+    "epa_weight": 0.4,
+    "signal": 0.29527509542486763,
+    "league_signal": 0.15084637966943495,
+    "rate": 0.21525724176418876,
+    "role": 0.21641851195299508,
+    "avg_target": 0.1375820749251517,
+    "credit": 9.631720688040595
+   },
+   "rush": {
+    "raw": 0.19952890461582867,
+    "blend": -0.011856502614126074,
+    "blockers": -0.00030052921301288333,
+    "opponents": -0.0016629189534468206,
+    "sample": 0.042047937931602664,
+    "final": 0.22775689176684558
+   }
+  }
+ }
+}

@@ -1,8 +1,9 @@
 """MINT, worked out: Cam Newton's 2015 season, step by step.
 
 Linked from the OFFICIAL formula on Historical Player Stats (no sidebar link
-of its own). Every number is read from the saved MINT results and the
-nflverse player logs, so the walkthrough stays right if MINT is refit.
+of its own). Every number comes from the saved MINT results and the example
+file built beside them (utils/mint.build_extras), so the walkthrough stays
+right if MINT is refit, without loading the player logs here.
 """
 import sys
 import json
@@ -14,8 +15,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, PLOTLY_LAYOUT
-from utils.data_loader import get_base_dir, _file_mtime, load_weekly
-from utils.mint import explain
+from utils.data_loader import get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.art import cartoon
 
@@ -26,39 +26,28 @@ render_sidebar_nav(current_page="17_MINT_Example")
 if st.button("← Back to Historical Player Stats", key="mx_back"):
     st.switch_page("pages/16_Historical_Player_Stats.py")
 
-PLAYER, SEASON = "Cam Newton", 2015
 BASE = get_base_dir() / "data"
 MINT = BASE / "derived" / "mint.parquet"
-HIST = BASE / "raw" / "mint_history.parquet"
+EXTRAS = BASE / "derived" / "mint_extras.json"
 
 
 @st.cache_data(show_spinner=False)
-def _load(m_mtime: float, h_mtime: float):
+def _load(m_mtime: float, x_mtime: float):
+    """The saved MINT table and the precomputed example (see utils/mint.build_extras).
+
+    Nothing here touches the 28 seasons of player logs, so the page stays light.
+    """
     m = pd.read_parquet(MINT)
     info = json.loads(MINT.with_suffix(".json").read_text())["info"]
-    h = pd.read_parquet(HIST)
-    w = h[(h["season"] == SEASON) & (h["season_type"] == "REG")]
-    return m, info, w
+    return m, info, json.loads(EXTRAS.read_text())["example"]
 
 
-m, info, w = _load(_file_mtime(MINT), _file_mtime(HIST))
-
-
-@st.cache_data(show_spinner="Working out the adjustments…")
-def _explain(m_mtime: float, h_mtime: float) -> dict:
-    """Re-solve the season's model to split each rate into its adjustments."""
-    return explain(BASE / "raw", load_weekly(), info, PLAYER, SEASON)
-
-
-ex = _explain(_file_mtime(MINT), _file_mtime(HIST))
+m, info, X = _load(_file_mtime(MINT), _file_mtime(EXTRAS))
+PLAYER, SEASON = X["name"], X["season"]
+ex, box, face = X["explain"], X["box"], X["face"]
 row = m[(m["player"] == PLAYER) & (m["season"] == SEASON)].iloc[0]
-me = w[w["player_display_name"] == PLAYER]
-box = me.sum(numeric_only=True)
-qbs = w[w["position"] == "QB"]
 season_qbs = m[(m["season"] == SEASON) & (m["position"] == "QB")].sort_values("mint", ascending=False)
 rank = int((season_qbs["mint"] > row["mint"]).sum()) + 1
-face = me["headshot_url"].dropna().iloc[-1] if "headshot_url" in me and me["headshot_url"].notna().any() else ""
-face = face.replace("/f_auto,q_auto/", "/f_png,q_auto,c_thumb,g_face,w_160,h_160/")
 
 PPW = info["points_per_win"]
 P, R = info["pass"], info["rush"]
@@ -69,9 +58,9 @@ v_pass, v_rush = n_pass * (rp - rep_p), n_rush * (rr - rep_r)
 total = float(row["mint"])
 # Raw rates, before any adjustment, for the "first look" step.
 raw_p = box["passing_epa"] / n_pass
-lg_p = qbs["passing_epa"].sum() / (qbs["attempts"] + qbs["sacks"]).sum()
+lg_p = X["league_pass"]
 raw_r = box["rushing_epa"] / n_rush
-lg_r = qbs["rushing_epa"].sum() / qbs["carries"].sum()
+lg_r = X["league_rush"]
 alpha_r = R["epa_weight"]
 
 

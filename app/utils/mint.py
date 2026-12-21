@@ -321,17 +321,24 @@ def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
     if table.exists() and meta.exists():
         m = json.loads(meta.read_text())
         if m.get("key") == key:
-            return pd.read_parquet(table), m["info"]
-    if weekly is None:
-        weekly = pd.read_csv(raw / "weekly.csv", low_memory=False)
-        weekly.columns = [c.lower().strip() for c in weekly.columns]
+            out, info = pd.read_parquet(table), m["info"]
+            _ensure_extras(raw, der, srcs, info, weekly)
+            return out, info
+    weekly = _read_weekly(raw) if weekly is None else weekly
     if schedules is None:
         schedules = pd.read_csv(raw / "schedules.csv", low_memory=False)
     out, info = build_mint(mint_input(raw, weekly), schedules)
     der.mkdir(parents=True, exist_ok=True)
     out.to_parquet(table, index=False)
     meta.write_text(json.dumps({"key": key, "info": info}, indent=1, default=float))
+    _ensure_extras(raw, der, srcs, info, weekly)
     return out, info
+
+
+def _read_weekly(raw: Path) -> pd.DataFrame:
+    w = pd.read_csv(raw / "weekly.csv", low_memory=False)
+    w.columns = [c.lower().strip() for c in w.columns]
+    return w
 
 
 # ── Explaining one season ────────────────────────────────────────────────────
@@ -427,3 +434,76 @@ def explain(raw_dir, weekly: pd.DataFrame, info: dict, name: str, season: int) -
     out["rush"] = dict(raw=raw, blend=blend, blockers=blockers, opponents=opp,
                        sample=final - (raw + blend + blockers + opp), final=final)
     return out
+
+
+# ── Saved extras for the MINT pages ──────────────────────────────────────────
+# Small files written beside mint.parquet so the pages never load 28 seasons of
+# player logs (about 120 MB) just to find a few leaders or explain one season.
+# Streamlit Cloud gives the whole app about 1 GB; the pages used to spend a
+# third of it on this.
+EXAMPLE = ("Cam Newton", 2015)
+BOX = ["attempts", "completions", "passing_yards", "passing_tds", "interceptions", "sacks",
+       "sack_yards", "sack_fumbles_lost", "passing_epa", "carries", "rushing_yards",
+       "rushing_tds", "rushing_first_downs", "rushing_fumbles_lost", "rushing_epa"]
+
+
+def _extras_key(srcs) -> str:
+    import inspect
+    code = _model_source() + inspect.getsource(explain) + inspect.getsource(build_extras)
+    return _fingerprint(*srcs, extra=code + repr((EXAMPLE, BOX)))
+
+
+def _ensure_extras(raw: Path, der: Path, srcs, info: dict, weekly=None) -> None:
+    import json
+    meta = der / "mint_extras.json"
+    key = _extras_key(srcs)
+    if meta.exists() and json.loads(meta.read_text()).get("key") == key \
+            and (der / "mint_leaders.parquet").exists() and (der / "mint_faces.parquet").exists():
+        return
+    build_extras(raw, der, _read_weekly(raw) if weekly is None else weekly, info, key)
+
+
+def build_extras(raw_dir, derived_dir, weekly: pd.DataFrame, info: dict, key: str = "") -> None:
+    """Passing leaders, headshots, the current week and the worked example."""
+    import json
+    der = Path(derived_dir)
+    mi = mint_input(raw_dir, weekly)
+    reg = mi[mi["season_type"] == "REG"]
+    # Each season's leaders in passing yards and TDs (ties share it).
+    t = reg.groupby(["season", "player_id"])[["passing_yards", "passing_tds"]].sum().reset_index()
+    for c, flag in (("passing_yards", "yds_lead"), ("passing_tds", "td_lead")):
+        t[flag] = t[c] == t.groupby("season")[c].transform("max")
+    t[t["yds_lead"] | t["td_lead"]][["season", "player_id", "yds_lead", "td_lead"]] \
+        .to_parquet(der / "mint_leaders.parquet", index=False)
+    # Latest headshot per player, as nfl.com's face-cropped thumbnail.
+    f = (mi.dropna(subset=["headshot_url"]).sort_values(["season", "week"])
+         .groupby("player_id")["headshot_url"].last())
+    f = f.str.replace("/f_auto,q_auto/", "/f_png,q_auto,c_thumb,g_face,w_96,h_96/", regex=False)
+    f.rename("face").reset_index().to_parquet(der / "mint_faces.parquet", index=False)
+    cur = int(weekly["season"].max())
+    cur_week = int(weekly.loc[weekly["season"] == cur, "week"].max())
+    # The worked example: one QB season's stat line, league averages, adjustments.
+    name, season = EXAMPLE
+    s = reg[reg["season"] == season]
+    me, qbs = s[s["player_display_name"] == name], s[s["position"] == "QB"]
+    face = me["headshot_url"].dropna()
+    ex = explain(raw_dir, weekly, info, name, season)
+    example = dict(
+        name=name, season=season, box={c: float(me[c].sum()) for c in BOX},
+        league_pass=float(qbs["passing_epa"].sum() / (qbs["attempts"] + qbs["sacks"]).sum()),
+        league_rush=float(qbs["rushing_epa"].sum() / qbs["carries"].sum()),
+        face=(face.iloc[-1].replace("/f_auto,q_auto/", "/f_png,q_auto,c_thumb,g_face,w_160,h_160/")
+              if len(face) else ""),
+        explain=ex)
+    (der / "mint_extras.json").write_text(json.dumps(
+        {"key": key, "cur_week": cur_week, "example": example}, indent=1, default=float))
+
+
+def load_extras(derived_dir) -> tuple[pd.DataFrame, dict, dict]:
+    """(leaders, {player_id: face url}, {"cur_week", "example"}) from the saved files."""
+    import json
+    der = Path(derived_dir)
+    faces = pd.read_parquet(der / "mint_faces.parquet")
+    return (pd.read_parquet(der / "mint_leaders.parquet"),
+            dict(zip(faces["player_id"], faces["face"])),
+            json.loads((der / "mint_extras.json").read_text()))
