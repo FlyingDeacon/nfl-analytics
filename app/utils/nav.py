@@ -8,7 +8,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from utils.art import PAGE_ICONS, icon, icon_uri
-from utils.gate import is_unlocked
 
 # Streamlit Community Cloud runs its containers in UTC, so an unqualified
 # fromtimestamp() renders a 10:17 AM ET edit as "2:17 PM" once deployed. Pinning
@@ -173,8 +172,6 @@ def render_sidebar_nav(current_page: str = ""):
     css = []
     for slug in sidebar_slugs:
         name = PAGE_ICONS[slug]
-        if slug == "Record_Predictions" and not is_unlocked():
-            name = "lock"
         css.append(f'[data-testid="stSidebar"] {_link(slug)} [data-testid="stIconMaterial"] '
                    f'{{ background-image: {icon_uri(name)}; }}')
 
@@ -204,12 +201,8 @@ def render_sidebar_nav(current_page: str = ""):
     st.sidebar.markdown('<div class="sidebar-section-label">League</div>',
                         unsafe_allow_html=True)
     st.sidebar.page_link("pages/1_Team_Ratings.py",    label="Team Ratings",     icon=":material/leaderboard:")
-    # Season Projections is passcode-gated. The link stays visible either way —
-    # the gate is what protects the page, and hiding the link only succeeds in
-    # locking out the one person who knows the code. A lock icon signals that
-    # following it leads to a prompt rather than the page.
     st.sidebar.page_link("pages/9_Record_Predictions.py", label="Season Projections",
-                         icon=":material/insights:" if is_unlocked() else ":material/lock:")
+                         icon=":material/insights:")
     st.sidebar.page_link("pages/2_Player_Stats.py",    label="Player Stats",     icon=":material/sprint:")
     st.sidebar.page_link("pages/3_Schedule.py",        label="Schedule",         icon=":material/calendar_month:")
     st.sidebar.page_link("pages/4_Historical.py",      label="Historical Trends",icon=":material/show_chart:")

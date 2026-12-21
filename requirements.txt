@@ -4,7 +4,7 @@
 # locally is therefore not proof the deploy will boot, and editing this file is
 # the way to force Cloud to rebuild the environment rather than reuse a warm
 # container holding a stale copy of an already-imported utils module.
-# Last forced rebuild: 2026-12-21, for MINT 2003-2008 receiving targets rebuilt from play-by-play.
+# Last forced rebuild: 2026-12-21, for utils/nav.py: Season Projections no longer passcode-gated.
 # Heavy/build-fragile extras used by offline scripts (nfl_data_py,
 # scikit-learn, psycopg2, etc.) are intentionally excluded so the cloud build
 # stays reproducible on modern Python — install them locally when running

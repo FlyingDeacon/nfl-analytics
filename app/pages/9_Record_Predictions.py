@@ -12,19 +12,13 @@ from utils.data_loader import load_teams, load_schedules, get_logo, get_base_dir
 from utils.helmets import helmet_img
 from utils.projection import season_projection
 from utils.nav import render_sidebar_nav
-from utils.gate import require_passcode
 from utils.bracket import render_bracket, flip_css, seed_conferences, postseason_results
 from utils.record_model import HOME_ADV, GAME_SD
 
 st.set_page_config(page_title="Season Projections · NFL", page_icon="🔮", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 
-# The site links come first, so a locked screen still has a way out; they
-# hold nothing private. Then gate before any of the page: this page and
-# Weekly Matchups feed the CHOPPED planner (now hidden), an edge only worth
-# having if the rest of the pool cannot read it.
 render_sidebar_nav(current_page="9_Record_Predictions")
-require_passcode("2026 Season Projections")
 
 # ── Toolbar: back, the companion page and the bracket flip, on one row ──────
 # (The CHOPPED Survivor planner is hidden: no link to it from here.)
