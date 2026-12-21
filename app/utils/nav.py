@@ -147,6 +147,8 @@ NAV = [
         ("pages/6_Player_Search.py", "Player_Search", "Player Card", "badge"),
         ("pages/11_Player_Comparison.py", "Player_Comparison", "Player Comparison", "compare_arrows"),
         ("pages/16_Historical_Player_Stats.py", "Historical_Player_Stats", "Player History", "history")]),
+    ("Mini Games", [
+        ("pages/18_QB_Rankings.py", "QB_Rankings", "QB Showdown", "sports_esports")]),
     ("Fantasy", [
         ("pages/5_Fantasy.py", "Fantasy", "Fantasy Leaders", "emoji_events"),
         ("pages/7_Fantasy_Predictions.py", "Fantasy_Predictions", "Fantasy Predictions", "online_prediction"),

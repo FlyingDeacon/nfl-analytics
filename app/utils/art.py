@@ -147,6 +147,7 @@ PAGE_ICONS = {
     "Player_Search": "card", "Weekly_Matchups": "scoreboard", "Chopped_Survivor": "axe",
     "Team_Profile": "helmet", "Fantasy_Predictions": "projections",
     "Current_Standings": "trophy", "Historical_Player_Stats": "trends", "MINT_Example": "report",
+    "QB_Rankings": "versus",
 }
 
 

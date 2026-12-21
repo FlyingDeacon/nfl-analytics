@@ -61,6 +61,9 @@ PLAYER_CARDS = [
     ("Player_Comparison", "Player Comparison", "Head-to-head: model, ESPN consensus and last season.", "H2H", "versus", RED),
     ("Historical_Player_Stats", "Player History", "Best seasons and careers, graded by MINT.", "MINT", "trends", MAROON),
 ]
+GAME_CARDS = [
+    ("QB_Rankings", "QB Showdown", "Pick between two QBs until all 32 are ranked, then face MINT.", "Play", "versus", RED),
+]
 FANTASY_CARDS = [
     ("Fantasy", "Fantasy Leaders", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),
     ("Fantasy_Predictions", "Fantasy Predictions", "Projected points and the draft big board.", "Board", "projections", MUSTARD),
@@ -71,7 +74,7 @@ FANTASY_CARDS = [
 
 # (heading, cards); card numbers run on from one set to the next.
 CARD_SETS = [("Season", SEASON_CARDS), ("Teams", TEAM_CARDS),
-             ("Players", PLAYER_CARDS), ("Fantasy", FANTASY_CARDS)]
+             ("Players", PLAYER_CARDS), ("Mini Games", GAME_CARDS), ("Fantasy", FANTASY_CARDS)]
 sets_html, _no = "", 1
 for _name, _cards in CARD_SETS:
     _grid = "".join(_card(*c, no=_no + i) for i, c in enumerate(_cards))
