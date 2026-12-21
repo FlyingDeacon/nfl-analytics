@@ -138,13 +138,68 @@ table = build_standings(played, divisions)
 # ══════════════════════════════════════════════════════════════════════════════
 # CLINCHED AND ELIMINATED (the NFL's x / y / z / e)
 # ══════════════════════════════════════════════════════════════════════════════
-def clinch_marks(table: pd.DataFrame, left: pd.DataFrame) -> dict:
+def _worst_case_tiebreak(a: str, b: str, played: pd.DataFrame, left: pd.DataFrame,
+                         div_of: dict, conf_of: dict) -> bool:
+    """Does `a` win a two-team tie with `b` when `a` loses every game left and
+    `b` wins every game left (the only way the two can finish level when a's
+    worst record equals b's best)? Uses the NFL's tiebreakers that depend only
+    on the two teams' own games:
+      same division: head-to-head, division record, common games, conference record
+      wild card:     head-to-head, conference record, common games (4 or more)
+    Anything past that (strength of victory or schedule) counts as a loss for
+    `a`, so a mark is never given early."""
+    def log(team: str, win_left: bool) -> list:
+        out = []
+        for _, g in played.iterrows():
+            if team in (g["home_team"], g["away_team"]):
+                home = g["home_team"] == team
+                pf, pa = (g["home_score"], g["away_score"]) if home else (g["away_score"], g["home_score"])
+                out.append((g["away_team"] if home else g["home_team"],
+                            1.0 if pf > pa else 0.0 if pf < pa else 0.5))
+        for _, g in left.iterrows():
+            if team in (g["home_team"], g["away_team"]):
+                opp = g["away_team"] if g["home_team"] == team else g["home_team"]
+                out.append((opp, 1.0 if win_left else 0.0))
+        return out
+
+    la, lb = log(a, False), log(b, True)
+
+    def pct(games, keep):
+        r = [x for o, x in games if keep(o)]
+        return (sum(r) / len(r) if r else None), len(r)
+
+    common = {o for o, _ in la} & {o for o, _ in lb} - {a, b}
+    same_div = div_of.get(a) == div_of.get(b)
+    steps = [lambda o: o == b]                                         # head-to-head
+    if same_div:
+        steps += [lambda o: div_of.get(o) == div_of.get(a), lambda o: o in common,
+                  lambda o: conf_of.get(o) == conf_of.get(a)]
+    else:
+        steps += [lambda o: conf_of.get(o) == conf_of.get(a), lambda o: o in common]
+    for i, keep in enumerate(steps):
+        if i == 0:      # head-to-head, as a's results against b and b's against a
+            pa, n = pct(la, lambda o: o == b)
+            pb, _ = pct(lb, lambda o: o == a)
+        else:
+            pa, n = pct(la, keep)
+            pb, nb = pct(lb, keep)
+            if keep is steps[-1] and not same_div and min(n, nb) < 4:
+                return False   # wild-card common games need at least four
+        if pa is None or pb is None or pa == pb:
+            continue
+        return pa > pb
+    return False
+
+
+def clinch_marks(table: pd.DataFrame, played: pd.DataFrame, left: pd.DataFrame) -> dict:
     """{team: "z" | "y" | "x" | "e"} for teams whose fate is already settled.
 
-    Pure arithmetic on the games left, with no tiebreakers: a team is marked
-    only when no mix of remaining results (ties included) can change it, so a
-    mark can come a week after the NFL's (which also counts tiebreakers) but
-    is never wrong. Records are in half-wins: a win is 2, a tie 1.
+    Worked out from the games left: a team is marked only when no mix of
+    remaining results (ties included) can change it. Records are in half-wins
+    (a win is 2, a tie 1). When exactly one rival can finish level, the NFL's
+    two-team tiebreakers settle it (see _worst_case_tiebreak); ties among three
+    or more, and tiebreakers past common games, never award a mark, so a mark
+    can come a week after the NFL's but is never wrong.
       z  clinched the first-round bye (the 1 seed: also home field throughout)
       y  clinched the division
       x  clinched a playoff spot
@@ -155,37 +210,49 @@ def clinch_marks(table: pd.DataFrame, left: pd.DataFrame) -> dict:
     lo = 2 * t["w"] + t["t"]                      # if it loses every game left
     hi = lo + 2 * t.index.map(lambda x: int(rem.get(x, 0)))   # if it wins them all
     div, conf = t["division"], t["conference"]
+    div_of, conf_of = div.to_dict(), conf.to_dict()
 
-    def wildcard_threats(team: str, rivals) -> int:
+    def wins_tie(a: str, b: str) -> bool:
+        return _worst_case_tiebreak(a, b, played, left, div_of, conf_of)
+
+    def surely_ahead(team: str, rivals) -> bool:
+        """`team` finishes above every one of `rivals` whatever happens."""
+        level = [r for r in rivals if hi[r] == lo[team]]
+        if (hi[rivals] > lo[team]).any() or len(level) > 1:
+            return False
+        return not level or wins_tie(team, level[0])
+
+    def wildcard_threats(rivals) -> int:
         # Most of `rivals` that could finish as non-division-winners: in each
         # division at most all but one (its winner) can be wild-card contenders.
-        n = 0
-        for _, grp in rivals.groupby(div[rivals.index]):
-            n += max(0, len(grp) - 1)
-        return n
+        return sum(max(0, len(g) - 1) for _, g in rivals.groupby(div[rivals.index]))
 
     marks = {}
     for team in t.index:
         mates = t.index[(conf == conf[team]) & (t.index != team)]
         div_rivals = t.index[(div == div[team]) & (t.index != team)]
-        # Teams that could still finish level with or ahead of it...
+        # Teams that could still finish level with or ahead of it. One that can
+        # only draw level, and loses that tie, is no threat.
         could_pass = hi[mates][hi[mates] >= lo[team]]
-        # ...and teams already sure to finish ahead of it.
+        level = could_pass.index[could_pass == lo[team]]
+        if len(level) == 1 and wins_tie(team, level[0]):
+            could_pass = could_pass.drop(level)
+        # Teams already sure to finish ahead of it.
         sure_ahead = lo[mates][lo[mates] > hi[team]]
-        if (hi[mates] < lo[team]).all():
+        if surely_ahead(team, mates):
             marks[team] = "z"
-        elif (hi[div_rivals] < lo[team]).all():
+        elif surely_ahead(team, div_rivals):
             marks[team] = "y"
-        elif wildcard_threats(team, could_pass) <= 2:
+        elif wildcard_threats(could_pass) <= 2:
             marks[team] = "x"
-        elif (lo[div_rivals] > hi[team]).any() and wildcard_threats(team, sure_ahead) >= 3:
+        elif (lo[div_rivals] > hi[team]).any() and wildcard_threats(sure_ahead) >= 3:
             marks[team] = "e"
     return marks
 
 
 left = schedules[(schedules["season"] == season) & (schedules["game_type"] == "REG")
                  & (schedules["home_score"].isna() | schedules["away_score"].isna())]
-MARKS = clinch_marks(table, left)
+MARKS = clinch_marks(table, played, left)
 MARK_HELP = {"z": "Clinched the first-round bye and home field throughout",
              "y": "Clinched the division", "x": "Clinched a playoff spot",
              "e": "Eliminated from playoff contention"}
@@ -268,8 +335,9 @@ with st.container(key="cs_front"):
         },
     )
     st.caption(
-        f"{MARK_KEY}. Marks are set by the games left, without tiebreakers, so one can "
-        f"appear a week after the NFL's.")
+        f"{MARK_KEY}. Marks are set by the games left and the NFL's two-team tiebreakers "
+        f"(head-to-head, division, common-game and conference records), so one can appear a "
+        f"week after the NFL's.")
     st.caption(
         f"Sorted by win percentage, then point differential · {len(played)} games through "
         f"Week {last_week} · seeds break ties on division record, conference record and "
