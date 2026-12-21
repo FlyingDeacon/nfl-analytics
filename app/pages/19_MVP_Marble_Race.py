@@ -12,6 +12,7 @@ import streamlit as st
 from utils.styles import NFL_CSS
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
 from utils.helmets import helmet_img
+from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
 
 st.set_page_config(page_title="MVP Marble Race · NFL", page_icon="🔮", layout="wide")
@@ -25,6 +26,12 @@ ANTE = 0.10         # of every player's bag, each time his team plays
 # loss still pays and a passenger on a good team does not get rich.
 PRIZES = {"production": 0.45, "impact": 0.45, "winning": 0.10}
 EPA = ["passing_epa", "rushing_epa", "receiving_epa"]
+# Production score: what each stat is worth. Passing yards count half because
+# the receiver shares the credit for them.
+SCORE = {"passing_yards": 0.5, "rushing_yards": 1, "receiving_yards": 1,
+         "passing_tds": 20, "rushing_tds": 20, "receiving_tds": 20,
+         "interceptions": -45, "sack_fumbles_lost": -45,
+         "rushing_fumbles_lost": -45, "receiving_fumbles_lost": -45}
 SKILL = ["QB", "RB", "FB", "WR", "TE"]
 BASE = get_base_dir()
 
@@ -33,12 +40,12 @@ BASE = get_base_dir()
 def _race(weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
     """One row per player per team game: ante paid, each prize won and the total.
 
-    Both teams ante, including players who sat out. Production is shared by PPR
-    points, impact by expected points added (EPA), and the winning prize goes to
-    the winners by PPR points (to everyone in a tie)."""
+    Both teams ante, including players who sat out. Production is shared by
+    production score, impact by expected points added (EPA), and the winning
+    prize goes to the winners by production score (to everyone in a tie)."""
     w = load_weekly()
     w = w[(w["season"] == SEASON) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
-    w = w.assign(epa=w[EPA].fillna(0).sum(axis=1), pts=w["fantasy_points_ppr"].fillna(0))
+    w = w.assign(epa=w[EPA].fillna(0).sum(axis=1), pts=w[list(SCORE)].fillna(0).mul(pd.Series(SCORE)).sum(axis=1))
     box = {k: g for k, g in w.groupby(["week", "recent_team"])}
     d = load_schedules()
     d = d[(d["season"] == SEASON) & (d["game_type"] == "REG") & d["home_score"].notna()]
@@ -74,20 +81,23 @@ def _race(weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
             log.append((pid, name, pos, team, face, int(g.week),
                         g.away_team if team == g.home_team else g.home_team,
                         f"{'W' if m > 0 else 'L' if m < 0 else 'T'} {int(score[0])}-{int(score[1])}",
-                        r.pts if r else None, r.epa if r else None, -paid, *got, bag[pid]))
+                        r.pts if r else None, r.epa if r else None, pot, bag[pid] - sum(got) + paid,
+                        -paid, *got, bag[pid]))
     return pd.DataFrame(log, columns=["player_id", "player", "position", "team", "face", "week",
-                                      "opp", "result", "ppr", "epa", "ante", *PRIZES, "marbles"])
+                                      "opp", "result", "score", "epa", "pot", "start",
+                                      "ante", *PRIZES, "marbles"])
 
 
-def _standings(log: pd.DataFrame, week: int) -> pd.DataFrame:
-    """Latest row per player through `week`, biggest bag first."""
-    log = log[log["week"] <= week]
-    s = log.groupby("player_id", as_index=False).last()
-    s = s.drop(columns=list(PRIZES)).merge(
-        log.groupby("player_id", as_index=False)[list(PRIZES)].sum(), on="player_id")
-    s = s.sort_values("marbles", ascending=False).reset_index(drop=True)
-    s["rank"] = s.index + 1
-    return s
+def _by_week(log: pd.DataFrame) -> pd.DataFrame:
+    """Marbles after every week, one row per player; a bye carries the bag over."""
+    return log.pivot_table(index="player_id", columns="week", values="marbles",
+                           aggfunc="last").ffill(axis=1)
+
+
+def _face(url, cls: str, title: str = "") -> str:
+    if not (isinstance(url, str) and url):
+        return f'<span class="{cls}"></span>'
+    return f'<img class="{cls}" src="{html.escape(url)}" alt="{html.escape(title)}" title="{html.escape(title)}">'
 
 
 @st.cache_data(show_spinner=False)
@@ -98,29 +108,57 @@ def _mint_ranks(mtime: float) -> dict:
 
 
 st.markdown("""<style>
-.mr-row { display: grid; grid-template-columns: 34px 52px 44px minmax(0, 1fr) 86px;
-  align-items: center; gap: 10px; border: 2px solid var(--ink); border-radius: 8px;
-  background: var(--stock-light); padding: 6px 12px; margin-bottom: 6px;
-  box-shadow: 3px 3px 0 var(--ink); }
-.mr-rank { font-family: var(--font-display); font-size: 1.25rem; text-align: center; }
-.mr-face { width: 52px; height: 52px; object-fit: cover; border-radius: 50%; }
-.mr-name { font-family: var(--font-display); text-transform: uppercase; line-height: 1.2; }
-.mr-sub { font-size: 0.75rem; opacity: 0.75; }
-.mr-track { height: 12px; margin-top: 4px; }
-.mr-bar { height: 100%; display: flex; min-width: 12px; }
-.mr-bar i, .mr-key i { display: block; height: 12px;
-  background: radial-gradient(circle at 5px 4px, #fffa 0 1.5px, transparent 2.5px) 0 0 / 12px 12px,
-              radial-gradient(circle at 6px 6px, var(--c) 0 5px, transparent 6px) 0 0 / 12px 12px; }
-.mr-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; margin-bottom: 8px; }
-.mr-key span { display: flex; align-items: center; gap: 6px; }
-.mr-key i { width: 12px; }
-.mr-total { font-family: var(--font-display); font-size: 1.35rem; text-align: right;
+.lb-wrap { border: 3px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink);
+  overflow-x: auto; background: var(--stock-light); margin: 0 6px 1.4rem 0; }
+.lb-wrap table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 0 !important;
+  table-layout: fixed; min-width: 940px; display: table !important; overflow: visible !important;
+  border: 0 !important; box-shadow: none !important; }
+.lb-wrap th, .lb-wrap td { border: 0 !important; border-bottom: 1px solid #2b211c33 !important;
+  border-right: 1px solid #2b211c1f !important; padding: 3px 0 !important; text-align: center;
+  height: 42px; font-size: 0.85rem; background: var(--stock-light); color: var(--ink); }
+.lb-wrap thead th { background: #2e6b3a; color: #fff !important; height: 34px;
+  font-family: var(--font-display); font-weight: 400; }
+.lb-wrap tr:last-child td { border-bottom: 0 !important; }
+.lb-wrap td { height: 58px; }
+.lb-wrap .place { position: sticky; left: 0; z-index: 2; width: 44px;
+  font-family: var(--font-display); font-size: 1.1rem; border-right: 3px solid var(--ink) !important; }
+.lb-wrap .now { position: sticky; right: 0; z-index: 2; width: 158px; text-align: left;
+  padding: 3px 8px !important; border-left: 3px solid var(--ink) !important; }
+.lb-wrap tbody tr:first-child td { background: var(--mustard-soft); }
+.lb-c { transition: opacity 0.15s; cursor: default; }
+.lb-c span { display: block; font-size: 0.72rem; font-weight: 600; line-height: 1.1;
+  white-space: nowrap; }
+.lb-c span b { font-size: 0.6rem; margin-left: 1px; }
+.lb-now { display: flex; align-items: center; gap: 6px; }
+.lb-now > b { font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
   line-height: 1.1; }
-.mr-total small { display: block; font-size: 0.75rem; }
+.lb-face { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto 2px; }
+.lb-key { font-size: 0.85rem; margin-bottom: 8px; }
+.bg-chart { display: flex; align-items: flex-end; gap: 6px; border: 3px solid var(--ink);
+  border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); background: var(--stock-light);
+  padding: 12px 12px 6px; margin: 0 6px 1.2rem 0; overflow-x: auto; }
+.bg-w { flex: 1 0 30px; text-align: center; }
+.bg-w span, .bg-w small { display: block; font-size: 0.75rem; font-weight: 600; }
+.bg-w i { display: block; border-radius: 4px 4px 0 0; background: var(--mustard); }
+.bg-w i.gain { background: var(--kelly); } .bg-w i.loss { background: var(--red); }
+.bg-w i.idle { background: var(--border); }
+.bg-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+  margin: 0 6px 0.6rem 0; }
+.bg-step { border: 2px solid var(--ink); border-radius: 8px; background: var(--stock-light);
+  box-shadow: 3px 3px 0 var(--ink); padding: 8px 10px; }
+.bg-step.end { background: var(--mustard-soft); }
+.bg-step small { display: block; font-weight: 600; }
+.bg-step b { display: block; font-family: var(--font-display); font-weight: 400;
+  font-size: 1.5rem; line-height: 1.25; }
+.bg-step.gain b { color: var(--kelly); } .bg-step.loss b { color: var(--red); }
+.bg-step span { display: block; font-size: 0.78rem; line-height: 1.25; }
+@media (max-width: 900px) { .bg-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.up { color: var(--kelly); } .down { color: var(--red); }
 @media (max-width: 640px) {
-  .mr-row { grid-template-columns: 26px 44px minmax(0, 1fr) 60px; gap: 6px; padding: 6px 8px; }
-  .mr-row .helmet { display: none; }
-  .mr-face { width: 44px; height: 44px; }
+  .lb-wrap table { min-width: 880px; }
+  .lb-wrap .place { width: 32px; }
+  .lb-wrap .now { width: 86px; padding: 3px 5px !important; }
+  .lb-now .helmet { display: none; } .lb-now > b { font-size: 0.72rem; }
 }
 </style>""", unsafe_allow_html=True)
 
@@ -141,66 +179,155 @@ if log.empty:
     st.info(f"The race starts after the first {SEASON} games.")
     st.stop()
 
+bags = _by_week(log)
+info = log.groupby("player_id").last()
+# MINT's headshots are cropped to the face, which reads better this small
+crops = load_extras(BASE / "data" / "derived")[1]
+info["face"] = [crops.get(pid) or url for pid, url in info["face"].items()]
+weeks = list(bags.columns)
+WEEKS = range(1, 19)                    # the full regular season; the rest stay blank
+POSITIONS = ["QB", "RB", "WR", "TE"]
+PLACES = 10
+
 with st.expander("House rules"):
+    lead = bags[weeks[-1]].idxmax()
+    ex = log[(log["player_id"] == lead) & log["score"].notna()].iloc[-1]
     st.markdown(f"""
-- Every quarterback, running back, receiver and tight end starts with **{START:.0f} marbles**.
-- Each time his team plays, he antes **{ANTE:.0%}** of his bag into that game's pot, even if
-  he sits out. Both teams' marbles go in, so beating loaded opponents pays more.
-- **Production ({PRIZES["production"]:.0%} of the pot)** is shared by PPR points, win or lose.
-- **Impact ({PRIZES["impact"]:.0%})** is shared by expected points added (EPA): how much his plays
-  helped his team score. A game below zero earns none of it.
-- **Winning ({PRIZES["winning"]:.0%})** goes only to the winning team, shared by PPR points.
+**The goal:** finish the season with the most marbles. Everyone starts with **{START:.0f}**.
+
+**Every game has a pot.** Each player on both teams puts in **{ANTE:.0%}** of their marbles.
+Players who sit out still pay, so missing games hurts.
+
+**The pot is paid out as three prizes:**
+
+| Prize | Share of pot | Who can win it | Split by |
+|---|---|---|---|
+| Production | {PRIZES["production"]:.0%} | Both teams | Yards, touchdowns and turnovers |
+| Impact | {PRIZES["impact"]:.0%} | Both teams | How much your plays helped your team score (EPA) |
+| Winning | {PRIZES["winning"]:.0%} | The winning team | Yards, touchdowns and turnovers |
+
+The better your game, the bigger your slice. A bad game wins nothing, but it never costs
+more than what you put in.
+
+**Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
+minus 45 per turnover.
+
+**Example:** in week {ex["week"]}, {ex["player"]} put in {-ex["ante"]:.0f} marbles and won back
+{ex["production"]:.0f} for production, {ex["impact"]:.0f} for impact and {ex["winning"]:.0f} for
+winning, finishing with **{ex["marbles"]:.0f}**.
 """)
 
-c1, c2 = st.columns(2)
-weeks = sorted(log["week"].unique())
-week = c1.select_slider("Through week", options=weeks, value=weeks[-1]) if len(weeks) > 1 else weeks[0]
-group = c2.radio("Who's racing", ["Everyone", "QB", "RB", "WR", "TE"], horizontal=True)
+st.subheader("Leaderboard")
+group = st.radio("Who's racing", ["Everyone", *POSITIONS], horizontal=True)
+pool = bags if group == "Everyone" else bags[bags.index.map(info["position"]) == group]
+# week -> the ten biggest bags, in order
+board = {w: list(pool[w].nlargest(PLACES).index) for w in weeks}
+last = weeks[-1]
+st.markdown('<div class="lb-key">Each face is who held that place after the week, with their '
+            'marbles below. <span><b class="up">▲</b> up or <b class="down">▼</b> down from the '
+            'week before.</span> <span>Hover or tap a face to follow that player.</span></div>',
+            unsafe_allow_html=True)
 
-table = _standings(log, week)
-before = _standings(log, week - 1)
-was = dict(zip(before["player_id"], before["rank"]))
-mint = _mint_ranks(_file_mtime(BASE / "data" / "derived" / "mint.parquet"))
-shown = table if group == "Everyone" else table[table["position"] == group]
-shown = shown.head(15)
-
-COLORS = {"production": "#b83a30", "impact": "#c98a14", "winning": "#2e6b3a"}
-st.markdown('<div class="mr-key"><b>Winnings from</b>' + "".join(
-    f'<span><i style="--c:{c}"></i>{k.capitalize()}</span>' for k, c in COLORS.items())
-    + "</div>", unsafe_allow_html=True)
-
-top = shown["marbles"].max()
+seen = {}                               # player -> class used by the follow effect
 rows = ""
-for place, r in enumerate(shown.itertuples(), 1):
-    moved = was.get(r.player_id, r.rank) - r.rank
-    arrow = f"▲{moved}" if moved > 0 else f"▼{-moved}" if moved < 0 else "–"
-    color = "#2e6b3a" if moved > 0 else "var(--red)" if moved < 0 else "inherit"
-    face = (f'<img class="mr-face" src="{html.escape(r.face)}" alt="">'
-            if isinstance(r.face, str) and r.face else "<span></span>")
-    # MINT ranks the whole season, so only show it beside the latest standings
-    note = (f" · MINT #{mint[r.player_id]}"
-            if week == weeks[-1] and r.player_id in mint else "")
-    bar = "".join(f'<i style="--c:{c};flex:{getattr(r, k):.2f} 0 0"></i>' for k, c in COLORS.items())
-    rows += (f'<div class="mr-row"><div class="mr-rank">{place}</div>{face}'
-             f'{helmet_img(r.team, size=44)}'
-             f'<div><div class="mr-name">{html.escape(r.player)}</div>'
-             f'<div class="mr-sub">{r.position} · {r.team}{note}</div>'
-             f'<div class="mr-track"><div class="mr-bar" style="width:{r.marbles / top:.0%}">{bar}</div></div></div>'
-             f'<div class="mr-total">{r.marbles:.0f}<small style="color:{color}">{arrow}</small></div></div>')
-st.markdown(rows, unsafe_allow_html=True)
+for place in range(PLACES):
+    cells = ""
+    for w in WEEKS:
+        if w not in weeks or place >= len(board[w]):
+            cells += "<td></td>"
+            continue
+        pid = board[w][place]
+        cls = seen.setdefault(pid, f"f{len(seen)}")
+        old = board.get(w - 1, [])
+        move = ""
+        if old:
+            was = old.index(pid) if pid in old else PLACES
+            move = ('<b class="up">▲</b>' if was > place
+                    else '<b class="down">▼</b>' if was < place else "")
+        name = f'{info["player"][pid]}, {pool[w][pid]:.0f} marbles'
+        cells += (f'<td><div class="lb-c {cls}">{_face(info["face"][pid], "lb-face", name)}'
+                  f'<span>{pool[w][pid]:.0f}{move}</span></div></td>')
+    now = ""
+    if place < len(board[last]):
+        p = info.loc[board[last][place]]
+        now = (f'<div class="lb-c lb-now {seen[board[last][place]]}">{helmet_img(p["team"], size=28)}'
+               f'<b>{html.escape(p["player"])}</b></div>')
+    rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
+heads = "".join(f"<th>{w}</th>" for w in WEEKS)
+follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for c in seen.values())
+st.markdown(f'<style>{follow}</style><div class="lb-wrap"><table><thead><tr>'
+            f'<th class="place">#</th>{heads}<th class="now">Now</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
 
 st.subheader("Open a bag")
-names = dict(zip(shown["player_id"], shown["player"]))
-who = st.selectbox("Player", list(names), format_func=names.get)
-games = log[(log["player_id"] == who) & (log["week"] <= week)]
+who = st.selectbox("Player", board[last], format_func=info["player"].get)
+mint = _mint_ranks(_file_mtime(BASE / "data" / "derived" / "mint.parquet"))
+if who in mint:
+    st.caption(f"{info['player'][who]} is #{mint[who]} in MINT among all players this season.")
+games = log[log["player_id"] == who].set_index("week", drop=False)
+
+# Season progress: one bar a week, starting from everyone's opening bag
+tall = max(games["marbles"].max(), START)
+bars = (f'<div class="bg-w"><span>{START:.0f}</span><i style="height:{START / tall * 110:.0f}px"></i>'
+        "<small>Start</small></div>")
+held = START
+for w in WEEKS:
+    if w in games.index:
+        now = games.loc[w, "marbles"]
+        tone = "gain" if now >= held else "loss"
+        held = now
+        label = f"{now:.0f}"
+    elif games.index.min() < w <= last:
+        tone, label = "idle", "Bye"
+    else:
+        tone, label = "none", ""
+    height = 0 if tone == "none" else held / tall * 110
+    bars += (f'<div class="bg-w"><span>{label}</span><i class="{tone}" style="height:{height:.0f}px"></i>'
+             f"<small>{w}</small></div>")
+st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class="up">Green</b> weeks '
+            'grew the bag, <b class="down">red</b> weeks shrank it.</span></div>'
+            f'<div class="bg-chart">{bars}</div>', unsafe_allow_html=True)
+
+week = st.selectbox("How one week was worked out", list(games.index[::-1]),
+                    key=f"bag_week_{who}",     # a fresh picker for each player
+                    format_func=lambda w: f"Week {w}: {games.loc[w, 'result']} vs {games.loc[w, 'opp']}")
+g = games.loc[week]
+played = pd.notna(g["score"])
+
+
+def _why(prize: str) -> str:
+    """The sum behind one prize, in words."""
+    size = g["pot"] * PRIZES[prize]
+    if not played:
+        return "Did not play"
+    if prize == "winning" and g["result"].startswith("L"):
+        return "Team lost"
+    stat = f"{g['epa']:.1f} EPA" if prize == "impact" else f"{g['score']:.0f} production points"
+    if g[prize] <= 0:
+        return f"{stat}, so no share"
+    return f"{stat} earned {g[prize] / size:.0%} of the {size:,.0f}-marble prize"
+
+
+steps = [("", "Started with", g["start"], "", "end"),
+         ("−", "Put in", -g["ante"], f"{ANTE:.0%} of {g['start']:.0f}", "loss")]
+steps += [("+", k.capitalize(), g[k], _why(k), "gain") for k in PRIZES]
+steps += [("=", "Finished with", g["marbles"], f"{g['marbles'] - g['start']:+.0f} on the week", "end")]
+st.markdown('<div class="bg-steps">' + "".join(
+    f'<div class="bg-step {tone}"><small>{name}</small><b>{sign} {n:.0f}</b><span>{why}</span></div>'
+    for sign, name, n, why, tone in steps) + "</div>", unsafe_allow_html=True)
+st.caption(f"Both teams put {g['pot']:,.0f} marbles in this game's pot. Numbers are rounded, so a "
+           "sum can look off by one.")
+
+st.markdown("**Every week**")
 st.dataframe(
-    games[["week", "opp", "result", "ppr", "epa", "ante", *PRIZES, "marbles"]],
+    games.assign(net=games["marbles"] - games["start"])[
+        ["week", "opp", "result", "start", "ante", *PRIZES, "net", "marbles"]],
     hide_index=True, use_container_width=True,
     column_config={
         "week": "Week", "opp": "Opponent", "result": "Result",
-        "ppr": st.column_config.NumberColumn("PPR points", format="%.1f"),
-        "epa": st.column_config.NumberColumn("EPA", format="%.1f"),
-        "ante": st.column_config.NumberColumn("Ante", format="%.0f"),
+        "start": st.column_config.NumberColumn("Started with", format="%.0f"),
+        "ante": st.column_config.NumberColumn("Put in", format="%.0f"),
         **{k: st.column_config.NumberColumn(k.capitalize(), format="%+.0f") for k in PRIZES},
-        "marbles": st.column_config.NumberColumn("Bag after", format="%.0f"),
+        "net": st.column_config.NumberColumn("Change", format="%+.0f"),
+        "marbles": st.column_config.NumberColumn("Finished with", format="%.0f"),
     })
