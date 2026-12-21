@@ -297,6 +297,13 @@ a { color: var(--royal); }
 [data-baseweb="popover"] li { color: var(--ink) !important; }
 
 /* Segmented controls / pills: pennant buttons */
+/* Newer Streamlit keeps the options on one row that scrolls sideways when it
+   runs out of room; wrap them onto a second row instead, so all show. */
+[data-testid="stButtonGroup"] > div {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    row-gap: 6px;
+}
 [data-testid="stButtonGroup"] button {
     font-family: var(--font-label) !important;
     text-transform: uppercase;
@@ -306,11 +313,15 @@ a { color: var(--royal); }
     border: 2px solid var(--ink) !important;
     color: var(--ink) !important;
 }
-[data-testid="stButtonGroup"] button[kind$="Active"] {
+/* The selected option: older Streamlit marks it with kind="...Active", newer
+   with aria-checked="true". */
+[data-testid="stButtonGroup"] button[kind$="Active"],
+[data-testid="stButtonGroup"] button[aria-checked="true"] {
     background: var(--red) !important;
     color: var(--stock-light) !important;
 }
-[data-testid="stButtonGroup"] button[kind$="Active"] * { color: var(--stock-light) !important; }
+[data-testid="stButtonGroup"] button[kind$="Active"] *,
+[data-testid="stButtonGroup"] button[aria-checked="true"] * { color: var(--stock-light) !important; }
 
 /* Radio dots and checkboxes in ink */
 [data-baseweb="radio"] div:first-child { border-color: var(--ink) !important; }
