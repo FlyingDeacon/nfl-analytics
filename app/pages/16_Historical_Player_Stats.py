@@ -31,7 +31,7 @@ st.markdown("""
 <div class="nfl-page-header">
     <div class="icon">📈</div>
     <div>
-        <div class="title">Historical Player Stats <span style="white-space:nowrap">(Modern Era)</span></div>
+        <div class="title">Historical Player Stats</div>
         <div class="subtitle">MINT leaders · quarterbacks · 1999 to today · career, best seasons and this year</div>
     </div>
 </div>
@@ -265,7 +265,7 @@ if view == "All-Time Leaders":
     car = car.sort_values("mint", ascending=False).reset_index(drop=True)
     car["rank"] = range(1, len(car) + 1)
 
-    st.markdown(f"#### Career MINT leaders, {first}–{CUR}")
+    st.markdown(f"#### Career MINT leaders, {first}–{CUR} (Modern Era)")
     st.markdown(f'<div class="mint-note">{CUR} is in progress (through week {cur_week}). '
                 f'Careers are counted from {first}, the first season with play-by-play, so anyone who '
                 f'started earlier (Brett Favre, Peyton Manning\'s 1998 rookie year) is missing those years.</div>',
@@ -339,7 +339,7 @@ if view == "All-Time Leaders":
 
 # ══════════════════════════════════════════════════════════════════════════════
 elif view == "Best Seasons":
-    st.markdown(f"#### Best single seasons, {first}–{CUR}")
+    st.markdown(f"#### Best single seasons, {first}–{CUR} (Modern Era)")
     with st.container():
         c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
         yr = c1.slider("Seasons", first, CUR, (first, CUR), key="hps_yrs")
