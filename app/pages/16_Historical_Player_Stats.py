@@ -164,6 +164,23 @@ def _legend(current: bool = False) -> None:
 
 # ── How MINT works: the illustrated explainer ───────────────────────────────
 st.markdown("""<style>
+/* Filters: smaller buttons so View's three options fit on one row beside Era
+   and Position, instead of "2026 Leaders" dropping to a second line. */
+.st-key-fbar_hps [data-testid="stButtonGroup"] button {
+  min-height: 2rem !important; padding: 0.2rem 0.65rem !important; }
+.st-key-fbar_hps [data-testid="stButtonGroup"] button,
+.st-key-fbar_hps [data-testid="stButtonGroup"] button p {
+  font-size: 0.74rem !important; letter-spacing: 0.04em; white-space: nowrap; }
+.st-key-fbar_hps [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+  min-height: 2rem; font-size: 0.82rem; }
+/* The site-wide rule gives every column the same 320px share; here View needs
+   the most room and Position the least. They still wrap on narrow screens. */
+.st-key-fbar_hps [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) {
+  flex: 3 1 400px !important; min-width: min(400px, 100%) !important; }
+.st-key-fbar_hps [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) {
+  flex: 2 1 240px !important; min-width: min(240px, 100%) !important; }
+.st-key-fbar_hps [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) {
+  flex: 1.2 1 170px !important; min-width: min(170px, 100%) !important; }
 .mint-hero { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 18px;
   align-items: center; background: var(--stock-light); border: 2.5px solid var(--ink);
   border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); padding: 26px 20px 18px;
@@ -241,7 +258,7 @@ r<sup>repl</sup> is the average rate of players below the league's 32 starting j
 # ── View buttons ─────────────────────────────────────────────────────────────
 VIEWS = ["All-Time Leaders", "Best Seasons", f"{CUR} Leaders"]
 with filter_bar("hps"):
-    c1, c3, c2 = st.columns([3, 2, 1.2], vertical_alignment="bottom")
+    c1, c3, c2 = st.columns([3.2, 2, 1.2], vertical_alignment="bottom")
     view = c1.segmented_control("View", VIEWS, default=VIEWS[0], key="hps_view") or VIEWS[0]
     era = "Modern"
     if classic_on and view != VIEWS[2]:
