@@ -354,8 +354,11 @@ def explain(raw_dir, weekly: pd.DataFrame, info: dict, name: str, season: int) -
     # Receivers: what each target-catcher added over an average target.
     d, n = channel("rec")
     rd, prior, wt = solve(d, n, "rec", ["player_id", "passer", "opponent_team"], CHANNELS["rec"]["pos"])
-    rd["rec_credit"] = (rd["rate"] - np.average(prior, weights=wt)) * wt
+    avg_target = np.average(prior, weights=wt)
+    rd["rec_credit"] = (rd["rate"] - avg_target) * wt
+    rd["prior"] = prior
     rc = rd.groupby(["season", "week", "recent_team"])["rec_credit"].sum().reset_index()
+    lg_signal = rd["y"].sum() / rd[n].sum()
 
     # Passing.
     d, n = channel("pass")
@@ -377,9 +380,18 @@ def explain(raw_dir, weekly: pd.DataFrame, info: dict, name: str, season: int) -
     final = me.rate - np.average(g.rate, weights=g.n)
     receivers = (rd[rd["recent_team"] == me.team].groupby("player_display_name")["rec_credit"].sum()
                  .sort_values(ascending=False))
+    # The team's top receiver, worked through as an example.
+    tr = rd[(rd["recent_team"] == me.team) & (rd["player_display_name"] == receivers.index[0])]
+    t = tr["n_rec"].sum()
+    top = dict(name=receivers.index[0], targets=t, catches=tr["receptions"].sum(),
+               yards=tr["receiving_yards"].sum(), tds=tr["receiving_tds"].sum(),
+               epa=tr["receiving_epa"].sum(), epa_weight=info["rec"]["epa_weight"],
+               signal=tr["y"].sum() / t, league_signal=lg_signal, rate=tr["rate"].iloc[0],
+               role=tr["prior"].iloc[0], avg_target=avg_target,
+               credit=float(((tr["rate"] - avg_target) * tr["n_rec"]).sum()))
     out = {"pass": dict(raw=raw, receivers=rec, opponents=opp,
                         sample=final - (raw + rec + opp), final=final),
-           "receivers": receivers.to_dict(), "team": me.team}
+           "receivers": receivers.to_dict(), "team": me.team, "top_receiver": top}
 
     # Rushing (QB carries only).
     d, n = channel("rush")

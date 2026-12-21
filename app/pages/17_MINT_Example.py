@@ -159,6 +159,16 @@ st.markdown("""<style>
   font-size: .86rem; padding: 2px 0; }
 .mx-rlist .pos { color: #1f6b37; font-family: var(--font-display); }
 .mx-rlist .neg { color: #c8322b; font-family: var(--font-display); }
+.mx-how { margin: 12px 0 4px; background: var(--stock); border: 2px dashed var(--ink); border-radius: 5px;
+  padding: 10px 14px; }
+.mx-how .t { font-family: var(--font-label); font-weight: 700; letter-spacing: .1em; font-size: .74rem;
+  text-transform: uppercase; color: var(--ink); margin-bottom: 4px; }
+.mx-how p { font-size: .86rem; margin: 0 0 6px; }
+.mx-how ol { margin: 4px 0 0; padding-left: 20px; }
+.mx-how li { font-size: .86rem; line-height: 1.5; margin-bottom: 7px; color: var(--ink); }
+.mx-how .calc { display: block; margin: 5px 0; text-align: center; font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1rem; background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; padding: 3px 8px; }
+.mx-how .calc b { background: var(--mustard); padding: 0 5px; border-radius: 3px; }
 .mx-total { margin-top: 26px; background: var(--ink); color: #f8f0dc; border-radius: 6px; padding: 16px 20px;
   text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; line-height: 2; }
 .mx-total b { color: var(--mustard); font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
@@ -267,6 +277,39 @@ recv_rows = "".join(
     f'<div class="r"><span>{k}</span><span class="{"pos" if v > 0 else "neg"}">{f(v, 1, True)}</span></div>'
     for k, v in recv.items() if abs(v) >= 0.5)
 
+tr = ex["top_receiver"]
+nm = tr["name"].split()[-1]
+role_note = ("That is almost exactly what the model expects from any player in his role with his "
+             f"workload ({f(tr['role'], 3, True)}): it reads his production as mostly volume and role, "
+             "and credits anything beyond that to his QB."
+             if abs(tr["rate"] - tr["role"]) < 0.01 else
+             f"What the model expects from any player in his role with his workload is "
+             f"{f(tr['role'], 3, True)}, so his own skill moves him "
+             f"{'up' if tr['rate'] > tr['role'] else 'down'} from there.")
+top_note = f"""<div class="mx-how">
+<div class="t">How {tr['name']}'s {f(tr['credit'], 1, True)} is figured</div>
+<p>It is <b>not</b> his raw EPA ({f(tr['epa'], 1, True)}). It is the model's estimate of what
+<b>he</b> added over an average target, after splitting each play's credit with his QB and the defense.</p>
+<ol>
+<li><b>Grade every target.</b> Each one gets a blended score: {tr['epa_weight']:.0%} receiving EPA and
+{1 - tr['epa_weight']:.0%} what his catch line (catches, yards, TDs, first downs, fumbles lost) usually
+produces, because EPA on single catches swings a lot by luck. His {f(tr['targets'])} targets
+({f(tr['catches'])} catches, {f(tr['yards'])} yards, {f(tr['tds'])} TD) scored
+<b>{f(tr['signal'], 3, True)}</b> per target. The league's average target scored
+{f(tr['league_signal'], 3, True)}.</li>
+<li><b>Split the credit.</b> The model fits every {SEASON} target at once as
+<i>receiver + quarterback + defense</i>, then shrinks each estimate toward what is typical for his role.
+{nm}'s own share comes out to <b>{f(tr['rate'], 3, True)}</b> per target; the rest of his
+{f(tr['signal'], 3, True)} belongs to his QB's throws and the defenses he faced. {role_note}</li>
+<li><b>Compare with an average target, times volume.</b>
+<span class="calc">{f(tr['targets'])} targets × ({f(tr['rate'], 3, True)} − {f(tr['avg_target'], 3, True)})
+= <b>{f(tr['credit'], 1, True)} points</b></span>
+The {f(tr['avg_target'], 3, True)} is the average target after the same adjustments, which is why it is
+lower than the raw {f(tr['league_signal'], 3, True)}.</li>
+</ol>
+<p class="foot">Every receiver's number is figured the same way.</p>
+</div>"""
+
 step(4, "Take out the help, and the luck", f"""
 <p>Raw EPA gives the QB credit for everything that happened on his plays. MINT fits a model on every
 play of the {SEASON} season that splits that credit between the QB and the people around him, then
@@ -306,6 +349,7 @@ catches, drops, all compared with an average target from the same QB. Each playe
 he added over an average target. Carolina's {SEASON} pass catchers came to
 <b>{f(rec_total, 1, True)} points</b> combined, {rec_word} average:</p>
 <div class="mx-rlist">{recv_rows}</div>
+{top_note}
 <p class="foot">{best} helped Cam; {worst} cost him. MINT takes the group's total off his passing
 ({'a minus total, so it adds back' if rec_total < 0 else 'a plus total, so it comes off'}), spread over
 his {n_pass} dropbacks: {f(-rec_total, 1, True)} ÷ {n_pass} = {f(-rec_total / n_pass, 3, True)} per
