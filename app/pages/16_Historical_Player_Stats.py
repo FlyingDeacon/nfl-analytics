@@ -374,8 +374,21 @@ def _pale(c: str) -> bool:
     return 0.299 * r + 0.587 * g + 0.114 * b > 150
 
 
+import inspect as _inspect
+_CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).parameters
+
+
 def _table(df, cols, config, height=None):
-    st.dataframe(df[cols], hide_index=True, use_container_width=True,
+    d = df[cols]
+    if _CAN_ALIGN:     # centre the number columns (Streamlit 1.51+; older ones skip it)
+        config = dict(config)
+        for c in cols:
+            if pd.api.types.is_numeric_dtype(d[c]):
+                cfg = config.get(c)
+                cfg = {"label": cfg} if isinstance(cfg, str) else dict(cfg or {})
+                cfg["alignment"] = "center"
+                config[c] = cfg
+    st.dataframe(d, hide_index=True, use_container_width=True,
                  column_config=config, height=height or "auto")
 
 
@@ -417,7 +430,7 @@ if view == "All-Time Leaders":
 
     _table(car, ["rank", "face", "player", "teams", "years", "seasons", "games", "dropbacks",
                  "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
-        "rank": st.column_config.NumberColumn("#", width="small"),
+        "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
         "teams": st.column_config.TextColumn("Teams", width="medium", help="Every team he played for, in order."),
         "years": "Years",
@@ -505,7 +518,7 @@ elif view == "Best Seasons":
     _legend()
     _table(b, ["rank", "face", "player", "honors", "season", "team", "games", "n_pass", "epa_db",
                "above_avg", "mint", "wins", "range"], {
-        "rank": st.column_config.NumberColumn("#", width="small"),
+        "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB", "honors": HONORS,
         "season": st.column_config.NumberColumn("Season", format="%d"),
         "team": "Team", "games": "Games",
@@ -542,7 +555,7 @@ else:
     _legend(current=True)
     _table(c, ["rank", "face", "player", "honors", "team", "games", "n_pass", "epa_db", "above_avg",
                "mint", "wins", "mint_pg", "pace", "pace_rank"], {
-        "rank": st.column_config.NumberColumn("#", width="small"),
+        "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB", "honors": HONORS, "team": "Team", "games": "Games",
         "n_pass": st.column_config.NumberColumn("Dropbacks", format="%d"),
         "epa_db": st.column_config.NumberColumn("EPA/db vs avg", help=HELP_EPA, format="%+.3f"),
