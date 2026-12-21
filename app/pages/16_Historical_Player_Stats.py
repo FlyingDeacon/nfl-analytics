@@ -238,33 +238,37 @@ if view == "All-Time Leaders":
         fallback = ["#c8322b", "#1f6b37", "#2a5d9f", "#e3a52b", "#6b3fa0",
                     "#2a2119", "#d16a1d", "#0f7c7c", "#a3346b", "#5b6b2b"]
         used, fig = set(), go.Figure()
-        top = 0
+        top, longest = 0, 1
         for i, name in enumerate(picks):
             pid = car.loc[car["player"] == name, "player_id"].iloc[0]
             s = q[q["player_id"] == pid].sort_values("season")
-            yrs = list(range(int(s["season"].min()), int(s["season"].max()) + 1))
-            per = s.set_index("season").reindex(yrs)
-            cum = per["mint"].fillna(0).cumsum()
+            # x is the nth season he played, so careers line up from year one
+            # whenever they began; a skipped year (injury, bench) is not a step.
+            per = s.reset_index(drop=True)
+            n = list(range(1, len(per) + 1))
+            cum = per["mint"].cumsum()
+            longest = max(longest, len(n))
             color = TEAM_COLORS.get(str(s["team"].iloc[-1]), fallback[i % len(fallback)])
             if _pale(color) or any(_close(color, u) for u in used):
                 color = next(c for c in fallback if not any(_close(c, u) for u in used))
             used.add(color)
             top = max(top, cum.max())
-            hover = [f"<b>{name}</b> · {y}<br>"
-                     + (f"Season: {v:+.0f} pts ({t})<br>" if pd.notna(v) else "Did not play<br>")
-                     + f"Career: <b>{c:+.0f}</b> pts ({c / PPW:+.1f} wins)"
-                     for y, v, t, c in zip(yrs, per["mint"], per["team"], cum)]
+            hover = [f"<b>{name}</b> · season {k} ({int(y)}, {t})<br>"
+                     f"That season: {v:+.0f} pts<br>"
+                     f"Career: <b>{c:+.0f}</b> pts ({c / PPW:+.1f} wins)"
+                     for k, y, v, t, c in zip(n, per["season"], per["mint"], per["team"], cum)]
             fig.add_trace(go.Scatter(
-                x=yrs, y=cum.round(1), mode="lines+markers", name=name,
+                x=n, y=cum.round(1), mode="lines+markers", name=name,
                 line=dict(color=color, width=3), hovertext=hover, hoverinfo="text",
                 marker=dict(size=8, color=color, line=dict(color="#2a2119", width=1.5)),
             ))
-            fig.add_annotation(x=yrs[-1], y=cum.iloc[-1], text=f"<b>{name.split()[-1]}</b>",
+            fig.add_annotation(x=n[-1], y=cum.iloc[-1], text=f"<b>{name.split()[-1]}</b>",
                                showarrow=False, xanchor="left", xshift=9, xref="x",
                                font=dict(size=12, color=color))
         lay = dict(PLOTLY_LAYOUT)
-        lay["xaxis"] = dict(PLOTLY_LAYOUT["xaxis"], title="Season", tickformat="d",
-                            range=[first - 0.6, CUR + 0.6])
+        lay["xaxis"] = dict(PLOTLY_LAYOUT["xaxis"], title="Seasons played", tickformat="d",
+                            tick0=1, dtick=1 if longest <= 12 else 2,
+                            range=[0.5, longest + 0.5])
         lay["yaxis"] = dict(PLOTLY_LAYOUT["yaxis"], title="Cumulative MINT (points)",
                             zeroline=True, zerolinewidth=1.5)
         lay["margin"] = dict(l=20, r=78, t=40, b=20)
@@ -273,7 +277,9 @@ if view == "All-Time Leaders":
                                       xanchor="center", x=0.5))
         st.plotly_chart(fig, use_container_width=True)
         st.caption(f"Each point is the QB's running career total. {PPW:.0f} points ≈ 1 win. "
-                   "A flat stretch is a season he missed; a dip is a season below replacement.")
+                   f"Seasons are numbered from his first with play-by-play ({first} at the earliest), "
+                   "counting only seasons he played; a dip is a season below replacement. "
+                   "Hover a point for the year and team.")
 
     _table(car, ["rank", "face", "player", "team", "years", "seasons", "games", "dropbacks",
                  "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
