@@ -1,6 +1,7 @@
 """Mini game: every skill player antes marbles into each game's pot and wins them
 back by playing well, with a smaller prize for winning. The biggest bag leads
 the MVP race."""
+import base64
 import html
 import sys
 from pathlib import Path
@@ -251,7 +252,7 @@ st.markdown("""<style>
 .lb-wrap td { height: 58px; }
 .lb-wrap .place { position: sticky; left: 0; z-index: 2; width: 44px;
   font-family: var(--font-display); font-size: 1.1rem; border-right: 3px solid var(--ink) !important; }
-.lb-wrap .now { position: sticky; right: 0; z-index: 2; width: 158px; text-align: left;
+.lb-wrap .now { position: sticky; right: 0; z-index: 2; width: 180px; text-align: left;
   padding: 3px 8px !important; border-left: 3px solid var(--ink) !important; }
 .lb-wrap tbody tr:first-child td { background: var(--mustard-soft); }
 .lb-c { transition: opacity 0.15s; cursor: default; }
@@ -276,7 +277,11 @@ st.markdown("""<style>
 .lb-c { position: relative; }
 .lb-mvp { height: 20px; width: auto; }
 .lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
-.lb-now .lb-mvp { position: static; flex: none; order: 3; height: 26px; margin-left: auto; }
+.lb-now .lb-mvp { position: static; height: 26px; }
+.lb-crown { height: 17px; width: auto; vertical-align: middle; }
+.lb-won { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; text-align: center; }
+.lb-won .lb-crown { display: block; margin: 0 auto; }
 .lb-verdict { display: flex; align-items: center; gap: 14px; border: 3px solid var(--ink);
   border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); background: var(--stock-light);
   padding: 10px 16px; margin: 0 6px 1rem 0; }
@@ -324,7 +329,7 @@ st.markdown("""<style>
 @media (max-width: 640px) {
   .lb-wrap table { min-width: 880px; }
   .lb-wrap .place { width: 32px; }
-  .lb-wrap .now { width: 116px; padding: 3px 5px !important; }
+  .lb-wrap .now { width: 136px; padding: 3px 5px !important; }
   .lb-now { gap: 4px; } .lb-now .lb-face { width: 28px; height: 28px; }
   .lb-now b { font-size: 0.68rem; } .lb-now span { font-size: 0.65rem; }
 }
@@ -372,6 +377,12 @@ if season_over:
 totals = bags[weeks[-1]] + bonus
 # Who really won the AP award; empty until it is voted on
 winners = set(info.index[info["player"].isin(MVP.get(SEASON, ((), (), ()))[0])])
+CROWN_ICON = '<img class="lb-crown" alt="Crowns" src="data:image/svg+xml;base64,' + base64.b64encode(
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 38"><g stroke="#2b211c" stroke-width="3" '
+    b'stroke-linejoin="round"><path d="M7 27 4 11l11 7 9-13 9 13 11-7-3 16z" fill="#e8b43a"/>'
+    b'<path d="M7 27h34v7H7z" fill="#c8322b"/><circle cx="4" cy="10" r="2.5" fill="#e8b43a"/>'
+    b'<circle cx="24" cy="5" r="3" fill="#e8b43a"/><circle cx="44" cy="10" r="2.5" fill="#e8b43a"/>'
+    b'</g></svg>').decode() + '">'
 TROPHY = f'<img class="lb-mvp" src="{career_legend_icon("mvp", 48)}" alt="AP MVP" title="AP MVP">'
 
 
@@ -495,7 +506,9 @@ st.markdown('<div class="lb-key">Each face is who held that place after the week
             + (" <span>The trophy marks the real MVP.</span>" if winners else "")
             + f' <span>Under a face in the last column: <img class="lb-hon" src="{legend_icon("yards", 22)}" '
               f'alt=""> {"led" if season_over else "leads"} their position in yards, '
-              f'<img class="lb-hon" src="{legend_icon("tds", 22)}" alt=""> in touchdowns.</span></div>',
+              f'<img class="lb-hon" src="{legend_icon("tds", 22)}" alt=""> in touchdowns.</span>'
+            + (f' <span>{CROWN_ICON} is how many crowns they won, worth {CROWN} marbles each.</span>'
+               if season_over else "") + "</div>",
             unsafe_allow_html=True)
 
 finish = list(totals[pool.index].nlargest(PLACES).index)     # crowns included
@@ -523,14 +536,18 @@ for place in range(PLACES):
     if place < len(finish):
         pid = finish[place]
         p = info.loc[pid]
-        extra = f'<span class="up">+{bonus[pid]} crowns</span>' if bonus[pid] else ""
+        n = bonus[pid] // CROWN
+        won = TROPHY if pid in winners else ""
+        if n:
+            won += (f'<div title="{n} crown{"s" if n > 1 else ""}, +{bonus[pid]} marbles">'
+                    f'{CROWN_ICON}<b>{n}</b></div>')
         honors = honors_icon(0, *led[pid], px=22, cell=22) if pid in led else None
         badge = f'<img class="lb-hon" src="{honors}" alt="Led their position">' if honors else ""
         now = (f'<div class="lb-c lb-now {seen.setdefault(pid, f"f{len(seen)}")}">'
                f'<div class="lb-stack">{_face(p["face"], "lb-face")}{badge}</div>'
-               f'{TROPHY if pid in winners else ""}'
                f'<div><b>{html.escape(p["player"])}</b>'
-               f'<span>{totals[pid]:.0f} marbles</span>{extra}</div></div>')
+               f'<span>{totals[pid]:.0f} marbles</span></div>'
+               + (f'<div class="lb-won">{won}</div>' if won else "") + '</div>')
     rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
 heads = "".join(f"<th>{w}</th>" for w in WEEKS)
 follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for c in seen.values())
