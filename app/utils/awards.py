@@ -260,6 +260,27 @@ def title_count(name: str) -> int:
     return sum(name in _names(v) for v in TITLES.values())
 
 
+def title_split(name: str) -> tuple[int, int, int, int]:
+    """(Super Bowls, pre-Super Bowl NFL titles, AFL titles, AAFC titles).
+
+    In a year with two champions TITLES lists the NFL's passer first; the
+    second played in the AAFC (1946-49) or the AFL (1960-65)."""
+    sb = nfl = afl = aafc = 0
+    for year, v in TITLES.items():
+        for league, champ in enumerate(_names(v)):
+            if champ != name:
+                continue
+            if year >= 1966:
+                sb += 1
+            elif league == 0:
+                nfl += 1
+            elif year >= 1960:
+                afl += 1
+            else:
+                aafc += 1
+    return sb, nfl, afl, aafc
+
+
 def mvp_count(name: str) -> int:
     modern = sum(name in places[0] for places in MVP.values())
     return modern + sum(name == v for v in MVP_CLASSIC.values())
@@ -301,7 +322,10 @@ def _art(name: str):
 
 # Where the count sits on each trophy, as a fraction of its height: the
 # Lombardi's pedestal, and the open gap between the MVP trophy's two arms.
-_COUNT_Y = {"trophy_lombardi": .7, "trophy_mvp": .6}
+_COUNT_Y = {"trophy_lombardi": .7, "trophy_mvp": .6,
+            "trophy_nfl": .5, "trophy_afl": .5, "trophy_aafc": .5}
+# Slim art: the number keeps its full size and may overhang the trophy's sides.
+_SLIM = {"trophy_nfl", "trophy_afl", "trophy_aafc"}
 
 
 def _counted(name: str, label: str, px: int):
@@ -311,7 +335,14 @@ def _counted(name: str, label: str, px: int):
     h = px * S
     art = _art(name)
     art = art.resize((max(1, round(art.width * h / art.height)), h), Image.LANCZOS)
-    size = int(min(h * .42, art.width * (.95 if len(label) == 1 else .6)))
+    if name in _SLIM:
+        size = int(h * .5)
+        wide = max(art.width, int(size * .75 * len(label)) + 2 * S)
+        pad = Image.new("RGBA", (wide, h), (0, 0, 0, 0))
+        pad.alpha_composite(art, ((wide - art.width) // 2, 0))
+        art = pad
+    else:
+        size = int(min(h * .42, art.width * (.95 if len(label) == 1 else .6)))
     d = ImageDraw.Draw(art)
     d.text((art.width / 2, h * _COUNT_Y[name]), label, fill=_INK, font=_font(size), anchor="mm",
            stroke_width=max(2, size // 7), stroke_fill=(255, 255, 255, 255))
@@ -321,12 +352,17 @@ def _counted(name: str, label: str, px: int):
 
 
 @lru_cache(maxsize=None)
-def career_icon(titles: int, mvps: int, hof: bool = False,
+def career_icon(titles: tuple, mvps: int, hof: bool = False,
                 px: int = 34, cell: int = 40) -> str | None:
-    """Silver Lombardi with the title count, then the gold MVP trophy with the MVP count."""
+    """The gold jacket, one trophy per kind of title with its count, then the
+    gold MVP trophy. `titles` is title_split()'s (SB, NFL, AFL, AAFC)."""
     from PIL import Image
+    sb, nfl, afl, aafc = titles
     parts = ([_jacket(px)] if hof else []) + \
-            ([_counted("trophy_lombardi", str(titles), px)] if titles else []) + \
+            ([_counted("trophy_lombardi", str(sb), px)] if sb else []) + \
+            ([_counted("trophy_nfl", str(nfl), px)] if nfl else []) + \
+            ([_counted("trophy_afl", str(afl), px)] if afl else []) + \
+            ([_counted("trophy_aafc", str(aafc), px)] if aafc else []) + \
             ([_counted("trophy_mvp", str(mvps), px)] if mvps else [])
     if not parts:
         return None
@@ -341,7 +377,9 @@ def career_icon(titles: int, mvps: int, hof: bool = False,
 
 @lru_cache(maxsize=None)
 def career_legend_icon(kind: str, px: int = 36) -> str:
-    """Legend icons: "title" (silver Lombardi) or "mvp" (gold MVP trophy)."""
+    """Legend icons: "title" (silver Lombardi), "nfl" (Ed Thorp), "afl", "aafc"
+    or "mvp" (gold MVP trophy)."""
     from PIL import Image
-    art = _art("trophy_lombardi" if kind == "title" else "trophy_mvp")
+    art = _art({"title": "trophy_lombardi", "nfl": "trophy_nfl", "afl": "trophy_afl",
+                "aafc": "trophy_aafc", "mvp": "trophy_mvp"}[kind])
     return _uri(art.resize((max(1, round(art.width * px / art.height)), px), Image.LANCZOS))

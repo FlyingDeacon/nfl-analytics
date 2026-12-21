@@ -18,7 +18,7 @@ from utils.data_loader import get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
 from utils.mint import load_or_build, history_path, load_extras
-from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon, in_hall, jacket_icon,
+from utils.awards import (mvp_place, honors_icon, legend_icon, career_icon, in_hall, jacket_icon, title_split, mvp_count,
                           career_legend_icon, TITLES, MVP, MVP_CLASSIC)
 from utils.art import cartoon
 
@@ -137,9 +137,11 @@ if classic_on:
         season=cl["season"], player=cl["player"],
         team=cl["team"].map(TEAM_ABBR).fillna("—"), games=cl["games"],
         n_pass=cl["db"], epa_db=cl["epa_db"], above_avg=cl["above_avg"], mint=cl["mint"],
-        se=np.nan, era="Classic", face=_BLANK, mvp=0,
-        honors=[honors_icon(0, y, t, in_hall(n, s)) or _BLANK for y, t, n, s in
-                zip(cl["yds_lead"], cl["td_lead"], cl["player"], cl["season"])]))
+        se=np.nan, era="Classic", face=_BLANK,
+        # AP MVP only: second and third place aren't recorded for these years
+        mvp=[int(MVP_CLASSIC.get(s) == n) for n, s in zip(cl["player"], cl["season"])]))
+    qc["honors"] = [honors_icon(m, y, t, in_hall(n, s)) or _BLANK for m, y, t, n, s in
+                    zip(qc["mvp"], cl["yds_lead"], cl["td_lead"], cl["player"], cl["season"])]
     qc["key"] = [same.get(n, "nflcom:" + sl) for n, sl in zip(cl["player"], cl["slug"])]
     qc["player_id"] = qc["key"]
     # Carry a modern headshot back to the same player's Classic seasons.
@@ -384,7 +386,7 @@ _CAN_ALIGN = "alignment" in _inspect.signature(st.column_config.NumberColumn).pa
 
 # Tight widths (px) and short headers, so a whole table fits across a laptop
 # screen without scrolling sideways. Full names stay in each column's help.
-WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 76,
+WIDTHS = {"rank": 46, "face": 40, "player": 124, "teams": 96, "team": 50, "trophies": 124,
           "honors": 80, "mint": 108, "wins": 54, "per_season": 62, "years": 64, "seasons": 50,
           "games": 50, "dropbacks": 60, "n_pass": 60, "epa_db": 64, "above_avg": 60,
           "best": 78, "season": 56, "range": 46, "mint_pg": 60, "pace": 56, "pace_rank": 54,
@@ -541,16 +543,12 @@ elif view == "All-Time Leaders":
     car["per_season"] = car["mint"] / car["seasons"]
     car["years"] = car["first"].astype(str) + "–" + car["last"].astype(str).str[-2:]
     car["best"] = car["peak_yr"].astype(str) + " · " + car["peak"].round(0).map("{:+.0f}".format)
-    # Titles and MVPs won in seasons this view covers, so Modern doesn't credit
-    # Favre's 1996 ring and Classic doesn't credit Manning's later MVPs.
-    def _won(row, table):
-        yrs = seasons_of[row.player_id]
-        return sum(row.player in (v if isinstance(v, tuple) else (v,))
-                   for y, v in table.items() if y in yrs)
-    seasons_of = q.groupby("player_id")["season"].agg(set)
-    mvp_tbl = {**MVP_CLASSIC, **{y: tuple(p[0]) for y, p in MVP.items()}}
-    car["titles"] = [_won(r, TITLES) for r in car.itertuples()]
-    car["mvps"] = [_won(r, mvp_tbl) for r in car.itertuples()]
+    # Honors are for the whole career, whichever era the MINT columns cover, so
+    # Favre keeps his 1996 ring in the Modern view. Counted by name, not by the
+    # seasons on file, so Otto Graham's AAFC titles count too.
+    seasons_of = qa.groupby("player_id")["season"].agg(set)
+    car["titles"] = [title_split(n) for n in car["player"]]
+    car["mvps"] = [mvp_count(n) for n in car["player"]]
     car["trophies"] = [career_icon(t, m, any(in_hall(r.player, y) for y in seasons_of[r.player_id]))
                        or _BLANK for t, m, r in zip(car["titles"], car["mvps"], car.itertuples())]
     car = car.sort_values("mint", ascending=False).reset_index(drop=True)
@@ -572,18 +570,18 @@ elif view == "All-Time Leaders":
     _classic_disclaimer()
 
     st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{HOF_CHIP}'
-                f'<span class="hon-chip"><img src="{career_legend_icon("title")}" alt="">'
-                f'Championships</span><span class="hon-chip"><img src="{career_legend_icon("mvp")}" '
-                f'alt="">MVP awards</span></div>', unsafe_allow_html=True)
+                + "".join(f'<span class="hon-chip"><img src="{career_legend_icon(k)}" alt="">{t}</span>'
+                          for k, t in (("title", "Championships"), ("mvp", "MVP awards")))
+                + '</div>', unsafe_allow_html=True)
     _table(car, ["rank", "face", "player", "teams", "trophies", "mint", "wins", "per_season", "years",
                  "seasons", "games", "dropbacks", "epa_db", "above_avg", "best"], {
         "rank": st.column_config.NumberColumn("Rank", width="small"),
         "face": FACE, "player": "QB",
         "trophies": st.column_config.ImageColumn(
-            "Honors", width=96,
-            help="Gold jacket: Hall of Fame. Trophy: league championships as the starting QB (NFL, AAFC and AFL title "
-                 "games through 1965, Super Bowls since). Gold medal: AP MVP awards (since 1957). "
-                 "Only seasons in the selected era count."),
+            "Honors", width=130,
+            help="Gold jacket: Hall of Fame. Trophies: championships as the starting QB (Lombardi for Super Bowls, "
+                 "Ed Thorp cup for NFL titles before them, AFL trophy 1960–65, AAFC trophy 1946–49). Gold medal: AP MVP awards (since 1957). "
+                 "Counted over his whole career, whichever era is selected."),
         "teams": st.column_config.TextColumn("Teams", width="medium", help="Every team he played for, in order."),
         "years": "Years",
         "seasons": "Seasons", "games": "Games",
