@@ -395,7 +395,8 @@ if pre_df.empty:
 else:
     season_pre = pre_df[pre_df["season"] == sel_season].copy()
     if season_pre.empty:
-        st.info(f"No preseason rankings available for {sel_season}.")
+        st.info(f"This comparison covers {int(pre_df['season'].min())}–{int(pre_df['season'].max())}. "
+                f"For {sel_season}, see the Board Report Card.")
     else:
         # Build actual finish ranks across all positions for the whole season
         if name_col:

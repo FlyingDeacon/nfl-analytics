@@ -44,23 +44,39 @@ def _card(href, title, desc, tag, icon, color, no):
 RED, ROYAL, KELLY, ORANGE, MUSTARD, INK, MAROON, TEAL = (
     "#c8322b", "#1f4f9a", "#1f6b37", "#e0702a", "#c9922a", "#2a2119", "#7a1f2b", "#11707a")
 
-LEAGUE_CARDS = [
-    ("Team_Ratings", "Team Ratings", "PPG, OPPG, net rating and an offense vs. defense scatter.", "Ratings", "ratings", RED),
-    ("Record_Predictions", "Season Projections", "Projected records and finish, set against market win totals.", "Model", "projections", ROYAL),
-    ("Player_Stats", "Player Stats", "Passing, rushing and receiving leaders, plus EPA charts.", "Leaders", "jersey", KELLY),
+SEASON_CARDS = [
     ("Schedule", "Schedule", "Final scores and upcoming matchups, week by week.", "Results", "schedule", ORANGE),
-    ("Historical", "Historical Trends", "Multi-season trend lines and a league-wide heatmap.", "Trends", "trends", MAROON),
+    ("Weekly_Matchups", "Weekly Matchups", "Win probabilities and Vegas lines for every game.", "Odds", "scoreboard", ROYAL),
+    ("Current_Standings", "Standings", "Divisions, seeds, clinches and eliminations.", "Race", "trophy", KELLY),
+    ("Record_Predictions", "Season Projections", "Projected records and finish, set against market win totals.", "Model", "projections", ROYAL),
+]
+TEAM_CARDS = [
+    ("Team_Ratings", "Team Ratings", "PPG, OPPG, net rating and an offense vs. defense scatter.", "Ratings", "ratings", RED),
+    ("Team_Profile", "Team Profile", "One team's season, roster and results.", "Scout", "helmet", INK),
+    ("Historical", "Team Trends", "Multi-season trend lines and a league-wide heatmap.", "Trends", "trends", MAROON),
+]
+PLAYER_CARDS = [
+    ("Player_Stats", "Player Stats", "Passing, rushing and receiving leaders, plus EPA charts.", "Leaders", "jersey", KELLY),
+    ("Player_Search", "Player Card", "Flip any player's card for career lines and ranks.", "Card", "card", ORANGE),
+    ("Player_Comparison", "Player Comparison", "Head-to-head: model, ESPN consensus and last season.", "H2H", "versus", RED),
+    ("Historical_Player_Stats", "Player History", "Best seasons and careers, graded by MINT.", "MINT", "trends", MAROON),
 ]
 FANTASY_CARDS = [
-    ("Fantasy", "Fantasy Football", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),
-    ("Player_Comparison", "Player Comparison", "Head-to-head: model, ESPN consensus and last season.", "H2H", "versus", RED),
+    ("Fantasy", "Fantasy Leaders", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),
+    ("Fantasy_Predictions", "Fantasy Predictions", "Projected points and the draft big board.", "Board", "projections", MUSTARD),
     ("Draft_Simulator", "Draft Simulator", "Mock draft against robots from your own big board.", "Draft", "football", KELLY),
     ("Board_Report_Card", "Board Report Card", "What the preseason board predicted, and what happened.", "Grades", "report", TEAL),
     ("Fantasy_Football_League", "My League", "Live standings, rosters and matchups from ESPN.", "Live", "crown", ORANGE),
 ]
 
-league_html = "".join(_card(*c, no=i + 1) for i, c in enumerate(LEAGUE_CARDS))
-fantasy_html = "".join(_card(*c, no=i + 6) for i, c in enumerate(FANTASY_CARDS))
+# (heading, cards); card numbers run on from one set to the next.
+CARD_SETS = [("Season", SEASON_CARDS), ("Teams", TEAM_CARDS),
+             ("Players", PLAYER_CARDS), ("Fantasy", FANTASY_CARDS)]
+sets_html, _no = "", 1
+for _name, _cards in CARD_SETS:
+    _grid = "".join(_card(*c, no=_no + i) for i, c in enumerate(_cards))
+    _no += len(_cards)
+    sets_html += f'<div class="set-label"><span>{_name}</span></div><div class="mini-grid">{_grid}</div>'
 
 st.markdown("""
 <style>
@@ -348,11 +364,7 @@ st.markdown(f"""
 <div class="hx-print"><span>All 32 teams · regular season &amp; playoffs</span><span>Data via nflverse · Printed in U.S.A.</span></div>
 </div></div>
 
-  <div class="set-label"><span>League</span></div>
-  <div class="mini-grid">{league_html}</div>
-
-  <div class="set-label"><span>Fantasy</span></div>
-  <div class="mini-grid">{fantasy_html}</div>
+  {sets_html}
 
   <div class="home-footer">
     <div class="footer-brand">NFL <span class="accent">Analytics</span></div>

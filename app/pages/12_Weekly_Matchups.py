@@ -10,14 +10,11 @@ from utils.helmets import helmet_img
 from utils.survivor import MARKET_WEIGHT
 from utils.projection import matchup_tables, input_paths
 from utils.nav import render_sidebar_nav, render_last_updated
-from utils.gate import require_passcode
 
 st.set_page_config(page_title="Weekly Matchups · NFL", page_icon="🗓️", layout="wide")
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 
-# Site links before the gate, so a locked screen still has a way out
 render_sidebar_nav(current_page="12_Weekly_Matchups")
-require_passcode("Weekly Matchups")
 
 if st.button("← Back to Season Projections", key="wm_back"):
     st.switch_page("pages/9_Record_Predictions.py")

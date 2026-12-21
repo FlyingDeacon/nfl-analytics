@@ -2,12 +2,14 @@
 import re
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 import streamlit.components.v1 as components
 
 from utils.art import PAGE_ICONS, icon, icon_uri
+from utils.gate import is_unlocked
 
 # Streamlit Community Cloud runs its containers in UTC, so an unqualified
 # fromtimestamp() renders a 10:17 AM ET edit as "2:17 PM" once deployed. Pinning
@@ -129,6 +131,43 @@ def release_memory() -> None:
             pass
 
 
+# (section, [(page file, slug, label, Material placeholder icon)])
+NAV = [
+    ("Season", [
+        ("pages/3_Schedule.py", "Schedule", "Schedule", "calendar_month"),
+        ("pages/12_Weekly_Matchups.py", "Weekly_Matchups", "Weekly Matchups", "scoreboard"),
+        ("pages/15_Current_Standings.py", "Current_Standings", "Standings", "format_list_numbered"),
+        ("pages/9_Record_Predictions.py", "Record_Predictions", "Season Projections", "insights")]),
+    ("Teams", [
+        ("pages/1_Team_Ratings.py", "Team_Ratings", "Team Ratings", "leaderboard"),
+        ("pages/8_Team_Profile.py", "Team_Profile", "Team Profile", "shield"),
+        ("pages/4_Historical.py", "Historical", "Team Trends", "show_chart")]),
+    ("Players", [
+        ("pages/2_Player_Stats.py", "Player_Stats", "Player Stats", "sprint"),
+        ("pages/6_Player_Search.py", "Player_Search", "Player Card", "badge"),
+        ("pages/11_Player_Comparison.py", "Player_Comparison", "Player Comparison", "compare_arrows"),
+        ("pages/16_Historical_Player_Stats.py", "Historical_Player_Stats", "Player History", "history")]),
+    ("Fantasy", [
+        ("pages/5_Fantasy.py", "Fantasy", "Fantasy Leaders", "emoji_events"),
+        ("pages/7_Fantasy_Predictions.py", "Fantasy_Predictions", "Fantasy Predictions", "online_prediction"),
+        ("pages/8_Draft_Simulator.py", "Draft_Simulator", "Draft Simulator", "sports_football"),
+        ("pages/14_Board_Report_Card.py", "Board_Report_Card", "Board Report Card", "fact_check"),
+        ("pages/10_Fantasy_Football_League.py", "Fantasy_Football_League", "My League", "groups")]),
+]
+# Mobile bottom bar: one tab per section, opening its main page.
+TABS = [("Season", "Schedule", "schedule"), ("Teams", "Team_Ratings", "ratings"),
+        ("Players", "Player_Stats", "jersey"), ("Fantasy", "Fantasy", "trophy")]
+# Pages with no link of their own light up their parent's.
+PARENT = {"MINT_Example": "Historical_Player_Stats"}
+
+
+def _is_owner() -> bool:
+    """True on a local run, or once the passcode is entered. Gates the data
+    buttons, which rewrite files and clear every visitor's cache."""
+    url = str(getattr(st.context, "url", "") or "")
+    return urlparse(url).hostname in ("localhost", "127.0.0.1") or is_unlocked()
+
+
 def render_sidebar_nav(current_page: str = ""):
     """Render the branded sidebar header followed by manual page links.
 
@@ -164,11 +203,10 @@ def render_sidebar_nav(current_page: str = ""):
     # turn that into the link's href ("1_Team_Ratings" -> "Team_Ratings").
     def _link(slug):
         return ('a[data-testid="stPageLink-NavLink"]:is([href=""], [href="/"])' if slug == "Home"
-                else f'a[data-testid="stPageLink-NavLink"][href$="{slug}"]')
+                else f'a[data-testid="stPageLink-NavLink"]:is([href="{slug}"], [href$="/{slug}"])')
 
-    sidebar_slugs = ["Home", "Team_Ratings", "Record_Predictions", "Player_Stats", "Schedule",
-                     "Historical", "Fantasy", "Player_Comparison", "Draft_Simulator",
-                     "Board_Report_Card", "Fantasy_Football_League"]
+    sidebar_slugs = ["Home"] + [slug for _, links in NAV for _, slug, _, _ in links]
+
     css = []
     for slug in sidebar_slugs:
         name = PAGE_ICONS[slug]
@@ -179,8 +217,9 @@ def render_sidebar_nav(current_page: str = ""):
     if slug in PAGE_ICONS:
         css.append(f'.nfl-page-header .icon {{ background-image: {icon_uri(PAGE_ICONS[slug])} !important; '
                    f'font-size: 0 !important; color: transparent !important; }}')
-    if slug in sidebar_slugs:
-        sel = _link(slug)
+    active = PARENT.get(slug, slug)
+    if active in sidebar_slugs:
+        sel = _link(active)
         css.append(f"""
         [data-testid="stSidebar"] {sel} {{
             background: var(--stock-light) !important;
@@ -196,59 +235,37 @@ def render_sidebar_nav(current_page: str = ""):
     # ── Page links ────────────────────────────────────────────────────────────
     # Material icons rather than emoji: they take the theme colour, so the active
     # page can tint its icon, and they render identically on every OS.
-    st.sidebar.page_link("main.py",                    label="Home",             icon=":material/home:")
+    st.sidebar.page_link("main.py", label="Home", icon=":material/home:")
+    for section, links in NAV:
+        st.sidebar.markdown(f'<div class="sidebar-section-label">{section}</div>',
+                            unsafe_allow_html=True)
+        for page, _, label, material in links:
+            st.sidebar.page_link(page, label=label, icon=f":material/{material}:")
 
-    st.sidebar.markdown('<div class="sidebar-section-label">League</div>',
-                        unsafe_allow_html=True)
-    st.sidebar.page_link("pages/1_Team_Ratings.py",    label="Team Ratings",     icon=":material/leaderboard:")
-    st.sidebar.page_link("pages/9_Record_Predictions.py", label="Season Projections",
-                         icon=":material/insights:")
-    st.sidebar.page_link("pages/2_Player_Stats.py",    label="Player Stats",     icon=":material/sprint:")
-    st.sidebar.page_link("pages/3_Schedule.py",        label="Schedule",         icon=":material/calendar_month:")
-    st.sidebar.page_link("pages/4_Historical.py",      label="Historical Trends",icon=":material/show_chart:")
+    if _is_owner():
+        st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+        _render_pull_button()
 
-    st.sidebar.markdown('<div class="sidebar-section-label">Fantasy</div>',
-                        unsafe_allow_html=True)
-    st.sidebar.page_link("pages/5_Fantasy.py",         label="Fantasy Football", icon=":material/emoji_events:")
-    st.sidebar.page_link("pages/11_Player_Comparison.py", label="Player Comparison", icon=":material/compare_arrows:")
-    st.sidebar.page_link("pages/8_Draft_Simulator.py", label="Draft Simulator",  icon=":material/sports_football:")
-    st.sidebar.page_link("pages/14_Board_Report_Card.py", label="Board Report Card", icon=":material/fact_check:")
-    st.sidebar.page_link("pages/10_Fantasy_Football_League.py", label="My League", icon=":material/groups:")
-
-    st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
-
-    # ── Data buttons ──────────────────────────────────────────────────────────
-    # Two deliberately separate actions. Pulling goes out to nflverse and rewrites
-    # the files; reloading only rereads what is already on disk. Wiring the
-    # download into the cache-clear would put a multi-megabyte fetch behind every
-    # routine "did my edit land" press.
-    #
-    # The pull comes first and is the primary button because it is the one that
-    # answers "get this week's scores". The other used to be called "Refresh
-    # Data", which read like the downloader and was pressed in its place.
-    _render_pull_button()
-
-    if st.sidebar.button("Reload From Disk", key="clear_cache_btn",
-                         icon=":material/refresh:", use_container_width=True,
-                         help="Clears the cache and rereads the local files. Does "
-                              "not download anything — use Get This Week's Scores "
-                              "for that."):
-        st.cache_data.clear()
-        st.rerun()
+        if st.sidebar.button("Reload From Disk", key="clear_cache_btn",
+                             icon=":material/refresh:", use_container_width=True,
+                             help="Clears the cache and rereads the local files. Does "
+                                  "not download anything — use Get This Week's Scores "
+                                  "for that."):
+            st.cache_data.clear()
+            st.rerun()
 
     st.sidebar.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
 
     # ── Mobile bottom nav (rendered via st.markdown — pure HTML, no JS) ───────
-    st.markdown(f"""
-    <div class="mobile-nav-bar">
-      <a href="/"             class="mobile-nav-item"><span class="nav-emoji">{icon("home", 24)}</span><span>Home</span></a>
-      <a href="/Team_Ratings" class="mobile-nav-item"><span class="nav-emoji">{icon("ratings", 24)}</span><span>Ratings</span></a>
-      <a href="/Player_Stats" class="mobile-nav-item"><span class="nav-emoji">{icon("jersey", 24)}</span><span>Players</span></a>
-      <a href="/Schedule"     class="mobile-nav-item"><span class="nav-emoji">{icon("schedule", 24)}</span><span>Schedule</span></a>
-      <a href="/Historical"   class="mobile-nav-item"><span class="nav-emoji">{icon("trends", 24)}</span><span>History</span></a>
-      <a href="/Fantasy"      class="mobile-nav-item"><span class="nav-emoji">{icon("trophy", 24)}</span><span>Fantasy</span></a>
-    </div>
-    """, unsafe_allow_html=True)
+    section = next((name for name, links in NAV
+                    if any(active == link[1] for link in links)), None)
+    tabs = [("Home", "", "home", active == "Home")]
+    tabs += [(name, href, art, name == section) for name, href, art in TABS]
+    items = "".join(
+        f'<a href="/{href}" target="_self" class="mobile-nav-item{" active" if on else ""}">'
+        f'<span class="nav-emoji">{icon(art, 24)}</span><span>{name}</span></a>'
+        for name, href, art, on in tabs)
+    st.markdown(f'<div class="mobile-nav-bar">{items}</div>', unsafe_allow_html=True)
 
     # ── Mobile filter button + sidebar toggle ─────────────────────────────────
     # st.markdown strips ALL <script> and onclick handlers, so we CANNOT use it
