@@ -115,6 +115,22 @@ q["key"] = q["player_id"]
 q["face"] = q["face"].fillna(_BLANK)
 MODERN_FIRST = first
 
+# NFL.com names a franchise by its current name (the Oilers are "Tennessee Titans").
+TEAM_ABBR = {
+    "Arizona Cardinals": "ARI", "Atlanta Falcons": "ATL", "Baltimore Colts": "BAL",
+    "Baltimore Ravens": "BAL", "Buffalo Bills": "BUF", "Carolina Panthers": "CAR",
+    "Chicago Bears": "CHI", "Cincinnati Bengals": "CIN", "Cleveland Browns": "CLE",
+    "Dallas Cowboys": "DAL", "Dallas Texans": "KC", "Denver Broncos": "DEN",
+    "Detroit Lions": "DET", "Green Bay Packers": "GB", "Houston Texans": "HOU",
+    "Indianapolis Colts": "IND", "Jacksonville Jaguars": "JAX", "Kansas City Chiefs": "KC",
+    "Las Vegas Raiders": "LV", "Los Angeles Chargers": "LAC", "Los Angeles Rams": "LAR",
+    "Miami Dolphins": "MIA", "Minnesota Vikings": "MIN", "New England Patriots": "NE",
+    "New Orleans Saints": "NO", "New York Giants": "NYG", "New York Jets": "NYJ",
+    "Philadelphia Eagles": "PHI", "Pittsburgh Steelers": "PIT", "San Francisco 49ers": "SF",
+    "Seattle Seahawks": "SEA", "Tampa Bay Buccaneers": "TB", "Tennessee Titans": "TEN",
+    "Washington Commanders": "WAS",
+}
+
 CLASSIC_PATH = get_base_dir() / "data" / "derived" / "mint_classic.parquet"
 
 
@@ -143,7 +159,8 @@ if classic_on:
     same = {n: q.loc[q["player"] == n, "player_id"].iloc[0]
             for n in cl["player"].unique() if n in debut.index and debut[n] <= 2001}
     qc = pd.DataFrame(dict(
-        season=cl["season"], player=cl["player"], team=cl["team"], games=cl["games"],
+        season=cl["season"], player=cl["player"],
+        team=cl["team"].map(TEAM_ABBR).fillna("—"), games=cl["games"],
         n_pass=cl["db"], epa_db=cl["epa_db"], above_avg=cl["above_avg"], mint=cl["mint"],
         se=np.nan, era="Classic", face=_BLANK, mvp=0,
         honors=[honors_icon(0, y, t) or _BLANK for y, t in zip(cl["yds_lead"], cl["td_lead"])]))
@@ -367,6 +384,7 @@ if view == "All-Time Leaders":
     q = ERA_ROWS.assign(player_id=ERA_ROWS["key"])
     car = (q.sort_values("season").groupby("player_id").agg(
         player=("player", "last"), team=("team", "last"), face=("face", "last"),
+        teams=("team", lambda t: ", ".join(dict.fromkeys(x for x in t if x and x != "—")) or "—"),
         first=("season", "min"), last=("season", "max"), seasons=("season", "nunique"),
         games=("games", "sum"), dropbacks=("n_pass", "sum"), mint=("mint", "sum"),
         above_avg=("above_avg", "sum"), peak=("mint", "max"))
@@ -396,6 +414,22 @@ if view == "All-Time Leaders":
         note = f"{CUR} is in progress (through week {cur_week}). " + note
     st.markdown(f'<div class="mint-note">{note}</div>', unsafe_allow_html=True)
     _classic_disclaimer()
+
+    _table(car, ["rank", "face", "player", "teams", "years", "seasons", "games", "dropbacks",
+                 "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
+        "rank": st.column_config.NumberColumn("#", width="small"),
+        "face": FACE, "player": "QB",
+        "teams": st.column_config.TextColumn("Teams", width="medium", help="Every team he played for, in order."),
+        "years": "Years",
+        "seasons": "Seasons", "games": "Games",
+        "dropbacks": st.column_config.NumberColumn("Dropbacks", format="%d"),
+        "epa_db": st.column_config.NumberColumn("EPA/db vs avg", help=HELP_EPA, format="%+.3f"),
+        "above_avg": _pts("Pts vs avg", HELP_AVG),
+        "mint": _pts("Career MINT", HELP_MINT, car["mint"].max()),
+        "wins": st.column_config.NumberColumn("Wins", format="%+.1f"),
+        "per_season": _pts("MINT / season", "Career MINT divided by seasons played."),
+        "best": st.column_config.TextColumn("Best season"),
+    }, height=620)
 
     # ── Cumulative chart ──
     names = car["player"].tolist()
@@ -448,20 +482,6 @@ if view == "All-Time Leaders":
                    f"Seasons are numbered from his first in this view ({ERA_FIRST} at the earliest), "
                    "counting only seasons he played; a dip is a season below replacement. "
                    "Hover a point for the year and team.")
-
-    _table(car, ["rank", "face", "player", "team", "years", "seasons", "games", "dropbacks",
-                 "epa_db", "above_avg", "mint", "wins", "per_season", "best"], {
-        "rank": st.column_config.NumberColumn("#", width="small"),
-        "face": FACE, "player": "QB", "team": "Last team", "years": "Years",
-        "seasons": "Seasons", "games": "Games",
-        "dropbacks": st.column_config.NumberColumn("Dropbacks", format="%d"),
-        "epa_db": st.column_config.NumberColumn("EPA/db vs avg", help=HELP_EPA, format="%+.3f"),
-        "above_avg": _pts("Pts vs avg", HELP_AVG),
-        "mint": _pts("Career MINT", HELP_MINT, car["mint"].max()),
-        "wins": st.column_config.NumberColumn("Wins", format="%+.1f"),
-        "per_season": _pts("MINT / season", "Career MINT divided by seasons played."),
-        "best": st.column_config.TextColumn("Best season"),
-    }, height=620)
 
 # ══════════════════════════════════════════════════════════════════════════════
 elif view == "Best Seasons":
