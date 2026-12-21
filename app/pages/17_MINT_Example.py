@@ -14,7 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from utils.styles import NFL_CSS, PLOTLY_LAYOUT
-from utils.data_loader import get_base_dir, _file_mtime
+from utils.data_loader import get_base_dir, _file_mtime, load_weekly
+from utils.mint import explain
 from utils.nav import render_sidebar_nav
 from utils.art import cartoon
 
@@ -41,6 +42,15 @@ def _load(m_mtime: float, h_mtime: float):
 
 
 m, info, w = _load(_file_mtime(MINT), _file_mtime(HIST))
+
+
+@st.cache_data(show_spinner="Working out the adjustments…")
+def _explain(m_mtime: float, h_mtime: float) -> dict:
+    """Re-solve the season's model to split each rate into its adjustments."""
+    return explain(BASE / "raw", load_weekly(), info, PLAYER, SEASON)
+
+
+ex = _explain(_file_mtime(MINT), _file_mtime(HIST))
 row = m[(m["player"] == PLAYER) & (m["season"] == SEASON)].iloc[0]
 me = w[w["player_display_name"] == PLAYER]
 box = me.sum(numeric_only=True)
@@ -124,6 +134,31 @@ st.markdown("""<style>
   padding: 0 7px; font-family: var(--font-display); font-size: 1.12rem; }
 .mx-eq small { display: block; font-family: inherit; font-size: .78rem; color: #6b5a44; line-height: 1.4; }
 
+.mx-ledger { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 2px; }
+.mx-ledger th { font-family: var(--font-label); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase;
+  color: #6b5a44; text-align: right; padding: 0 4px 4px; font-weight: 600; }
+.mx-ledger td { padding: 6px 4px; border-top: 1px dashed #cdbf9f; vertical-align: top; }
+.mx-ledger td.lab b { display: block; color: var(--ink); }
+.mx-ledger td.lab small { display: block; color: #6b5a44; font-size: .76rem; line-height: 1.35; }
+.mx-ledger td.v, .mx-ledger td.run { text-align: right; white-space: nowrap; font-family: var(--font-display);
+  font-size: 1rem; }
+.mx-ledger tr.up td.v { color: #1f6b37; } .mx-ledger tr.down td.v { color: #c8322b; }
+.mx-ledger tr.flat td.v { color: #8a7a62; }
+.mx-ledger td.run { color: #6b5a44; }
+.mx-ledger tr.end td { border-top: 2.5px solid var(--ink); }
+.mx-ledger tr.end td.run { color: var(--ink); }
+.mx-ledger tr.end td.run, .mx-ledger tr.end td.lab b { font-size: 1.05rem; }
+.mx-ledger tr.end td.run { background: var(--mustard); border: 2px solid var(--ink); border-radius: 4px; }
+.mx-recv { margin-top: 14px; border: 2px solid var(--ink); border-radius: 5px; background: #fff; padding: 10px 14px; }
+.mx-recv .t { font-family: var(--font-label); font-weight: 700; letter-spacing: .12em; font-size: .74rem;
+  text-transform: uppercase; color: #c8322b; margin-bottom: 4px; }
+.mx-recv p { font-size: .88rem; margin: 0 0 8px; }
+.mx-recv p.foot { font-size: .82rem; color: #5a4a36; margin: 8px 0 0; }
+.mx-rlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 18px; }
+.mx-rlist .r { display: flex; justify-content: space-between; border-bottom: 1px dotted #cdbf9f;
+  font-size: .86rem; padding: 2px 0; }
+.mx-rlist .pos { color: #1f6b37; font-family: var(--font-display); }
+.mx-rlist .neg { color: #c8322b; font-family: var(--font-display); }
 .mx-total { margin-top: 26px; background: var(--ink); color: #f8f0dc; border-radius: 6px; padding: 16px 20px;
   text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; line-height: 2; }
 .mx-total b { color: var(--mustard); font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
@@ -207,26 +242,80 @@ stat line (yards, TDs, first downs, fumbles) usually produces.</small></div></di
 </div>""")
 
 # ── 4 · Take out the help ─────────────────────────────────────────────────
+def ledger(rows, final_label):
+    """A walk from the raw edge to the final rate, one adjustment per line."""
+    out, run = [], 0.0
+    for i, (label, note, v) in enumerate(rows):
+        run += v
+        cls = "start" if i == 0 else ("up" if v > 0.0005 else "down" if v < -0.0005 else "flat")
+        out.append(f'<tr class="{cls}"><td class="lab"><b>{label}</b><small>{note}</small></td>'
+                   f'<td class="v">{"0.000" if abs(v) < 0.0005 else f(v, 3, True)}</td>'
+                   f'<td class="run">{f(run, 3, True)}</td></tr>')
+    out.append(f'<tr class="end"><td class="lab"><b>{final_label}</b></td><td></td>'
+               f'<td class="run">{f(run, 3, True)}</td></tr>')
+    return ('<table class="mx-ledger"><tr><th></th><th>Change</th><th>Running total</th></tr>'
+            + "".join(out) + "</table>")
+
+
+xp, xr, recv = ex["pass"], ex["rush"], ex["receivers"]
+top_r = [(k, v) for k, v in recv.items() if abs(v) >= 0.5]
+best = ", ".join(f"{k} {f(v, 1, True)}" for k, v in top_r[:3] if v > 0)
+worst = ", ".join(f"{k} {f(v, 1, True)}" for k, v in reversed(top_r[-3:]) if v < 0)
+rec_total = sum(recv.values())
+rec_word = "below" if rec_total < 0 else "above"
+recv_rows = "".join(
+    f'<div class="r"><span>{k}</span><span class="{"pos" if v > 0 else "neg"}">{f(v, 1, True)}</span></div>'
+    for k, v in recv.items() if abs(v) >= 0.5)
+
 step(4, "Take out the help, and the luck", f"""
-<p>Raw EPA gives the QB credit for everything around him. MINT fits a model on every play that league
-season to split the credit three ways at once:</p>
-<div class="mx-chips">
-{chip("Receivers", "Yards after catch, tough catches, drops")}
-{chip("Opponents", "Who he faced, and how good their defense was")}
-{chip("Sample size", "Fewer plays → pulled closer to average")}
+<p>Raw EPA gives the QB credit for everything that happened on his plays. MINT fits a model on every
+play of the {SEASON} season that splits that credit between the QB and the people around him, then
+walks his number from <b>raw</b> to <b>his own</b>. Here is each adjustment, per play, against the
+average QB:</p>
+
+<div class="mx-two">
+<div class="mx-card pass"><div class="t">Passing · per dropback</div>
+{ledger([
+    ("Raw edge", "From step 3: his EPA per dropback minus the league's.", xp["raw"]),
+    ("Receivers", f"His targets as a group were {rec_word} average, so "
+     + ("he gets some credit back" if xp["receivers"] > 0 else "some credit goes to them")
+     + " (see the list below).", xp["receivers"]),
+    ("Opponents", "The defenses he faced were " + ("easier" if xp["opponents"] < 0 else "tougher")
+     + " than average, so his number is "
+     + ("trimmed" if xp["opponents"] < 0 else "raised") + ".", xp["opponents"]),
+    ("Sample size", "One season is a small sample, so the estimate is pulled part of the way toward "
+     "what a QB with his workload usually does.", xp["sample"]),
+], "Cam's own passing")}</div>
+
+<div class="mx-card rush"><div class="t">Rushing · per carry</div>
+{ledger([
+    ("Raw edge", "From step 3: his EPA per carry minus the average QB carry.", xr["raw"]),
+    ("Stat-line blend", f"Run EPA is noisy, so {1 - alpha_r:.0%} of the grade comes from what his yards, "
+     "TDs, first downs and fumbles usually produce.", xr["blend"]),
+    ("Blockers", "Carolina's run blocking, judged from every Panther who carried the ball.", xr["blockers"]),
+    ("Opponents", "The run defenses he faced.", xr["opponents"]),
+    ("Sample size & workload", f"Pulled toward what a QB with {n_rush / row['games']:.0f} carries a game usually does. "
+     "Heavy-use running QBs tend to be very good runners, so here the pull is <i>up</i>.", xr["sample"]),
+], "Cam's own running")}</div>
 </div>
-<div class="mx-two" style="margin-top:10px">
-<div class="mx-card pass"><div class="t">Passing, vs the average QB</div><div class="mx-eq">
-raw {f(raw_p - lg_p, 3, True)} → adjusted <span class="res">{f(rp, 3, True)}</span> per dropback
-<small>About half his raw edge came from his receivers, his schedule, or bounces that don't
-repeat. What's left is Cam's own passing.</small></div></div>
-<div class="mx-card rush"><div class="t">Rushing, vs the average QB</div><div class="mx-eq">
-raw {f(raw_r - lg_r, 3, True)} → adjusted <span class="res">{f(rr, 3, True)}</span> per carry
-<small>This goes <i>up</i>: his {f(box['rushing_tds'])} TDs and {f(box['rushing_first_downs'])} first
-downs on the ground grade even better than his run EPA, and nobody else gets credit for a QB run.</small></div></div>
+
+<div class="mx-recv">
+<div class="t">Where the receiver line comes from</div>
+<p>Every pass to a receiver is also graded for the <b>receiver</b>: yards after the catch, contested
+catches, drops, all compared with an average target from the same QB. Each player's total is the points
+he added over an average target. Carolina's {SEASON} pass catchers came to
+<b>{f(rec_total, 1, True)} points</b> combined, {rec_word} average:</p>
+<div class="mx-rlist">{recv_rows}</div>
+<p class="foot">{best} helped Cam; {worst} cost him. MINT takes the group's total off his passing
+({'a minus total, so it adds back' if rec_total < 0 else 'a plus total, so it comes off'}), spread over
+his {n_pass} dropbacks: {f(-rec_total, 1, True)} ÷ {n_pass} = {f(-rec_total / n_pass, 3, True)} per
+dropback. Every QB's receivers get the same treatment, so measured against the average QB's that
+becomes the {f(xp['receivers'], 3, True)} in the ledger.
+Receivers here include running backs and tight ends who were targeted.</p>
 </div>
-<div class="why">These rates are measured against the <b>{SEASON} league average</b>, so every era is
-judged against its own competition.</div>""")
+<div class="why">All of these are measured against the <b>{SEASON} league average</b>, so every era is
+judged against its own competition. The model does these steps together; they are shown one at a time
+so you can see each one's size, and they add up exactly to the final number.</div>""")
 
 # ── 5 · The backup ─────────────────────────────────────────────────────────
 step(5, "Measure against a backup", f"""

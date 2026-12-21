@@ -317,3 +317,86 @@ def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
     out.to_parquet(table, index=False)
     meta.write_text(json.dumps({"key": key, "info": info}, indent=1, default=float))
     return out, info
+
+
+# ── Explaining one season ────────────────────────────────────────────────────
+def explain(raw_dir, weekly: pd.DataFrame, info: dict, name: str, season: int) -> dict:
+    """Split one QB season's pass and rush rates into the model's adjustments.
+
+    Re-solves that season with the saved variance settings (no refit, about a
+    second) and walks from the raw EPA edge to the final rate:
+      pass: raw → receivers' share → opponents → sample size/workload
+      rush: raw → stat-line blend → blockers → opponents → sample size/workload
+    Every number is per play and measured against that season's average QB.
+    """
+    w = _prep(mint_input(raw_dir, weekly))
+
+    def channel(ch):
+        spec, n = CHANNELS[ch], f"n_{ch}"
+        d = w[w["position"].isin(spec["pos"]) & (w[n] > 0)].copy().reset_index(drop=True)
+        d["box"] = _box_epa(d, ch)
+        a = info[ch]["epa_weight"]
+        d["y"] = a * d[spec["epa"]] + (1 - a) * d["box"]
+        d = d[d["season"] == season].reset_index(drop=True)
+        d["passer"] = d["passer"].fillna("none")
+        return d, n
+
+    def solve(d, n, ch, factors, pos):
+        i = info[ch]
+        s = _Season(d, n, factors, pos)
+        b, _, idx = s.solve(i["noise_sd"] ** 2, [i[f"sd_{f}"] ** 2 for f in factors])
+        prior = s.X @ b[:s.p]
+        s.d["rate"] = prior + b[idx[0][s.codes[0]]]
+        for k, f in enumerate(factors[1:], start=1):
+            s.d[f"u_{f}"] = b[idx[k][s.codes[k]]]
+        return s.d, prior, s.w
+
+    # Receivers: what each target-catcher added over an average target.
+    d, n = channel("rec")
+    rd, prior, wt = solve(d, n, "rec", ["player_id", "passer", "opponent_team"], CHANNELS["rec"]["pos"])
+    rd["rec_credit"] = (rd["rate"] - np.average(prior, weights=wt)) * wt
+    rc = rd.groupby(["season", "week", "recent_team"])["rec_credit"].sum().reset_index()
+
+    # Passing.
+    d, n = channel("pass")
+    d["raw_y"] = d["y"]
+    d = d.merge(rc, on=["season", "week", "recent_team"], how="left")
+    team = d.groupby(["season", "week", "recent_team"])[n].transform("sum")
+    d["share"] = d["rec_credit"].fillna(0) * d[n] / team
+    d["y"] -= d["share"]
+    pd_, _, _ = solve(d, n, "pass", ["player_id", "opponent_team"], ["QB"])
+    pd_["opp"] = pd_["u_opponent_team"] * pd_[n]
+    g = pd_.groupby("player_id").agg(n=(n, "sum"), rate=("rate", "first"), raw=("raw_y", "sum"),
+                                     adj=("y", "sum"), opp=("opp", "sum"),
+                                     name=("player_display_name", "last"), team=("recent_team", "last"))
+    N = g["n"].sum()
+    me = g[g["name"] == name].iloc[0]
+    raw = me.raw / me.n - g.raw.sum() / N
+    rec = (me.adj / me.n - g.adj.sum() / N) - raw
+    opp = -(me.opp / me.n - g.opp.sum() / N)
+    final = me.rate - np.average(g.rate, weights=g.n)
+    receivers = (rd[rd["recent_team"] == me.team].groupby("player_display_name")["rec_credit"].sum()
+                 .sort_values(ascending=False))
+    out = {"pass": dict(raw=raw, receivers=rec, opponents=opp,
+                        sample=final - (raw + rec + opp), final=final),
+           "receivers": receivers.to_dict(), "team": me.team}
+
+    # Rushing (QB carries only).
+    d, n = channel("rush")
+    d["raw_y"] = d["rushing_epa"]
+    rr, _, _ = solve(d, n, "rush", ["player_id", "recent_team", "opponent_team"], POS)
+    q = rr[rr["position"] == "QB"].copy()
+    q["tm"], q["op"] = q["u_recent_team"] * q[n], q["u_opponent_team"] * q[n]
+    g = q.groupby("player_id").agg(n=(n, "sum"), rate=("rate", "first"), raw=("raw_y", "sum"),
+                                   y=("y", "sum"), tm=("tm", "sum"), op=("op", "sum"),
+                                   name=("player_display_name", "last"))
+    N = g["n"].sum()
+    me = g[g["name"] == name].iloc[0]
+    raw = me.raw / me.n - g.raw.sum() / N
+    blend = (me.y / me.n - g.y.sum() / N) - raw
+    blockers = -(me.tm / me.n - g.tm.sum() / N)
+    opp = -(me.op / me.n - g.op.sum() / N)
+    final = me.rate - np.average(g.rate, weights=g.n)
+    out["rush"] = dict(raw=raw, blend=blend, blockers=blockers, opponents=opp,
+                       sample=final - (raw + blend + blockers + opp), final=final)
+    return out
