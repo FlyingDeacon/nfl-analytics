@@ -148,13 +148,13 @@ NAV = [
         ("pages/11_Player_Comparison.py", "Player_Comparison", "Player Comparison", "compare_arrows"),
         ("pages/16_Historical_Player_Stats.py", "Historical_Player_Stats", "Player History", "history")]),
     ("Mini Games", [
-        ("pages/18_QB_Rankings.py", "QB_Rankings", "QB Showdown", "sports_esports")]),
+        ("pages/18_QB_Rankings.py", "QB_Rankings", "QB Showdown", "sports_esports"),
+        ("pages/19_MVP_Marble_Race.py", "MVP_Marble_Race", "MVP Marble Race", "emoji_events")]),
     ("Fantasy", [
         ("pages/5_Fantasy.py", "Fantasy", "Fantasy Leaders", "emoji_events"),
         ("pages/7_Fantasy_Predictions.py", "Fantasy_Predictions", "Fantasy Predictions", "online_prediction"),
         ("pages/8_Draft_Simulator.py", "Draft_Simulator", "Draft Simulator", "sports_football"),
-        ("pages/14_Board_Report_Card.py", "Board_Report_Card", "Board Report Card", "fact_check"),
-        ("pages/10_Fantasy_Football_League.py", "Fantasy_Football_League", "My League", "groups")]),
+        ("pages/14_Board_Report_Card.py", "Board_Report_Card", "Board Report Card", "fact_check")]),
 ]
 # Mobile bottom bar: one tab per section, opening its main page.
 TABS = [("Season", "Schedule", "schedule"), ("Teams", "Team_Ratings", "ratings"),

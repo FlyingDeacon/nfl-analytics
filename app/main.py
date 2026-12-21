@@ -63,13 +63,13 @@ PLAYER_CARDS = [
 ]
 GAME_CARDS = [
     ("QB_Rankings", "QB Showdown", "Pick between two QBs until all 32 are ranked, then face MINT.", "Play", "versus", RED),
+    ("MVP_Marble_Race", "MVP Marble Race", "Win the game, take their marbles. Who has the biggest bag?", "Race", "trophy", MUSTARD),
 ]
 FANTASY_CARDS = [
     ("Fantasy", "Fantasy Leaders", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),
     ("Fantasy_Predictions", "Fantasy Predictions", "Projected points and the draft big board.", "Board", "projections", MUSTARD),
     ("Draft_Simulator", "Draft Simulator", "Mock draft against robots from your own big board.", "Draft", "football", KELLY),
     ("Board_Report_Card", "Board Report Card", "What the preseason board predicted, and what happened.", "Grades", "report", TEAL),
-    ("Fantasy_Football_League", "My League", "Live standings, rosters and matchups from ESPN.", "Live", "crown", ORANGE),
 ]
 
 # (heading, cards); card numbers run on from one set to the next.
@@ -351,7 +351,7 @@ st.markdown(f"""
 <div class="hx-report">
 <span class="hx-k">★ Scouting report ★</span>
 <p>Every NFL team and player since {_first}, on one set of cards. Look up <b>scores, standings and team ratings</b>, pull any player's <b>career card</b>, and see what our model projects for <b>every game of the {_last} season</b>.</p>
-<p>Playing fantasy? Rank players, run a <b>mock draft</b> and follow <b>your league</b> week by week.</p>
+<p>Playing fantasy? Rank players, and run a <b>mock draft</b>.</p>
 <div class="hx-cta">
 <a href="/Player_Search" target="_self">Pull a player card →</a>
 <a href="/Current_Standings" target="_self" class="alt">Current standings</a>

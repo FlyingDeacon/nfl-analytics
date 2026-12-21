@@ -148,6 +148,7 @@ PAGE_ICONS = {
     "Team_Profile": "helmet", "Fantasy_Predictions": "projections",
     "Current_Standings": "trophy", "Historical_Player_Stats": "trends", "MINT_Example": "report",
     "QB_Rankings": "versus",
+    "MVP_Marble_Race": "trophy",
 }
 
 
