@@ -256,12 +256,27 @@ def build_mint(weekly: pd.DataFrame, schedules: pd.DataFrame,
 # beside the data and reused for as long as the player logs are byte-for-byte
 # the same. The key is a hash of the files, not their mtimes: a git checkout
 # rewrites every mtime but not the content.
-def _fingerprint(*paths) -> str:
+def _fingerprint(*paths, extra: str = "") -> str:
     import hashlib
     h = hashlib.sha1()
     for p in paths:
         h.update(Path(p).read_bytes())
+    h.update(extra.encode())
     return h.hexdigest()
+
+
+def _model_source() -> str:
+    """The code and settings that decide MINT's numbers, as one string.
+
+    Part of the saved file's key, so changing the method refits. Only the fit
+    itself counts: adding a helper elsewhere in this file (like explain())
+    leaves the key alone, so it doesn't cost visitors a minutes-long refit.
+    """
+    import inspect
+    parts = [inspect.getsource(o) for o in
+             (_prep, _box_epa, _blend_weight, _Season, _fit, points_per_win, build_mint, mint_input)]
+    parts.append(repr((POS, JOBS, POOL, EM_ITERS, CHANNELS)))
+    return "\n".join(parts)
 
 
 def history_path(raw_dir) -> Path:
@@ -300,8 +315,8 @@ def load_or_build(raw_dir, derived_dir, weekly=None, schedules=None):
     # schedules.csv, which feeds nothing but points-per-win; refitting for that
     # would cost every deployed visitor minutes for a rounding change.
     srcs = [raw / "weekly.csv"] + ([history_path(raw)] if history_path(raw).exists() else [])
-    # This file is part of the key too, so a change to the method refits.
-    key = _fingerprint(*srcs, Path(__file__))
+    # The fitting code is part of the key too, so a change to the method refits.
+    key = _fingerprint(*srcs, extra=_model_source())
     table, meta = der / "mint.parquet", der / "mint.json"
     if table.exists() and meta.exists():
         m = json.loads(meta.read_text())
