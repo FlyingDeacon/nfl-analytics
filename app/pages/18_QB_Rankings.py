@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from utils.styles import NFL_CSS
-from utils.data_loader import get_base_dir, _file_mtime
+from utils.data_loader import load_teams, get_base_dir, _file_mtime
 from utils.helmets import helmet_img
 from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
@@ -55,6 +55,7 @@ def _qbs(mtime: float) -> pd.DataFrame:
 
 QBS = _qbs(_file_mtime(DERIVED / "mint.parquet"))
 N = len(QBS)
+COLORS = dict(load_teams()[["team_abbr", "team_color"]].values)
 
 
 def _groups(wins: list, met: set, rng: random.Random) -> list:
@@ -114,7 +115,7 @@ def _strengths(results: list) -> list:
 def _card(i: int) -> str:
     r = QBS.iloc[i]
     face = f'<img class="qbg-face" src="{html.escape(r["face"])}" alt="">' if r["face"] else ""
-    return (f'<div class="qbg-card"><div class="qbg-art">{face}</div>'
+    return (f'<div class="qbg-card" style="--team: {COLORS.get(r["team"], "#2b211c")}"><div class="qbg-art">{face}</div>'
             f'<div class="qbg-badges">{helmet_img(r["team"], size=72)}</div>'
             f'<div class="qbg-name">{html.escape(r["player"])}</div></div>')
 
@@ -158,10 +159,12 @@ st.markdown("""<style>
 [class*="st-key-qbg_side"]:has(button:focus-visible) .qbg-card { outline: 4px solid var(--red);
   outline-offset: 3px; }
 /* On hover the card lifts a little, like pulling it out of the stack */
-.qbg-card { transition: transform 0.25s ease-out, box-shadow 0.25s ease-out; }
+.qbg-card { transition: transform 0.25s ease-out, box-shadow 0.25s ease-out,
+  background-color 0.25s, border-color 0.25s; }
 @media (hover: hover) {
   [class*="st-key-qbg_side"]:hover .qbg-card { transform: translateY(-10px);
-    box-shadow: 7px 12px 0 var(--ink); }
+    box-shadow: 7px 12px 0 var(--ink); border-color: var(--team);
+    background: color-mix(in srgb, var(--team) 18%, var(--stock-light)); }
 }
 @media (prefers-reduced-motion: reduce) { .qbg-card { transition: none; } }
 [class*="st-key-qbg_side"]:active .qbg-card { transform: scale(0.97); box-shadow: 2px 2px 0 var(--ink); }
