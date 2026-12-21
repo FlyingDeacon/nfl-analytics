@@ -16,7 +16,8 @@ from utils.styles import NFL_CSS, TEAM_COLORS, PLOTLY_LAYOUT
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
 from utils.nav import render_sidebar_nav
 from utils.filters import filter_bar
-from utils.mint import load_or_build, history_path
+from utils.mint import load_or_build, history_path, mint_input
+from utils.awards import mvp_place, honors_icon, legend_icon
 from utils.art import cartoon
 
 st.set_page_config(page_title="Historical Player Stats · NFL", page_icon="📈", layout="wide")
@@ -87,6 +88,42 @@ CUR = int(q["season"].max())
 first = int(q["season"].min())
 w_all = load_weekly(W_MTIME)
 cur_week = int(w_all.loc[w_all["season"] == CUR, "week"].max())
+
+
+@st.cache_data(show_spinner=False)
+def _leaders(w_mtime: float, h_mtime: float) -> pd.DataFrame:
+    """Each season's regular-season leaders in passing yards and passing TDs."""
+    w = mint_input(RAW, load_weekly(w_mtime))
+    w = w[w["season_type"] == "REG"]
+    t = w.groupby(["season", "player_id"])[["passing_yards", "passing_tds"]].sum().reset_index()
+    for c, flag in (("passing_yards", "yds_lead"), ("passing_tds", "td_lead")):
+        t[flag] = t[c] == t.groupby("season")[c].transform("max")   # ties share it
+    return t[t["yds_lead"] | t["td_lead"]][["season", "player_id", "yds_lead", "td_lead"]]
+
+
+q = q.merge(_leaders(W_MTIME, _file_mtime(history_path(RAW))),
+            on=["season", "player_id"], how="left")
+q[["yds_lead", "td_lead"]] = q[["yds_lead", "td_lead"]].fillna(False).astype(bool)
+q["mvp"] = [mvp_place(y, n) for y, n in zip(q["season"], q["player"])]
+q["honors"] = [honors_icon(m, y, t) for m, y, t in zip(q["mvp"], q["yds_lead"], q["td_lead"])]
+# A blank image, so a row without honors shows nothing rather than "None".
+_BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+q["honors"] = q["honors"].fillna(_BLANK)
+HONORS = st.column_config.ImageColumn("Honors", width=112,
+                                      help="AP MVP finish, passing-yards leader, passing-TD leader. "
+                                           "See the key above the table.")
+
+
+def _legend(current: bool = False) -> None:
+    items = [("mvp1", "MVP"), ("mvp2", "2nd in MVP vote"), ("mvp3", "3rd in MVP vote"),
+             ("yards", "Led NFL in passing yards"), ("tds", "Led NFL in passing TDs")]
+    if current:
+        items = [("yards", f"Leads NFL in passing yards (through week {cur_week})"),
+                 ("tds", "Leads NFL in passing TDs")]
+    chips = "".join(f'<span class="hon-chip"><img src="{legend_icon(k)}" alt="">{t}</span>'
+                    for k, t in items)
+    st.markdown(f'<div class="hon-legend"><span class="hon-key">Key</span>{chips}</div>',
+                unsafe_allow_html=True)
 
 # ── How MINT works: the illustrated explainer ───────────────────────────────
 st.markdown("""<style>
@@ -169,6 +206,13 @@ with filter_bar("hps"):
 
 st.markdown("""<style>
 .mint-note { font-size: 0.85rem; color: #4a3b2b; margin: -4px 0 10px; }
+.hon-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  background: var(--stock-light); border: 2px solid var(--ink); border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--ink); padding: 8px 12px; margin: 4px 0 12px; }
+.hon-key { font-family: var(--font-label); font-weight: 700; font-size: .72rem; letter-spacing: .16em;
+  text-transform: uppercase; background: var(--ink); color: #f8f0dc; border-radius: 3px; padding: 1px 8px; }
+.hon-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--ink); }
+.hon-chip img { height: 28px; width: auto; }
 </style>""", unsafe_allow_html=True)
 
 
@@ -201,7 +245,7 @@ def _pale(c: str) -> bool:
 
 def _table(df, cols, config, height=None):
     st.dataframe(df[cols], hide_index=True, use_container_width=True,
-                 column_config=config, height=height or "auto")
+                 column_config=config, height=height or "auto", row_height=40)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -312,10 +356,11 @@ elif view == "Best Seasons":
     st.markdown('<div class="mint-note">The ± column is the rough uncertainty in each '
                 'season\'s MINT; seasons within it of each other are close to a tie.</div>',
                 unsafe_allow_html=True)
-    _table(b, ["rank", "face", "player", "season", "team", "games", "n_pass", "epa_db",
+    _legend()
+    _table(b, ["rank", "face", "player", "honors", "season", "team", "games", "n_pass", "epa_db",
                "above_avg", "mint", "wins", "range"], {
         "rank": st.column_config.NumberColumn("#", width="small"),
-        "face": FACE, "player": "QB",
+        "face": FACE, "player": "QB", "honors": HONORS,
         "season": st.column_config.NumberColumn("Season", format="%d"),
         "team": "Team", "games": "Games",
         "n_pass": st.column_config.NumberColumn("Dropbacks", format="%d"),
@@ -348,10 +393,11 @@ else:
         if len(best_rate):
             r = best_rate.iloc[0]
             k3.metric("Best EPA per dropback", r["player"], f"{r['epa_db']:+.3f}")
-    _table(c, ["rank", "face", "player", "team", "games", "n_pass", "epa_db", "above_avg",
+    _legend(current=True)
+    _table(c, ["rank", "face", "player", "honors", "team", "games", "n_pass", "epa_db", "above_avg",
                "mint", "wins", "mint_pg", "pace", "pace_rank"], {
         "rank": st.column_config.NumberColumn("#", width="small"),
-        "face": FACE, "player": "QB", "team": "Team", "games": "Games",
+        "face": FACE, "player": "QB", "honors": HONORS, "team": "Team", "games": "Games",
         "n_pass": st.column_config.NumberColumn("Dropbacks", format="%d"),
         "epa_db": st.column_config.NumberColumn("EPA/db vs avg", help=HELP_EPA, format="%+.3f"),
         "above_avg": _pts("Pts vs avg", HELP_AVG),
