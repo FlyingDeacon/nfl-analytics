@@ -11,6 +11,7 @@ import streamlit as st
 
 from utils.styles import NFL_CSS
 from utils.data_loader import load_weekly, load_schedules, get_base_dir, _file_mtime
+from utils.awards import MVP, career_legend_icon
 from utils.mint import load_extras
 from utils.nav import render_sidebar_nav
 
@@ -18,7 +19,7 @@ st.set_page_config(page_title="MVP Marble Race · NFL", page_icon="🔮", layout
 st.markdown(NFL_CSS, unsafe_allow_html=True)
 render_sidebar_nav(current_page="19_MVP_Marble_Race")
 
-SEASON = 2026
+SEASONS = list(range(2026, 2015, -1))     # weekly EPA starts in 2016
 START = 100.0
 ANTE = 0.10         # of every player's bag, each time his team plays
 # How each game's pot is split. Winning is only a slice, so a great game in a
@@ -39,18 +40,18 @@ BASE = get_base_dir()
 
 
 @st.cache_data(show_spinner="Rolling the marbles...")
-def _race(weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
+def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
     """One row per player per team game: ante paid, each prize won and the total.
 
     Both teams ante, including players who sat out. Production is shared by
     production score, impact by expected points added (EPA), and the winning
     prize goes to the winners by production score (to everyone in a tie)."""
     w = load_weekly()
-    w = w[(w["season"] == SEASON) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
+    w = w[(w["season"] == season) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
     w = w.assign(epa=w[EPA].fillna(0).sum(axis=1), pts=w[list(SCORE)].fillna(0).mul(pd.Series(SCORE)).sum(axis=1))
     box = {k: g for k, g in w.groupby(["week", "recent_team"])}
     d = load_schedules()
-    d = d[(d["season"] == SEASON) & (d["game_type"] == "REG") & d["home_score"].notna()]
+    d = d[(d["season"] == season) & (d["game_type"] == "REG") & d["home_score"].notna()]
     bag, who, log = {}, {}, []
     for g in d.sort_values(["week", "gameday"]).itertuples():
         home, away = box.get((g.week, g.home_team)), box.get((g.week, g.away_team))
@@ -103,9 +104,9 @@ def _face(url, cls: str, title: str = "") -> str:
 
 
 @st.cache_data(show_spinner=False)
-def _mint_ranks(mtime: float) -> dict:
+def _mint_ranks(season: int, mtime: float) -> dict:
     t = pd.read_parquet(BASE / "data" / "derived" / "mint.parquet")
-    t = t[t["season"] == SEASON]
+    t = t[t["season"] == season]
     return dict(zip(t["player_id"], t["mint"].rank(ascending=False, method="min").astype(int)))
 
 
@@ -131,6 +132,14 @@ st.markdown("""<style>
 .lb-c span { display: block; font-size: 0.72rem; font-weight: 600; line-height: 1.1;
   white-space: nowrap; }
 .lb-c span b { font-size: 0.6rem; margin-left: 1px; }
+.lb-c { position: relative; }
+.lb-mvp { height: 20px; width: auto; }
+.lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
+.lb-now .lb-mvp { position: static; flex: none; order: 3; height: 26px; margin-left: auto; }
+.lb-verdict { display: flex; align-items: center; gap: 14px; border: 3px solid var(--ink);
+  border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); background: var(--stock-light);
+  padding: 10px 16px; margin: 0 6px 1rem 0; }
+.lb-verdict .lb-mvp { height: 44px; flex: none; }
 .lb-now { display: flex; align-items: center; gap: 6px; }
 .lb-now .lb-face { margin: 0; flex: none; }
 .lb-now b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.85rem;
@@ -177,7 +186,8 @@ st.markdown("""
 <div class="gold-rule"></div>
 """, unsafe_allow_html=True)
 
-log = _race(_file_mtime(BASE / "data" / "raw" / "weekly.csv"),
+SEASON = st.radio("Season", SEASONS, horizontal=True)
+log = _race(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"),
             _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
 if log.empty:
     st.info(f"The race starts after the first {SEASON} games.")
@@ -189,9 +199,13 @@ info = log.groupby("player_id").last()
 crops = load_extras(BASE / "data" / "derived")[1]
 info["face"] = [crops.get(pid) or url for pid, url in info["face"].items()]
 weeks = list(bags.columns)
-WEEKS = range(1, 19)                    # the full regular season; the rest stay blank
+# The full regular season (17 weeks before 2021); weeks not played yet stay blank
+WEEKS = range(1, 19 if SEASON >= 2021 else 18)
 POSITIONS = ["QB", "RB", "WR", "TE"]
 PLACES = 10
+# Who really won the AP award; empty until it is voted on
+winners = set(info.index[info["player"].isin(MVP.get(SEASON, ((), (), ()))[0])])
+TROPHY = f'<img class="lb-mvp" src="{career_legend_icon("mvp", 48)}" alt="AP MVP" title="AP MVP">'
 
 
 def _example() -> None:
@@ -271,6 +285,22 @@ minus 45 per turnover.
     _example()
 
 st.subheader("Leaderboard")
+final = bags[weeks[-1]]
+pick = info["player"][final.idxmax()]
+if winners:
+    lines = []
+    for pid in winners:
+        place = int(final.rank(ascending=False, method="min")[pid])
+        lines.append(f"<b>{html.escape(info['player'][pid])}</b> won the {SEASON} AP MVP and "
+                     + (f"won the marble race too, with {final[pid]:.0f} marbles."
+                        if place == 1 else
+                        f"finished #{place} in the marble race with {final[pid]:.0f} marbles. "
+                        f"The marbles picked <b>{html.escape(pick)}</b> ({final.max():.0f})."))
+    verdict = " ".join(lines)
+else:
+    verdict = (f"The {SEASON} AP MVP has not been awarded yet. Right now the marbles pick "
+               f"<b>{html.escape(pick)}</b>.")
+st.markdown(f'<div class="lb-verdict">{TROPHY}<div>{verdict}</div></div>', unsafe_allow_html=True)
 group = st.radio("Who's racing", ["Everyone", *POSITIONS], horizontal=True)
 pool = bags if group == "Everyone" else bags[bags.index.map(info["position"]) == group]
 # week -> the ten biggest bags, in order
@@ -278,7 +308,8 @@ board = {w: list(pool[w].nlargest(PLACES).index) for w in weeks}
 last = weeks[-1]
 st.markdown('<div class="lb-key">Each face is who held that place after the week, with their '
             'marbles below. <span><b class="up">▲</b> up or <b class="down">▼</b> down from the '
-            'week before.</span> <span>Hover or tap a face to follow that player.</span></div>',
+            'week before.</span> <span>Hover or tap a face to follow that player.</span>'
+            + (" <span>The trophy marks the real MVP.</span>" if winners else "") + "</div>",
             unsafe_allow_html=True)
 
 seen = {}                               # player -> class used by the follow effect
@@ -299,25 +330,29 @@ for place in range(PLACES):
                     else '<b class="down">▼</b>' if was < place else "")
         name = f'{info["player"][pid]}, {pool[w][pid]:.0f} marbles'
         cells += (f'<td><div class="lb-c {cls}">{_face(info["face"][pid], "lb-face", name)}'
+                  f'{TROPHY if pid in winners else ""}'
                   f'<span>{pool[w][pid]:.0f}{move}</span></div></td>')
     now = ""
     if place < len(board[last]):
         p = info.loc[board[last][place]]
         now = (f'<div class="lb-c lb-now {seen[board[last][place]]}">{_face(p["face"], "lb-face")}'
+               f'{TROPHY if board[last][place] in winners else ""}'
                f'<div><b>{html.escape(p["player"])}</b>'
                f'<span>{pool[last][board[last][place]]:.0f} marbles</span></div></div>')
     rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
 heads = "".join(f"<th>{w}</th>" for w in WEEKS)
 follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for c in seen.values())
 st.markdown(f'<style>{follow}</style><div class="lb-wrap"><table><thead><tr>'
-            f'<th class="place">#</th>{heads}<th class="now">Now</th></tr></thead>'
+            f'<th class="place">#</th>{heads}<th class="now">{"Final" if last == WEEKS[-1] else "Now"}</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
 
 st.subheader("Open a bag")
-who = st.selectbox("Player", board[last], format_func=info["player"].get)
-mint = _mint_ranks(_file_mtime(BASE / "data" / "derived" / "mint.parquet"))
+# The real MVP can be opened even from outside the top ten
+who = st.selectbox("Player", board[last] + [p for p in winners if p in pool.index and p not in board[last]],
+                   format_func=info["player"].get)
+mint = _mint_ranks(SEASON, _file_mtime(BASE / "data" / "derived" / "mint.parquet"))
 if who in mint:
-    st.caption(f"{info['player'][who]} is #{mint[who]} in MINT among all players this season.")
+    st.caption(f"{info['player'][who]} is #{mint[who]} in MINT among all players in {SEASON}.")
 games = log[log["player_id"] == who].set_index("week", drop=False)
 
 # Season progress: one bar a week, starting from everyone's opening bag
@@ -343,7 +378,7 @@ st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class=
             f'<div class="bg-chart">{bars}</div>', unsafe_allow_html=True)
 
 week = st.selectbox("How one week was worked out", list(games.index[::-1]),
-                    key=f"bag_week_{who}",     # a fresh picker for each player
+                    key=f"bag_week_{SEASON}_{who}",     # a fresh picker for each player
                     format_func=lambda w: f"Week {w}: {games.loc[w, 'result']} vs {games.loc[w, 'opp']}")
 g = games.loc[week]
 played = pd.notna(g["score"])
