@@ -35,6 +35,11 @@ SCORE = {"passing_yards": 0.5, "rushing_yards": 1, "receiving_yards": 1,
          "passing_tds": 20, "rushing_tds": 20, "receiving_tds": 20,
          "interceptions": -45, "sack_fumbles_lost": -45,
          "rushing_fumbles_lost": -45, "receiving_fumbles_lost": -45}
+# End-of-season bonus for leading the league in one of these
+CROWN = 25
+CROWNS = {"passing_yards": "Passing yards", "passing_tds": "Passing TDs",
+          "rushing_yards": "Rushing yards", "rushing_tds": "Rushing TDs",
+          "receiving_yards": "Receiving yards", "receiving_tds": "Receiving TDs"}
 # How well the voters did, by where their MVP finished in marbles (worst place, grade)
 GRADES = [(1, "Nailed it", "good"), (3, "Near miss", "near"), (6, "Big miss", "bad"),
           (10**6, "Egregious", "bad")]
@@ -114,6 +119,18 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
                                       "ante", *PRIZES, "marbles"])
 
 
+@st.cache_data(show_spinner=False)
+def _crowns(season: int, weekly_mtime: float, sched_mtime: float) -> tuple:
+    """({stat: (leading total, [player ids])}, whether the regular season is over)."""
+    w = load_weekly()
+    w = w[(w["season"] == season) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
+    sums = w.groupby("player_id")[list(CROWNS)].sum()
+    d = load_schedules()
+    d = d[(d["season"] == season) & (d["game_type"] == "REG")]
+    return ({k: (int(sums[k].max()), list(sums.index[sums[k] == sums[k].max()])) for k in CROWNS},
+            bool(d["home_score"].notna().all()))
+
+
 def _by_week(log: pd.DataFrame) -> pd.DataFrame:
     """Marbles after every week, one row per player; a bye carries the bag over."""
     return log.pivot_table(index="player_id", columns="week", values="marbles",
@@ -155,6 +172,17 @@ st.markdown("""<style>
 .lb-c span { display: block; font-size: 0.72rem; font-weight: 600; line-height: 1.1;
   white-space: nowrap; }
 .lb-c span b { font-size: 0.6rem; margin-left: 1px; }
+.cr-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+  margin: 0 6px 1.2rem 0; }
+.cr { border: 2px solid var(--ink); border-radius: 8px; background: var(--stock-light);
+  box-shadow: 3px 3px 0 var(--ink); padding: 8px; text-align: center; }
+.cr small { display: block; font-weight: 600; }
+.cr-f { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 4px 0; }
+.cr .lb-face { width: 44px; height: 44px; margin: 0; }
+.cr b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.9rem;
+  line-height: 1.15; }
+.cr span { font-size: 0.85rem; }
+@media (max-width: 900px) { .cr-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lb-c { position: relative; }
 .lb-mvp { height: 20px; width: auto; }
 .lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
@@ -238,6 +266,14 @@ weeks = list(bags.columns)
 WEEKS = range(1, 19 if SEASON >= 2021 else 18)
 POSITIONS = ["QB", "RB", "WR", "TE"]
 PLACES = 10
+# Crowns are paid once, after the last game; until then they are only "on track"
+crowns, season_over = _crowns(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"),
+                              _file_mtime(BASE / "data" / "raw" / "schedules.csv"))
+bonus = pd.Series(0, index=bags.index)
+if season_over:
+    for _, holders in crowns.values():
+        bonus[holders] += CROWN
+totals = bags[weeks[-1]] + bonus
 # Who really won the AP award; empty until it is voted on
 winners = set(info.index[info["player"].isin(MVP.get(SEASON, ((), (), ()))[0])])
 TROPHY = f'<img class="lb-mvp" src="{career_legend_icon("mvp", 48)}" alt="AP MVP" title="AP MVP">'
@@ -246,7 +282,7 @@ TROPHY = f'<img class="lb-mvp" src="{career_legend_icon("mvp", 48)}" alt="AP MVP
 def _example() -> None:
     """Work through the leader's latest winning game, one step at a time."""
     paid = log[(log[list(PRIZES)] > 0).all(axis=1)]
-    mine = paid[paid["player_id"] == bags[weeks[-1]].idxmax()]
+    mine = paid[paid["player_id"] == totals.idxmax()]
     x = (mine if len(mine) else paid).iloc[-1]
     w = load_weekly()
     line = w[(w["season"] == SEASON) & (w["week"] == x["week"])
@@ -316,11 +352,15 @@ more than what you put in.
 
 **Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
 minus 45 per turnover.
+
+**Crowns:** when the regular season ends, the league leader in each of six stats gets a
+**{CROWN}-marble** bonus: passing, rushing and receiving yards, and passing, rushing and
+receiving touchdowns. Players who tie each get the full {CROWN}.
 """)
     _example()
 
 st.subheader("Leaderboard")
-final = bags[weeks[-1]]
+final = totals
 pick = info["player"][final.idxmax()]
 if winners:
     lines = []
@@ -354,6 +394,7 @@ st.markdown('<div class="lb-key">Each face is who held that place after the week
             + (" <span>The trophy marks the real MVP.</span>" if winners else "") + "</div>",
             unsafe_allow_html=True)
 
+finish = list(totals[pool.index].nlargest(PLACES).index)     # crowns included
 seen = {}                               # player -> class used by the follow effect
 rows = ""
 for place in range(PLACES):
@@ -375,22 +416,37 @@ for place in range(PLACES):
                   f'{TROPHY if pid in winners else ""}'
                   f'<span>{pool[w][pid]:.0f}{move}</span></div></td>')
     now = ""
-    if place < len(board[last]):
-        p = info.loc[board[last][place]]
-        now = (f'<div class="lb-c lb-now {seen[board[last][place]]}">{_face(p["face"], "lb-face")}'
-               f'{TROPHY if board[last][place] in winners else ""}'
+    if place < len(finish):
+        pid = finish[place]
+        p = info.loc[pid]
+        extra = f'<span class="up">+{bonus[pid]} crowns</span>' if bonus[pid] else ""
+        now = (f'<div class="lb-c lb-now {seen.setdefault(pid, f"f{len(seen)}")}">'
+               f'{_face(p["face"], "lb-face")}{TROPHY if pid in winners else ""}'
                f'<div><b>{html.escape(p["player"])}</b>'
-               f'<span>{pool[last][board[last][place]]:.0f} marbles</span></div></div>')
+               f'<span>{totals[pid]:.0f} marbles</span>{extra}</div></div>')
     rows += f'<tr><td class="place">{place + 1}</td>{cells}<td class="now">{now}</td></tr>'
 heads = "".join(f"<th>{w}</th>" for w in WEEKS)
 follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for c in seen.values())
 st.markdown(f'<style>{follow}</style><div class="lb-wrap"><table><thead><tr>'
-            f'<th class="place">#</th>{heads}<th class="now">{"Final" if last == WEEKS[-1] else "Now"}</th></tr></thead>'
+            f'<th class="place">#</th>{heads}<th class="now">{"Final" if season_over else "Now"}</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
+
+st.subheader("Crowns")
+cards = ""
+for k, (lead, holders) in crowns.items():
+    names = ", ".join(html.escape(info["player"][p]) for p in holders)
+    faces = "".join(_face(info["face"][p], "lb-face", info["player"][p]) for p in holders)
+    cards += (f'<div class="cr"><small>{CROWNS[k]}</small><div class="cr-f">{faces}</div>'
+              f'<b>{names}</b><span>{lead:,}</span></div>')
+st.markdown('<div class="lb-key">' + (
+    f"Each league leader was paid <b>{CROWN} marbles</b> after the final week. They count in the "
+    "Final column." if season_over else
+    f"On track for <b>{CROWN} marbles</b> each. Nothing is paid until the regular season ends.")
+    + f'</div><div class="cr-row">{cards}</div>', unsafe_allow_html=True)
 
 st.subheader("Open a bag")
 # The real MVP can be opened even from outside the top ten
-who = st.selectbox("Player", board[last] + [p for p in winners if p in pool.index and p not in board[last]],
+who = st.selectbox("Player", finish + [p for p in winners if p in pool.index and p not in finish],
                    format_func=info["player"].get)
 mint = _mint_ranks(SEASON, _file_mtime(BASE / "data" / "derived" / "mint.parquet"))
 if who in mint:
@@ -398,7 +454,7 @@ if who in mint:
 games = log[log["player_id"] == who].set_index("week", drop=False)
 
 # Season progress: one bar a week, starting from everyone's opening bag
-tall = max(games["marbles"].max(), START)
+tall = max(games["marbles"].max(), START, totals[who])
 bars = (f'<div class="bg-w"><span>{START:.0f}</span><i style="height:{START / tall * 110:.0f}px"></i>'
         "<small>Start</small></div>")
 held = START
@@ -415,6 +471,12 @@ for w in WEEKS:
     height = 0 if tone == "none" else held / tall * 110
     bars += (f'<div class="bg-w"><span>{label}</span><i class="{tone}" style="height:{height:.0f}px"></i>'
              f"<small>{w}</small></div>")
+if bonus[who]:
+    bars += (f'<div class="bg-w"><span>{totals[who]:.0f}</span>'
+             f'<i style="height:{totals[who] / tall * 110:.0f}px"></i><small>Final</small></div>')
+    won = [CROWNS[k].lower().replace("tds", "TDs") for k, (_, holders) in crowns.items() if who in holders]
+    st.markdown(f"Led the league in **{' and '.join(won)}**, so {bags[last][who]:.0f} after the last "
+                f"week plus {bonus[who]} in crowns makes **{totals[who]:.0f} marbles**.")
 st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class="up">Green</b> weeks '
             'grew the bag, <b class="down">red</b> weeks shrank it.</span></div>'
             f'<div class="bg-chart">{bars}</div>', unsafe_allow_html=True)
