@@ -1,4 +1,4 @@
-"""Mini game: every skill player puts 10 marbles into each team game's pot and wins them
+"""Mini game: every skill player pays 10 marbles to play each team game and wins them
 back by playing well, with a smaller prize for winning. The biggest bag leads
 the MVP race."""
 import base64
@@ -24,6 +24,9 @@ render_sidebar_nav(current_page="19_MVP_Marble_Race")
 SEASONS = list(range(2026, 2014, -1))
 START = 200.0       # enough that a full season of paying in cannot empty a bag
 ANTE = 10.0         # marbles every player puts in each time their team plays
+# Every game pays out the same. A pot made of the antes grew all season as more
+# players appeared, which made late games worth more than early ones.
+POT = 300.0
 # How each game's pot is split. Winning is only a slice, so a great game in a
 # loss still pays and a passenger on a good team does not get rich.
 PRIZES = {"production": 0.45, "impact": 0.45, "winning": 0.10}
@@ -53,14 +56,15 @@ GRADES = [(1, "Nailed it", "good"), (3, "Near miss", "near"), (6, "Big miss", "b
 QUIPS = {
     2015: "Forty-five touchdowns, a 15-1 record and a whole lot of dabbing. Tom Brady edged him "
           "by a whisker in marbles, but nobody ever did his dance at a wedding.",
-    2016: "Tom Brady sat out the first four games and still ended up with more marbles. "
-          "But sure, attendance matters.",
-    2017: "The voters took Tom Brady over Case Keenum. The marbles demand a recount. "
-          "The marbles may also have been drinking.",
+    2016: "Dak Prescott was a rookie, and the marbles had him ahead of Matt Ryan. The voters "
+          "apparently asked to see some ID.",
+    2017: "The voters took Tom Brady, and for once so did the marbles, by 16. Case Keenum "
+          "would like a word.",
     2018: "Fifty touchdown passes. A golden retriever could have filled out this ballot.",
     2019: "He led the league in touchdown passes and ran like the building was on fire. "
           "Even the voters couldn't mess this one up.",
-    2020: "Forty-eight touchdowns, five picks. Congratulations to the voters on owning a television.",
+    2020: "Forty-eight touchdowns, five picks. Patrick Mahomes had five more marbles, but "
+          "nobody is going to riot over that.",
     2021: "Brady led the league in passing yards and touchdowns. The voters looked at that and "
           "said, \"Yes, but have you considered the other guy?\"",
     2022: "Most yards, most touchdowns, most marbles. It was an open-book test and they passed.",
@@ -107,7 +111,7 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
                 if info[2] in margin and suited.get((g.week, pid), info[2]) == info[2]}
         for team in margin:
             team_games[team] = team_games.get(team, 0) + 1
-        pot = sum(ante.values())
+        pot = POT
         pts = {pid: max(r.pts, 0.0) for pid, r in played.items()}
         claims = {
             "production": pts,
@@ -450,9 +454,9 @@ def _example() -> None:
 
 **Worked example: {x["player"]}, week {x["week"]} ({x["result"]} vs {x["opp"]})**
 
-**1. Fill the pot.** {who} started the week with {x["start"]:.1f} marbles and put in
-**{ANTE:.0f}**, the same as everyone. Add everyone else on both teams and the pot was
-**{x["pot"]:.1f}**. It splits into {size["production"]:.1f} for production, {size["impact"]:.1f}
+**1. Pay to play.** {who} started the week with {x["start"]:.1f} marbles and put in
+**{ANTE:.0f}**, the same as everyone. This game's pot, like every game's, was
+**{x["pot"]:.0f}**. It splits into {size["production"]:.1f} for production, {size["impact"]:.1f}
 for impact and {size["winning"]:.1f} for winning.
 
 **2. Add up production points.**
@@ -487,10 +491,12 @@ with st.expander("House rules"):
     st.markdown(f"""
 **The goal:** finish the season with the most marbles. Everyone starts with **{START:.0f}**.
 
-**Every game has a pot.** Each player on both teams puts in **{ANTE:.0f} marbles**, every game.
+**Pay to play.** Each player on both teams puts in **{ANTE:.0f} marbles**, every game.
 Players who sit out still pay, so missing games hurts. A player who first appears mid-season
-is charged for the team games before that. Because the payment never changes, a great game in
-week 1 counts as much as one in the last week.
+is charged for the team games before that.
+
+**Every game pays out the same pot of {POT:.0f} marbles,** so a great game in week 1 counts
+as much as one in the last week.
 
 **The pot is paid out as three prizes:**
 
@@ -745,8 +751,8 @@ steps += [("=", "Finished with", g["marbles"], f"{g['marbles'] - g['start']:+.0f
 st.markdown('<div class="bg-steps">' + "".join(
     f'<div class="bg-step {tone}"><small>{name}</small><b>{sign} {n:.0f}</b><span>{why}</span></div>'
     for sign, name, n, why, tone in steps) + "</div>", unsafe_allow_html=True)
-st.caption(f"Both teams put {g['pot']:,.0f} marbles in this game's pot. Numbers are rounded, so a "
-           "sum can look off by one.")
+st.caption(f"Every game's pot is {POT:.0f} marbles. Numbers are rounded, so a sum can look off "
+           "by one.")
 
 st.markdown("**Every week**")
 st.dataframe(
