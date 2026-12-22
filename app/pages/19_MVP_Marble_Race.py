@@ -1,6 +1,6 @@
-"""Mini game: every skill player pays 10 marbles to play each team game and wins them
-back by playing well, with a smaller prize for winning. The biggest bag leads
-the MVP race."""
+"""Mini game: every game hands out a pot of marbles to the players who played
+best, with a smaller share for winning. Crowns add a bonus at season's end, and
+the biggest bag leads the MVP race."""
 import base64
 import html
 import sys
@@ -22,10 +22,7 @@ st.markdown(NFL_CSS, unsafe_allow_html=True)
 render_sidebar_nav(current_page="19_MVP_Marble_Race")
 
 SEASONS = list(range(2026, 2014, -1))
-START = 200.0       # enough that a full season of paying in cannot empty a bag
-ANTE = 10.0         # marbles every player puts in each time their team plays
-# Every game pays out the same. A pot made of the antes grew all season as more
-# players appeared, which made late games worth more than early ones.
+# Every game pays out the same, so a week 1 game counts as much as a week 18 one
 POT = 300.0
 # How each game's pot is split. Winning is only a slice, so a great game in a
 # loss still pays and a passenger on a good team does not get rich.
@@ -81,37 +78,32 @@ BASE = get_base_dir()
 
 @st.cache_data(show_spinner="Rolling the marbles...")
 def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
-    """One row per player per team game: ante paid, each prize won and the total.
+    """One row per player per team game: each prize won and the running total.
 
-    Both teams ante, including players who sat out. Production is shared by
+    Players who sat out still get a row, with nothing won. Production is shared by
     production score, impact by expected points added (EPA), and the winning
     prize goes to the winners by production score (to everyone in a tie)."""
     w = _stats(season)
     w = w[(w["season"] == season) & (w["season_type"] == "REG") & w["position"].isin(SKILL)]
     w = w.assign(epa=w[EPA].fillna(0).sum(axis=1), pts=w[list(SCORE)].fillna(0).mul(pd.Series(SCORE)).sum(axis=1))
     box = {k: g for k, g in w.groupby(["week", "recent_team"])}
-    # who played for whom, so a traded player never antes for two teams in a week
+    # who played for whom, so a traded player never gets two rows in one week
     suited = dict(zip(zip(w["week"], w["player_id"]), w["recent_team"]))
     d = _games(season)
     d = d[(d["season"] == season) & (d["game_type"] == "REG") & d["home_score"].notna()]
-    bag, who, log, team_games = {}, {}, [], {}
+    bag, who, log = {}, {}, []
     for g in d.sort_values(["week", "gameday"]).itertuples():
         home, away = box.get((g.week, g.home_team)), box.get((g.week, g.away_team))
         if home is None or away is None:
             continue                    # no box score yet
         played = {r.player_id: r for r in pd.concat([home, away]).itertuples()}
         for pid, r in played.items():
-            # a late starter is charged for the games before they arrived, so a
-            # fresh face gets no head start on someone who has paid all season
-            bag.setdefault(pid, START - ANTE * team_games.get(r.recent_team, 0))
+            bag.setdefault(pid, 0.0)
             who[pid] = (r.player_display_name, r.position, r.recent_team, r.headshot_url)
         margin = {g.home_team: g.home_score - g.away_score,
                   g.away_team: g.away_score - g.home_score}
-        ante = {pid: ANTE for pid, info in who.items()
-                if info[2] in margin and suited.get((g.week, pid), info[2]) == info[2]}
-        for team in margin:
-            team_games[team] = team_games.get(team, 0) + 1
-        pot = POT
+        rostered = [pid for pid, info in who.items()
+                    if info[2] in margin and suited.get((g.week, pid), info[2]) == info[2]]
         pts = {pid: max(r.pts, 0.0) for pid, r in played.items()}
         claims = {
             "production": pts,
@@ -121,21 +113,20 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
         won = {}
         for prize, claim in claims.items():
             total = sum(claim.values())
-            won[prize] = {pid: pot * PRIZES[prize] * c / total for pid, c in claim.items()} if total else {}
-        for pid, paid in ante.items():
+            won[prize] = {pid: POT * PRIZES[prize] * c / total for pid, c in claim.items()} if total else {}
+        for pid in rostered:
             name, pos, team, face = who[pid]
             got = [won[prize].get(pid, 0.0) for prize in PRIZES]
-            bag[pid] += sum(got) - paid
+            bag[pid] += sum(got)
             m, r = margin[team], played.get(pid)
             score = (g.home_score, g.away_score) if team == g.home_team else (g.away_score, g.home_score)
             log.append((pid, name, pos, team, face, int(g.week),
                         g.away_team if team == g.home_team else g.home_team,
                         f"{'W' if m > 0 else 'L' if m < 0 else 'T'} {int(score[0])}-{int(score[1])}",
-                        r.pts if r else None, r.epa if r else None, pot, bag[pid] - sum(got) + paid,
-                        -paid, *got, bag[pid]))
+                        r.pts if r else None, r.epa if r else None, bag[pid] - sum(got), *got, bag[pid]))
     return pd.DataFrame(log, columns=["player_id", "player", "position", "team", "face", "week",
-                                      "opp", "result", "score", "epa", "pot", "start",
-                                      "ante", *PRIZES, "marbles"])
+                                      "opp", "result", "score", "epa", "start",
+                                      *PRIZES, "marbles"])
 
 
 def _stats(season: int) -> pd.DataFrame:
@@ -388,7 +379,7 @@ st.markdown("""
     <div class="icon">🔮</div>
     <div>
         <div class="title">MVP Marble Race</div>
-        <div class="subtitle">Ball out, take their marbles. Biggest bag wins the race</div>
+        <div class="subtitle">Ball out, stack up marbles. Biggest bag wins the race</div>
     </div>
 </div>
 <div class="gold-rule"></div>
@@ -446,7 +437,7 @@ def _example() -> None:
         f"| {stat.replace('_', ' ').replace('tds', 'touchdowns').capitalize()} | {line[stat]:.0f} "
         f"| × {each:g} | {line[stat] * each:+.1f} |"
         for stat, each in SCORE.items() if pd.notna(line[stat]) and line[stat])
-    size = {k: x["pot"] * v for k, v in PRIZES.items()}
+    size = {k: POT * v for k, v in PRIZES.items()}
     share = {k: x[k] / size[k] for k in PRIZES}
     who = x["player"].split()[-1] if not x["player"].endswith((".", "II", "III")) else x["player"]
     st.markdown(f"""
@@ -454,10 +445,9 @@ def _example() -> None:
 
 **Worked example: {x["player"]}, week {x["week"]} ({x["result"]} vs {x["opp"]})**
 
-**1. Pay to play.** {who} started the week with {x["start"]:.1f} marbles and put in
-**{ANTE:.0f}**, the same as everyone. This game's pot, like every game's, was
-**{x["pot"]:.0f}**. It splits into {size["production"]:.1f} for production, {size["impact"]:.1f}
-for impact and {size["winning"]:.1f} for winning.
+**1. Open the pot.** {who} started the week with {x["start"]:.1f} marbles. This game's pot,
+like every game's, was **{POT:.0f}**. It splits into {size["production"]:.0f} for production,
+{size["impact"]:.0f} for impact and {size["winning"]:.0f} for winning.
 
 **2. Add up production points.**
 
@@ -479,7 +469,7 @@ of those, or {share["production"]:.1%}. So {who} won {share["production"]:.1%} o
 {x["score"] / share["winning"]:,.1f} production points, and {who} had {share["winning"]:.1%} of
 them. That share of {size["winning"]:.1f} = **{x["winning"]:.1f} marbles**.
 
-**6. Close the bag.** {x["start"]:.1f} − {-x["ante"]:.1f} + {x["production"]:.1f} +
+**6. Close the bag.** {x["start"]:.1f} + {x["production"]:.1f} +
 {x["impact"]:.1f} + {x["winning"]:.1f} = **{x["marbles"]:.1f} marbles**.
 
 Players with a score below zero count as zero when the totals are added up. Numbers are
@@ -489,14 +479,10 @@ rounded, so a sum can be off by a tenth or so.
 
 with st.expander("House rules"):
     st.markdown(f"""
-**The goal:** finish the season with the most marbles. Everyone starts with **{START:.0f}**.
+**The goal:** finish the season with the most marbles.
 
-**Pay to play.** Each player on both teams puts in **{ANTE:.0f} marbles**, every game.
-Players who sit out still pay, so missing games hurts. A player who first appears mid-season
-is charged for the team games before that.
-
-**Every game pays out the same pot of {POT:.0f} marbles,** so a great game in week 1 counts
-as much as one in the last week.
+**Every game pays out {POT:.0f} marbles** to the players in it. Nothing is ever taken away, and a
+great game in week 1 counts as much as one in the last week.
 
 **The pot is paid out as three prizes:**
 
@@ -506,8 +492,7 @@ as much as one in the last week.
 | Impact | {PRIZES["impact"]:.0%} | Both teams | How much your plays helped your team score (EPA) |
 | Winning | {PRIZES["winning"]:.0%} | The winning team | Yards, touchdowns and turnovers |
 
-The better your game, the bigger your slice. A bad game wins nothing, but it never costs
-more than the {ANTE:.0f} you put in.
+The better your game, the bigger your slice. A bad game, or sitting out, wins nothing.
 
 **Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
 minus 45 per turnover.
@@ -689,15 +674,13 @@ if who in mint:
     st.caption(f"{info['player'][who]} is #{mint[who]} in MINT among all players in {SEASON}.")
 games = log[log["player_id"] == who].set_index("week", drop=False)
 
-# Season progress: one bar a week, starting from everyone's opening bag
-tall = max(games["marbles"].max(), START, totals[who])
-bars = (f'<div class="bg-w"><span>{START:.0f}</span><i style="height:{START / tall * 110:.0f}px"></i>'
-        "<small>Start</small></div>")
-held = START
+# Season progress: one bar a week
+tall = max(games["marbles"].max(), totals[who], 1)
+bars, held = "", 0.0
 for w in WEEKS:
     if w in games.index:
         now = games.loc[w, "marbles"]
-        tone = "gain" if now >= held else "loss"
+        tone = "gain" if now > held else "idle"
         held = now
         label = f"{now:.0f}"
     elif games.index.min() < w <= last:
@@ -707,10 +690,6 @@ for w in WEEKS:
     height = 0 if tone == "none" else held / tall * 110
     bars += (f'<div class="bg-w"><span>{label}</span><i class="{tone}" style="height:{height:.0f}px"></i>'
              f"<small>{w}</small></div>")
-missed = START - games["start"].iloc[0]
-if missed > 0:
-    st.caption(f"First appeared in week {games.index.min()}, so {missed:.0f} marbles were taken "
-               "off for the team games before that.")
 if bonus[who]:
     bars += (f'<div class="bg-w"><span>{totals[who]:.0f}</span>'
              f'<i style="height:{totals[who] / tall * 110:.0f}px"></i><small>Final</small></div>')
@@ -721,7 +700,7 @@ if bonus[who]:
     st.markdown(f"**Crowns ({CROWN} each):** {', '.join(won)}. So {bags[last][who]:.0f} after the last "
                 f"week plus {bonus[who]} in crowns makes **{totals[who]:.0f} marbles**.")
 st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class="up">Green</b> weeks '
-            'grew the bag, <b class="down">red</b> weeks shrank it.</span></div>'
+            'added marbles; tan weeks added none.</span></div>'
             f'<div class="bg-chart">{bars}</div>', unsafe_allow_html=True)
 
 week = st.selectbox("How one week was worked out", list(games.index[::-1]),
@@ -733,7 +712,7 @@ played = pd.notna(g["score"])
 
 def _why(prize: str) -> str:
     """The sum behind one prize, in words."""
-    size = g["pot"] * PRIZES[prize]
+    size = POT * PRIZES[prize]
     if not played:
         return "Did not play"
     if prize == "winning" and g["result"].startswith("L"):
@@ -744,8 +723,7 @@ def _why(prize: str) -> str:
     return f"{stat} earned {g[prize] / size:.0%} of the {size:,.0f}-marble prize"
 
 
-steps = [("", "Started with", g["start"], "", "end"),
-         ("−", "Put in", -g["ante"], "The same every game", "loss")]
+steps = [("", "Started with", g["start"], "", "end")]
 steps += [("+", HEADINGS[k], g[k], _why(k), "gain") for k in PRIZES]
 steps += [("=", "Finished with", g["marbles"], f"{g['marbles'] - g['start']:+.0f} on the week", "end")]
 st.markdown('<div class="bg-steps">' + "".join(
@@ -757,12 +735,11 @@ st.caption(f"Every game's pot is {POT:.0f} marbles. Numbers are rounded, so a su
 st.markdown("**Every week**")
 st.dataframe(
     games.assign(net=games["marbles"] - games["start"])[
-        ["week", "opp", "result", "start", "ante", *PRIZES, "net", "marbles"]],
+        ["week", "opp", "result", "start", *PRIZES, "net", "marbles"]],
     hide_index=True, use_container_width=True,
     column_config={
         "week": "Week", "opp": "Opponent", "result": "Result",
         "start": st.column_config.NumberColumn("Started with", format="%.0f"),
-        "ante": st.column_config.NumberColumn("Put in", format="%.0f"),
         **{k: st.column_config.NumberColumn(HEADINGS[k], format="%+.0f") for k in PRIZES},
         "net": st.column_config.NumberColumn("Change (End−Start)", format="%+.0f"),
         "marbles": st.column_config.NumberColumn("Finished with", format="%.0f"),
