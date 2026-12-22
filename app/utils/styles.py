@@ -314,13 +314,15 @@ a { color: var(--royal); }
     color: var(--ink) !important;
 }
 /* The selected option: older Streamlit marks it with kind="...Active", newer
-   with aria-checked="true". */
+   with aria-checked="true", or data-selected="true" when several can be picked. */
 [data-testid="stButtonGroup"] button[kind$="Active"],
+[data-testid="stButtonGroup"] button[data-selected="true"],
 [data-testid="stButtonGroup"] button[aria-checked="true"] {
     background: var(--red) !important;
     color: var(--stock-light) !important;
 }
 [data-testid="stButtonGroup"] button[kind$="Active"] *,
+[data-testid="stButtonGroup"] button[data-selected="true"] *,
 [data-testid="stButtonGroup"] button[aria-checked="true"] * { color: var(--stock-light) !important; }
 
 /* Radio dots and checkboxes in ink */

@@ -169,6 +169,17 @@ def _crowns(season: int, weekly_mtime: float, sched_mtime: float) -> tuple:
             bool(d["home_score"].notna().all()))
 
 
+@st.cache_data(show_spinner=False)
+def _season_stats(season: int, weekly_mtime: float) -> pd.DataFrame:
+    """Regular-season totals per player, with turnovers and EPA added up."""
+    w = _stats(season)
+    w = w[(w["season_type"] == "REG") & w["position"].isin(SKILL)]
+    t = w.groupby("player_id")[[*SCORE, *EPA]].sum()
+    t["turnovers"] = t[[k for k, v in SCORE.items() if v < 0]].sum(axis=1)
+    t["epa"] = t[EPA].sum(axis=1)
+    return t
+
+
 def _division_winner(teams: list, games: pd.DataFrame, conf: set) -> str:
     """First place under the NFL's division tiebreakers, down to strength of schedule."""
     def pct(team, versus=None, table=games):
@@ -274,6 +285,35 @@ st.markdown("""<style>
 .cr-t > div { min-width: 62px; }
 .cr-t span { white-space: nowrap; }
 @media (max-width: 900px) { .cr-row.cr-teams { grid-template-columns: 1fr !important; } .cr-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vs-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 14px;
+  margin: 0 6px 1rem 0; }
+@media (max-width: 640px) {           /* side by side, swipe for more */
+  .vs-row { display: flex; overflow-x: auto; padding: 0 6px 8px 0; margin-right: 0; }
+  .vs { flex: 0 0 225px; }
+}
+.vs { border: 3px solid var(--ink); border-radius: 10px; background: var(--stock-light);
+  box-shadow: 4px 4px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.vs-top { display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--mustard-soft);
+  border-bottom: 3px solid var(--ink); min-height: 76px; }
+.vs-top em { font-family: var(--font-display); font-style: normal; font-size: 1.05rem; }
+.vs-top .lb-face { width: 50px; height: 50px; margin: 0; flex: none; }
+.vs-top > div { flex: 1; min-width: 0; }
+.vs-top b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 0.92rem;
+  line-height: 1.1; }
+.vs-top span, .vs-bag span, .vs-won span { font-size: 0.78rem; }
+.vs-top .lb-mvp { height: 42px; flex: none; }
+.vs-bag { text-align: center; padding: 8px 8px 4px; }
+.vs-bag b { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; line-height: 1; }
+.vs-bag span { display: block; }
+.vs-won { text-align: center; padding: 4px 8px 8px; line-height: 1.3; min-height: 62px; }
+.vs table { width: 100%; margin: 0 !important; border-collapse: collapse; display: table !important;
+  border: 0 !important; box-shadow: none !important; margin-top: auto !important; }
+.vs td { border: 0 !important; border-top: 1px solid #2b211c33 !important; padding: 4px 8px !important;
+  font-size: 0.85rem; background: transparent !important; color: var(--ink); height: 28px; }
+.vs td:first-child { white-space: nowrap; }
+.vs td:nth-child(2) { text-align: right; white-space: nowrap; padding: 0 !important; }
+.vs td:nth-child(3) { text-align: right; font-weight: 700; width: 58px; }
+.vs td.up { color: var(--kelly) !important; }
 .lb-c { position: relative; }
 .lb-mvp { height: 20px; width: auto; }
 .lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
@@ -554,6 +594,56 @@ follow = "".join(f".lb-wrap:has(.{c}:hover) .lb-c:not(.{c}){{opacity:.18}}" for 
 st.markdown(f'<style>{follow}</style><div class="lb-wrap"><table><thead><tr>'
             f'<th class="place">#</th>{heads}<th class="now">{"Final" if season_over else "Now"}</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
+
+def _versus(pid: str, stats: pd.DataFrame, best: dict) -> str:
+    """One player's comparison card: marbles, crowns, then the raw season stats."""
+    p, line = info.loc[pid], stats.loc[pid]
+    yards, tds = POSITION_STATS.get("RB" if p["position"] == "FB" else p["position"], ("", ""))
+    led_yards, led_tds = led.get(pid, (False, False))
+    rows = ""
+    for k, label in {**CROWNS, "turnovers": "Turnovers", "epa": "EPA"}.items():
+        icons = ""
+        if (k == yards and led_yards) or (k == tds and led_tds):
+            icons += (f'<img class="lb-hon" src="{legend_icon("yards" if k == yards else "tds", 22)}" '
+                      f'alt="Led their position" title="Led their position">')
+        if k in crowns and pid in crowns[k][1]:
+            icons += CROWN_ICON
+        top = ' class="up"' if len(best) and line[k] == best[k] and (line[k] or k == "turnovers") else ""
+        rows += (f"<tr><td>{label}</td><td>{icons}</td>"
+                 f"<td{top}>{line[k]:,.0f}</td></tr>")
+    won = ([CROWNS[k] for k, (_, holders) in crowns.items() if pid in holders]
+           + [f"{d} winner" for d, t in champs.items() if t == p["team"]]
+           + (["Best record in the NFL"] if p["team"] in best_teams else []))
+    crown = (f'{CROWN_ICON} <b>{len(won)}</b> <span>{", ".join(won)}</span>' if won
+             else "<span>No crowns</span>")
+    place = int(totals.rank(ascending=False, method="min")[pid])
+    return (f'<div class="vs"><div class="vs-top"><em>#{place}</em>{_face(p["face"], "lb-face", p["player"])}'
+            f'<div><b>{html.escape(p["player"])}</b><span>{p["position"]} · {p["team"]}</span></div>'
+            f'{TROPHY if pid in winners else helmet_img(p["team"], 34)}</div>'
+            f'<div class="vs-bag"><b>{totals[pid]:.0f}</b> marbles'
+            f'<span>{bags[last][pid]:.0f} from games + {bonus[pid]} from crowns</span></div>'
+            f'<div class="vs-won">{crown}</div><table>{rows}</table></div>')
+
+
+if season_over:
+    with st.expander("Compare players"):
+        names = dict(zip(finish, info["player"][finish]))
+        chosen = st.pills("Pick from the final top 10", finish, selection_mode="multi", default=finish[:4],
+                          format_func=names.get, key=f"versus_{SEASON}_{group}")
+        chosen = [pid for pid in finish if pid in chosen]        # biggest bag first
+        if chosen:
+            stats = _season_stats(SEASON, _file_mtime(BASE / "data" / "raw" / "weekly.csv"))
+            shown = stats.loc[chosen].round(0)
+            best = {**shown.max(), "turnovers": shown["turnovers"].min()} if len(chosen) > 1 else {}
+            st.markdown(
+                f'<div class="lb-key"><span class="up"><b>Green</b></span> is the best of the players shown. '
+                f'{CROWN_ICON} led the league. <img class="lb-hon" src="{legend_icon("yards", 22)}" alt=""> '
+                f'and <img class="lb-hon" src="{legend_icon("tds", 22)}" alt=""> led their position in '
+                f'yards and touchdowns. EPA is the expected points a player added.</div><div class="vs-row">'
+                + "".join(_versus(pid, stats.round(0), best) for pid in chosen) + "</div>",
+                unsafe_allow_html=True)
+        else:
+            st.info("Pick at least one player.")
 
 st.subheader("Crowns")
 cards = ""
