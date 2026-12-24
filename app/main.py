@@ -64,7 +64,7 @@ PLAYER_CARDS = [
 GAME_CARDS = [
     ("QB_Rankings", "QB Showdown", "Pick between two QBs until all 32 are ranked, then face MINT.", "Play", "versus", RED),
     ("MVP_Marble_Race", "MVP Marble Race", "Ball out, stack up marbles. Who has the biggest bag?", "Race", "mvp", MUSTARD),
-    ("Head_to_Head", "Head to Head", "Two players, one season, per game or in total.", "VS", "versus", KELLY),
+    ("Head_to_Head", "Head to Head", "Two players, whole careers side by side.", "VS", "versus", KELLY),
 ]
 FANTASY_CARDS = [
     ("Fantasy", "Fantasy Leaders", "Season totals, per-game averages and weekly consistency.", "PPR", "trophy", ROYAL),

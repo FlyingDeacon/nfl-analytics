@@ -1,4 +1,5 @@
-"""Mini game: pick two players and compare one season, per game or in total."""
+"""Mini game: pick two players and compare their whole careers: per game, per
+season or in total."""
 import html
 import sys
 from pathlib import Path
@@ -10,7 +11,7 @@ import streamlit as st
 from utils.styles import NFL_CSS
 from utils.data_loader import load_weekly, get_base_dir, _file_mtime
 from utils.helmets import helmet_img
-from utils.mint import load_extras, history_path
+from utils.mint import load_extras, mint_input
 from utils.nav import render_sidebar_nav
 
 st.set_page_config(page_title="Head to Head · NFL", page_icon="🆚", layout="wide")
@@ -22,7 +23,7 @@ RAW, DERIVED = BASE / "data" / "raw", BASE / "data" / "derived"
 
 # (column, label, decimals, which way is better: 1 more, -1 fewer, 0 neither)
 STATS = [
-    ("mint_pg", "MINT", 1, 1),
+    ("mint", "MINT", 1, 1),
     ("completions", "Completions", 1, 1), ("attempts", "Pass attempts", 1, 0),
     ("passing_yards", "Passing yards", 1, 1), ("passing_tds", "Passing TDs", 2, 1),
     ("interceptions", "Interceptions", 2, -1),
@@ -35,27 +36,58 @@ STATS = [
 FUMBLES = ["sack_fumbles_lost", "rushing_fumbles_lost", "receiving_fumbles_lost"]
 
 
-@st.cache_data(show_spinner=False)
-def _season(season: int, weekly_mtime: float, mint_mtime: float) -> pd.DataFrame:
-    """One row per player: games played, then MINT and every stat, both per game
-    and (with a "total_" prefix) for the whole season."""
-    hist = history_path(RAW)
-    w = pd.read_parquet(hist, filters=[("season", "==", season)]) if hist.exists() else pd.DataFrame()
-    if w.empty:                                    # the season still being played
-        w = load_weekly()
-        w = w[w["season"] == season]
+# Pre-1999 (MINT Classic) column names for the same stats; quarterbacks only
+CLASSIC = {"cmp": "completions", "att": "attempts", "yds": "passing_yards", "td": "passing_tds",
+           "int": "interceptions", "car": "carries", "ryds": "rushing_yards", "rtd": "rushing_tds"}
+
+
+def _seasons() -> pd.DataFrame:
+    """One row per player per season, both eras. NaN means not on file."""
+    w = mint_input(RAW, load_weekly())
     w = w[w["season_type"] == "REG"].copy()
     w["fumbles"] = w[FUMBLES].fillna(0).sum(axis=1)
-    cols = [c for c, *_ in STATS if c != "mint_pg"]
-    by = w.groupby("player_id")
-    games = by["week"].nunique()
-    total = by[cols].sum()
-    per = total.div(games, axis=0).join(total.add_prefix("total_"))
-    per["games"] = games
-    m = pd.read_parquet(DERIVED / "mint.parquet")
-    m = m[m["season"] == season].set_index("player_id")
-    return per.join(m[["player", "position", "team", "mint", "mint_pg"]], how="inner") \
-        .sort_values("mint", ascending=False)
+    cols = [c for c, *_ in STATS if c != "mint"]
+    by = w.groupby(["player_id", "season"])
+    modern = by[cols].sum()
+    modern["games"] = by["week"].nunique()
+    m = pd.read_parquet(DERIVED / "mint.parquet").set_index(["player_id", "season"])
+    modern = modern.join(m[["player", "position", "team", "mint"]], how="inner").reset_index()
+
+    path = DERIVED / "mint_classic.parquet"
+    if not path.exists():
+        return modern
+    c = pd.read_parquet(path).rename(columns=CLASSIC)
+    # the earliest seasons come from passing leaderboards: no games or rushing
+    c.loc[c["no_career"], ["games", "carries", "rushing_yards", "rushing_tds"]] = float("nan")
+    # One career across 1998/99: same name as a modern QB who debuted by 2001
+    qbs = modern[modern["position"] == "QB"]
+    debut = qbs.groupby("player")["season"].min()
+    same = {n: qbs.loc[qbs["player"] == n, "player_id"].iloc[0]
+            for n in c["player"].unique() if n in debut.index and debut[n] <= 2001}
+    c["player_id"] = [same.get(n, "classic:" + slug) for n, slug in zip(c["player"], c["slug"])]
+    c["position"], c["team"] = "QB", None
+    keep = ["player_id", "season", "player", "position", "team", "games", "mint", *CLASSIC.values()]
+    return pd.concat([c[keep], modern], ignore_index=True)
+
+
+@st.cache_data(show_spinner=False)
+def _careers(weekly_mtime: float, mint_mtime: float) -> pd.DataFrame:
+    """One row per player: each stat's career total, per game and per season."""
+    d = _seasons().sort_values("season")
+    by = d.groupby("player_id")
+    out = by.agg(player=("player", "last"), position=("position", "last"), team=("team", "last"),
+                 first=("season", "min"), last=("season", "max"), seasons=("season", "nunique"),
+                 games=("games", "sum"))
+    ids = d["player_id"]
+    games_known = d["games"].notna().groupby(ids).all()
+    out["games"] = out["games"].where(games_known)
+    for col, *_ in STATS:
+        # a stat missing from any season would make a career number too low
+        known = d[col].notna().groupby(ids).all()
+        out[f"total_{col}"] = d[col].groupby(ids).sum().where(known)
+        out[f"season_{col}"] = out[f"total_{col}"] / out["seasons"]
+        out[f"game_{col}"] = out[f"total_{col}"] / out["games"]
+    return out.sort_values("total_mint", ascending=False)
 
 
 st.markdown("""<style>
@@ -90,27 +122,31 @@ st.markdown("""
     <div class="icon">🆚</div>
     <div>
         <div class="title">Head to Head</div>
-        <div class="subtitle">Two players, one season, per game or in total</div>
+        <div class="subtitle">Two players, whole careers</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-mint_file = DERIVED / "mint.parquet"
-seasons = sorted(pd.read_parquet(mint_file, columns=["season"])["season"].unique(), reverse=True)
-left, right = st.columns([1, 3])
-season = int(left.selectbox("Season", seasons))
-view = right.radio("Show", ["Per game", "Season totals"], horizontal=True)
-per_game = view == "Per game"
-table = _season(season, _file_mtime(RAW / "weekly.csv"), _file_mtime(mint_file))
+table = _careers(_file_mtime(RAW / "weekly.csv"), _file_mtime(DERIVED / "mint.parquet"))
+
+VIEWS = {"Per game": ("game_", "Career per game averages"),
+         "Per season": ("season_", "Career per season averages"),
+         "Career totals": ("total_", "Career totals")}
+view = st.radio("Show", list(VIEWS), horizontal=True)
+prefix, banner = VIEWS[view]
+
+
+def _years(p: pd.Series) -> str:
+    return str(p["first"]) if p["first"] == p["last"] else f"{p['first']}–{str(p['last'])[2:]}"
 
 
 def _label(pid: str) -> str:
     p = table.loc[pid]
-    return f"{p['player']} · {p['position']} {p['team']}"
+    return f"{p['player']} · {p['position']} {_years(p)}"
 
 
 picked = st.multiselect("Pick two players", list(table.index), default=list(table.index[:2]),
-                        max_selections=2, format_func=_label, key=f"h2h_{season}")
+                        max_selections=2, format_func=_label, key="h2h")
 if len(picked) < 2:
     st.info("Pick two players to compare.")
     st.stop()
@@ -122,38 +158,41 @@ a, b = (table.loc[pid] for pid in picked)
 def _top(pid: str, p: pd.Series) -> str:
     face = faces.get(pid)
     img = f'<img class="face" src="{html.escape(face)}" alt="">' if isinstance(face, str) else ""
-    games = int(p["games"])
+    games = f'<span>{int(p["games"])} games</span>' if pd.notna(p["games"]) else ""
+    helmet = helmet_img(p["team"], 40) if isinstance(p["team"], str) else ""
     return (f'<div class="h2h-p">{img}<b>{html.escape(p["player"])}</b>'
-            f'<span>{p["position"]} · {p["team"]} · {games} game{"s" if games != 1 else ""}</span>'
-            f'{helmet_img(p["team"], 40)}</div>')
+            f'<span>{p["position"]} · {_years(p)}</span>{games}{helmet}</div>')
 
 
 # A trick-play catch or a stray throw shouldn't add a block of near-zero rows
-passers = max(a["attempts"], b["attempts"]) >= 1
-catchers = max(a["receptions"], b["receptions"]) >= 0.5
+passers = pd.Series([a["game_attempts"], b["game_attempts"]]).max() >= 1
+catchers = pd.Series([a["game_receptions"], b["game_receptions"]]).max() >= 0.5
 PASSING = {"completions", "attempts", "passing_yards", "passing_tds", "interceptions"}
 CATCHING = {"targets", "receptions", "receiving_yards", "receiving_tds"}
 rows = ""
 for col, label, places, better in STATS:
-    key = col
-    if not per_game:
-        key, places = ("mint", 1) if col == "mint_pg" else (f"total_{col}", 0)
-    va, vb = a[key], b[key]
-    # skip a stat neither player has, so two receivers aren't shown passing lines
-    if col != "mint_pg" and not (round(va, places) or round(vb, places)):
-        continue
+    if view == "Career totals" and col != "mint":
+        places = 0
+    va, vb = a[prefix + col], b[prefix + col]
     if (col in PASSING and not passers) or (col in CATCHING and not catchers):
         continue
-    best = [better and round(x, places) != round(y, places) and (x - y) * better > 0
+    # skip a stat neither player has
+    if col != "mint" and not any(pd.notna(v) and round(v, places) for v in (va, vb)):
+        continue
+    # nothing to compare when one side isn't on file
+    best = [better and pd.notna(x) and pd.notna(y) and round(x, places) != round(y, places)
+            and (x - y) * better > 0
             for x, y in ((va, vb), (vb, va))]
-    cells = [f'<b class="best">{v:.{places}f}</b>' if win else f"<b>{v:.{places}f}</b>"
-             for v, win in zip((va, vb), best)]
+    text = ["—" if pd.isna(v) else f"{v:,.{places}f}" for v in (va, vb)]
+    cells = [f'<b class="best">{t}</b>' if win else f"<b>{t}</b>" for t, win in zip(text, best)]
     rows += f'<div class="h2h-row">{cells[0]}<span>{label}</span>{cells[1]}</div>'
 
-banner = "Per game averages" if per_game else "Season totals"
 st.markdown(f'<div class="h2h"><div class="h2h-banner">{banner}</div><div class="h2h-top">{_top(picked[0], a)}<div class="h2h-vs">VS</div>'
             f'{_top(picked[1], b)}</div><div>{rows}</div></div>', unsafe_allow_html=True)
-st.caption(("Regular season, averaged over games played. " if per_game else
-            "Regular season totals. Players with more games have more chances to add up. ")
-           + "Green is the better number. MINT is our rating of how much a player added above "
-           "a replacement.")
+early = [p["player"] for p in (a, b) if p["position"] != "QB" and p["first"] == 1999]
+if early:
+    st.caption(f"⚠️ {' and '.join(early)}: only 1999 on is counted, so any earlier seasons are missing.")
+st.caption("Regular season, whole careers. Green is the better number. MINT is our rating of how "
+           "much a player added above a replacement. Running backs, receivers and tight ends are "
+           "counted from 1999. Before then only quarterbacks' qualifying seasons are on file. A dash "
+           "means the stat isn't on file for the whole career. A season in progress counts as one.")
