@@ -1,4 +1,4 @@
-"""Mini game: pick two players and compare one season, per game only."""
+"""Mini game: pick two players and compare one season, per game or in total."""
 import html
 import sys
 from pathlib import Path
@@ -37,7 +37,8 @@ FUMBLES = ["sack_fumbles_lost", "rushing_fumbles_lost", "receiving_fumbles_lost"
 
 @st.cache_data(show_spinner=False)
 def _season(season: int, weekly_mtime: float, mint_mtime: float) -> pd.DataFrame:
-    """One row per player: games played, MINT per game and every stat per game."""
+    """One row per player: games played, then MINT and every stat, both per game
+    and (with a "total_" prefix) for the whole season."""
     hist = history_path(RAW)
     w = pd.read_parquet(hist, filters=[("season", "==", season)]) if hist.exists() else pd.DataFrame()
     if w.empty:                                    # the season still being played
@@ -48,7 +49,8 @@ def _season(season: int, weekly_mtime: float, mint_mtime: float) -> pd.DataFrame
     cols = [c for c, *_ in STATS if c != "mint_pg"]
     by = w.groupby("player_id")
     games = by["week"].nunique()
-    per = by[cols].sum().div(games, axis=0)
+    total = by[cols].sum()
+    per = total.div(games, axis=0).join(total.add_prefix("total_"))
     per["games"] = games
     m = pd.read_parquet(DERIVED / "mint.parquet")
     m = m[m["season"] == season].set_index("player_id")
@@ -59,6 +61,9 @@ def _season(season: int, weekly_mtime: float, mint_mtime: float) -> pd.DataFrame
 st.markdown("""<style>
 .h2h { max-width: 720px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden;
   background: var(--stock-light); box-shadow: 5px 5px 0 var(--ink); margin: 0 6px 1rem 0; }
+.h2h-banner { background: var(--ink); color: var(--stock-light); text-align: center; padding: 6px;
+  font-family: var(--font-display); font-size: 1.05rem; text-transform: uppercase;
+  letter-spacing: 0.08em; }
 .h2h-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   padding: 14px 10px; background: var(--mustard-soft); border-bottom: 3px solid var(--ink); }
 .h2h-p { text-align: center; }
@@ -85,14 +90,17 @@ st.markdown("""
     <div class="icon">🆚</div>
     <div>
         <div class="title">Head to Head</div>
-        <div class="subtitle">Two players, one season, every number per game</div>
+        <div class="subtitle">Two players, one season, per game or in total</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
 mint_file = DERIVED / "mint.parquet"
 seasons = sorted(pd.read_parquet(mint_file, columns=["season"])["season"].unique(), reverse=True)
-season = int(st.columns([1, 3])[0].selectbox("Season", seasons))
+left, right = st.columns([1, 3])
+season = int(left.selectbox("Season", seasons))
+view = right.radio("Show", ["Per game", "Season totals"], horizontal=True)
+per_game = view == "Per game"
 table = _season(season, _file_mtime(RAW / "weekly.csv"), _file_mtime(mint_file))
 
 
@@ -127,7 +135,10 @@ PASSING = {"completions", "attempts", "passing_yards", "passing_tds", "intercept
 CATCHING = {"targets", "receptions", "receiving_yards", "receiving_tds"}
 rows = ""
 for col, label, places, better in STATS:
-    va, vb = a[col], b[col]
+    key = col
+    if not per_game:
+        key, places = ("mint", 1) if col == "mint_pg" else (f"total_{col}", 0)
+    va, vb = a[key], b[key]
     # skip a stat neither player has, so two receivers aren't shown passing lines
     if col != "mint_pg" and not (round(va, places) or round(vb, places)):
         continue
@@ -139,7 +150,10 @@ for col, label, places, better in STATS:
              for v, win in zip((va, vb), best)]
     rows += f'<div class="h2h-row">{cells[0]}<span>{label}</span>{cells[1]}</div>'
 
-st.markdown(f'<div class="h2h"><div class="h2h-top">{_top(picked[0], a)}<div class="h2h-vs">VS</div>'
+banner = "Per game averages" if per_game else "Season totals"
+st.markdown(f'<div class="h2h"><div class="h2h-banner">{banner}</div><div class="h2h-top">{_top(picked[0], a)}<div class="h2h-vs">VS</div>'
             f'{_top(picked[1], b)}</div><div>{rows}</div></div>', unsafe_allow_html=True)
-st.caption("Regular season, per game played. Green is the better number. MINT is our rating of "
-           "how much a player added above a replacement.")
+st.caption(("Regular season, averaged over games played. " if per_game else
+            "Regular season totals. Players with more games have more chances to add up. ")
+           + "Green is the better number. MINT is our rating of how much a player added above "
+           "a replacement.")
