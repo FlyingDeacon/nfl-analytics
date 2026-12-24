@@ -149,7 +149,8 @@ NAV = [
         ("pages/16_Historical_Player_Stats.py", "Historical_Player_Stats", "Player History", "history")]),
     ("Mini Games", [
         ("pages/18_QB_Rankings.py", "QB_Rankings", "QB Showdown", "sports_esports"),
-        ("pages/19_MVP_Marble_Race.py", "MVP_Marble_Race", "MVP Marble Race", "emoji_events")]),
+        ("pages/19_MVP_Marble_Race.py", "MVP_Marble_Race", "MVP Marble Race", "emoji_events"),
+        ("pages/20_Head_to_Head.py", "Head_to_Head", "Head to Head", "compare_arrows")]),
     ("Fantasy", [
         ("pages/5_Fantasy.py", "Fantasy", "Fantasy Leaders", "emoji_events"),
         ("pages/7_Fantasy_Predictions.py", "Fantasy_Predictions", "Fantasy Predictions", "online_prediction"),

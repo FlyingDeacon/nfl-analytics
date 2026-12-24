@@ -153,6 +153,7 @@ PAGE_ICONS = {
     "Current_Standings": "trophy", "Historical_Player_Stats": "trends", "MINT_Example": "report",
     "QB_Rankings": "versus",
     "MVP_Marble_Race": "mvp",
+    "Head_to_Head": "versus",
 }
 
 
