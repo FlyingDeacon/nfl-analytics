@@ -36,8 +36,8 @@ ARI,2026,QB,2,Kedon Slovis,00-0039577,0,offense,0,0.0
 ARI,2026,QB,3,Josh Johnson,00-0026300,0,offense,3,24.4
 ARI,2026,QB,4,Joey Aguilar,00-0041203,0,offense,0,0.0
 ARI,2026,QB,5,Gardner Minshew II,00-0035289,0,offense,2,0.3
-ARI,2026,RB,1,Tyler Allgeier,00-0037263,0,offense,17,123.0
-ARI,2026,RB,2,Jeremiyah Love,00-0041027,0,offense,0,0.0
+ARI,2026,RB,1,Jeremiyah Love,00-0041027,0,offense,0,0.0
+ARI,2026,RB,2,Tyler Allgeier,00-0037263,0,offense,17,123.0
 ARI,2026,RB,3,Bam Knight,00-0037157,0,offense,9,93.1
 ARI,2026,RB,4,Evan Hull,00-0038397,0,offense,6,6.4
 ARI,2026,RB,5,James Conner,00-0033553,0,offense,3,33.3
@@ -379,10 +379,10 @@ CLE,2026,DL,5,Derek Barnett,00-0033876,0,defense,0,0.0
 CLE,2026,DL,6,Adin Huntington,00-0040255,0,defense,0,0.0
 CLE,2026,DL,7,Mike Hall Jr.,00-0039895,0,defense,0,0.0
 CLE,2026,DL,8,Sam Williams,00-0037665,0,defense,0,0.0
-CLE,2026,DL,9,Khordae Sydnor,00-0041285,0,defense,0,0.0
+CLE,2026,DL,9,Alex Wright,00-0037251,0,defense,0,0.0
 CLE,2026,DL,10,Kalia Davis,00-0037832,0,defense,0,0.0
 CLE,2026,DL,11,Sam Kamara,00-0036705,0,defense,0,0.0
-CLE,2026,DL,12,Alex Wright,00-0037251,0,defense,0,0.0
+CLE,2026,DL,12,Khordae Sydnor,00-0041285,0,defense,0,0.0
 CLE,2026,LB,1,Quincy Williams,00-0035680,0,defense,0,0.0
 CLE,2026,LB,2,Easton Mascarenas-Arnold,00-0040261,0,defense,0,0.0
 CLE,2026,LB,3,Winston Reid,00-0039515,0,defense,0,0.0
@@ -1116,19 +1116,19 @@ NO,2026,DB,4,Quincy Riley,00-0040166,0,defense,0,0.0
 NO,2026,DB,5,Jonas Sanker,00-0040643,0,defense,0,0.0
 NO,2026,DB,6,Christian Braswell,00-0038616,0,defense,0,0.0
 NO,2026,DB,7,Lorenzo Styles Jr.,00-0041089,0,defense,0,0.0
-NO,2026,DB,8,Martin Emerson Jr.,00-0037250,0,defense,0,0.0
+NO,2026,DB,8,Michael Reid,00-0040293,0,defense,0,0.0
 NO,2026,DB,9,Decamerion Richardson,00-0039357,0,defense,0,0.0
-NO,2026,DB,10,Michael Reid,00-0040293,0,defense,0,0.0
-NO,2026,DB,11,Rejzohn Wright,00-0038781,0,defense,0,0.0
+NO,2026,DB,10,Rejzohn Wright,00-0038781,0,defense,0,0.0
+NO,2026,DB,11,Martin Emerson Jr.,00-0037250,0,defense,0,0.0
 NO,2026,DL,1,Colby Wooden,00-0038387,0,defense,0,0.0
-NO,2026,DL,2,Nathan Shepherd,00-0034760,0,defense,0,0.0
+NO,2026,DL,2,Khristian Boyd,00-0039401,0,defense,0,0.0
 NO,2026,DL,3,Vernon Broughton,00-0040642,0,defense,0,0.0
 NO,2026,DL,4,Cameron Jordan,00-0027962,0,defense,0,0.0
-NO,2026,DL,5,Khristian Boyd,00-0039401,0,defense,0,0.0
+NO,2026,DL,5,John Ridgeway III,00-0037283,0,defense,0,0.0
 NO,2026,DL,6,Tyree Wilson,00-0038541,0,defense,0,0.0
-NO,2026,DL,7,John Ridgeway III,00-0037283,0,defense,0,0.0
-NO,2026,DL,8,Christen Miller,00-0041390,0,defense,0,0.0
-NO,2026,DL,9,Bryan Bresee,00-0038995,0,defense,0,0.0
+NO,2026,DL,7,Nathan Shepherd,00-0034760,0,defense,0,0.0
+NO,2026,DL,8,Bryan Bresee,00-0038995,0,defense,0,0.0
+NO,2026,DL,9,Christen Miller,00-0041390,0,defense,0,0.0
 NO,2026,LB,1,Carl Granderson,00-0035402,0,defense,0,0.0
 NO,2026,LB,2,Kaden Elliss,00-0035316,0,defense,0,0.0
 NO,2026,LB,3,Pete Werner,00-0036927,0,defense,0,0.0
@@ -1498,11 +1498,11 @@ TB,2026,LB,10,Anthony Nelson,00-0035254,0,defense,0,0.0
 TB,2026,QB,1,Baker Mayfield,00-0034855,0,offense,17,273.9
 TB,2026,QB,2,Jalon Daniels,00-0041251,0,offense,0,0.0
 TB,2026,QB,3,Easton Stick,00-0035282,0,offense,0,0.0
-TB,2026,RB,1,Bucky Irving,00-0039361,0,offense,10,138.5
-TB,2026,RB,2,Sean Tucker,00-0038951,0,offense,11,88.9
-TB,2026,RB,3,Josh Williams,00-0040429,0,offense,1,1.1
-TB,2026,RB,4,Craig Reynolds,00-0035567,0,offense,1,0.4
-TB,2026,RB,5,Kenny Gainwell,00-0036919,0,offense,17,221.3
+TB,2026,RB,1,Sean Tucker,00-0038951,0,offense,11,88.9
+TB,2026,RB,2,Josh Williams,00-0040429,0,offense,1,1.1
+TB,2026,RB,3,Craig Reynolds,00-0035567,0,offense,1,0.4
+TB,2026,RB,4,Kenny Gainwell,00-0036919,0,offense,17,221.3
+TB,2026,RB,5,Bucky Irving,00-0039361,0,offense,10,138.5
 TB,2026,TE,1,Cade Otton,00-0038129,0,offense,14,122.2
 TB,2026,TE,2,Payne Durham,00-0039050,0,offense,1,2.1
 TB,2026,TE,3,Bauer Sharp,00-0041094,0,offense,0,0.0

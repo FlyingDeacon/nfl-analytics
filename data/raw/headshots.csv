@@ -158,7 +158,7 @@ gsis_id,season,player_name,team,position,headshot_url,jersey_number
 00-0032164,2026,Arik Armstead,JAX,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z6e5xcslnlyaz2egeke3",91
 00-0040123,2026,Armand Membou,NYJ,OL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rnpqxfhfzugkwambstdh",70
 00-0038116,2026,Arnold Ebiketie,PHI,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/jia6cmwobjo9tbywt3ml",17
-00-0037364,2026,Arron Mosby,NE,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/siq8ayl7lif3uddghbum",53
+00-0037364,2026,Arron Mosby,NE,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/siq8ayl7lif3uddghbum",58
 00-0038788,2026,Art Green,SF,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/yzw5rqxkwzaie0emohhy",23
 00-0041509,2026,Arvell Reese,NYG,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tvhqfy34evkal6zpu9to",52
 00-0036617,2026,Asante Samuel Jr.,PIT,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/pqualt9wauuhcaop7tqm",22
@@ -621,7 +621,7 @@ gsis_id,season,player_name,team,position,headshot_url,jersey_number
 00-0039841,2026,Cooper DeJean,PHI,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/aifrssmqxtoiydq9r1uo",33
 00-0033908,2026,Cooper Kupp,SEA,WR,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kjixprihktsfog6wx9sq",10
 00-0040118,2026,Cooper McDonald,KC,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/uuogsrg8u8cewevs0fxi",44
-00-0033662,2026,Cooper Rush,PIT,QB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rvpk214lubzxw5ibbhjd",8
+00-0033662,2026,Cooper Rush,PIT,QB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rvpk214lubzxw5ibbhjd",0
 00-0037758,2026,Cordale Flott,TEN,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/xgevl42cyzln3uwulrg4",18
 00-0038095,2026,Cordell Volson,SEA,OL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/o5wcq92vpoiqddixdbyb",66
 00-0034721,2026,Corey Bojorquez,CLE,P,"https://static.www.nfl.com/image/private/f_auto,q_auto/league/eiuli9dmspe6d4cwwa00",13
@@ -807,7 +807,7 @@ gsis_id,season,player_name,team,position,headshot_url,jersey_number
 00-0039873,2026,DeWayne Carter,BUF,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/h1c8uqa8eq3tko4bidub",90
 00-0040396,2026,Dean Clark,PHI,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/p5lpl4l1tltyogrszszq",48
 00-0041415,2026,Dean Connors,LAR,RB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/fgsgqkdsnliwujjtvvw3",33
-00-0032412,2026,Dean Lowry,PIT,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/x7qwohbwr0envw1daioc",75
+00-0032412,2026,Dean Lowry,PIT,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/x7qwohbwr0envw1daioc",78
 00-0041435,2026,Dean Patterson IV,TB,WR,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kgjiwlmhmxnygppjzmph",81
 00-0037320,2026,Deane Leonard,LAC,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/iwcena0ukt705dihzict",33
 00-0039378,2026,Deantre Prince,CHI,DB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dv5t8emszxwqvtgnsak3",37
@@ -1260,13 +1260,13 @@ gsis_id,season,player_name,team,position,headshot_url,jersey_number
 00-0041102,2026,Jack Kelly,NYG,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/mi3bzmy1yrml24fmqfbx",51
 00-0040723,2026,Jack Kiser,CIN,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sy2upcvt2tvupphxlasc",45
 00-0040224,2026,Jack Nelson,MIN,OL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dtdp8iwnmr58lmfiej0h",79
-00-0041256,2026,Jack Pyburn,TB,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z9fvkrqzww2zmzwibvn9",54
+00-0041256,2026,Jack Pyburn,TB,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z9fvkrqzww2zmzwibvn9",58
 00-0037109,2026,Jack Sanborn,CHI,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rnllhj5pdqtjsai584j2",57
 00-0040160,2026,Jack Sawyer,PIT,LB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/bsfaucfu7cawckhpr73k",33
 00-0036741,2026,Jack Stoll,LAR,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/i98fozz1coxycsn5w2up",43
 00-0041194,2026,Jack Strand,ATL,QB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadw9h9otuauaiv1vxvz",18
 00-0041195,2026,Jack Velling,ATL,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/bzplqa7osmmvhqz62wt0",84
-00-0039305,2026,Jack Westover,NE,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nbsmknrabdgvg4e6qwbk",89
+00-0039305,2026,Jack Westover,NE,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nbsmknrabdgvg4e6qwbk",37
 00-0040892,2026,Jackie Marshall,TEN,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/egm8azjr9hmjfeahkbis",96
 00-0041221,2026,Jackson Acker,SEA,RB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wkeuy1ijmm6fcfir7ndk",40
 00-0040194,2026,Jackson Hawes,BUF,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/bbtxdsarj1yiiaujkkcg",85
@@ -1940,7 +1940,7 @@ gsis_id,season,player_name,team,position,headshot_url,jersey_number
 00-0039915,2026,Ladd McConkey,LAC,WR,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/q2sk7yforrkiusvruo1o",15
 00-0039932,2026,Laekin Vakalahi,LAC,OL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z1maog4gsfzgtg69tgur",78
 00-0039340,2026,Laiatu Latu,IND,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/hvs6w2wn41ebbebjk6lv",97
-00-0041263,2026,Lake McRee,ARI,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z44mxfva1mljsixo7c2l",81
+00-0041263,2026,Lake McRee,ARI,TE,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z44mxfva1mljsixo7c2l",45
 00-0032234,2026,Laken Tomlinson,GB,OL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nnnc0zt9t2g7n5lfqitk",72
 00-0040762,2026,Laki Tasi,TEN,DL,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/pyfigo2gax99vjgmcyhs",68
 00-0034796,2026,Lamar Jackson,BAL,QB,"https://static.www.nfl.com/image/upload/f_auto,q_auto/league/eno6s5qzl9grbfbfwhoa",8
