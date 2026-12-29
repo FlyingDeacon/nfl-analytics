@@ -55,12 +55,12 @@ QUIPS = {
           "by a whisker in marbles, but nobody ever did his dance at a wedding.",
     2016: "Dak Prescott was a rookie, and the marbles had him ahead of Matt Ryan. The voters "
           "apparently asked to see some ID.",
-    2017: "The voters took Tom Brady, and for once so did the marbles, by 16. Case Keenum "
-          "would like a word.",
+    2017: "The voters took Tom Brady. The marbles took Carson Wentz, who missed the last three "
+          "games and still finished 33 ahead.",
     2018: "Fifty touchdown passes. A golden retriever could have filled out this ballot.",
     2019: "He led the league in touchdown passes and ran like the building was on fire. "
           "Even the voters couldn't mess this one up.",
-    2020: "Forty-eight touchdowns, five picks. Patrick Mahomes had five more marbles, but "
+    2020: "Forty-eight touchdowns, five picks. Patrick Mahomes finished 69 marbles clear, but "
           "nobody is going to riot over that.",
     2021: "Brady led the league in passing yards and touchdowns. The voters looked at that and "
           "said, \"Yes, but have you considered the other guy?\"",
@@ -73,6 +73,10 @@ QUIPS = {
           "The marbles had a crush on the kid.",
 }
 SKILL = ["QB", "RB", "FB", "WR", "TE"]
+# Marks a week paid as rest credit
+REST = "🛌"
+# 2015's schedule file has no playoff games to read these from
+PLAYOFFS_2015 = ["NE", "DEN", "CIN", "HOU", "KC", "PIT", "CAR", "ARI", "MIN", "WAS", "SEA", "GB"]
 BASE = get_base_dir()
 
 
@@ -80,7 +84,8 @@ BASE = get_base_dir()
 def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
     """One row per player per team game: each prize won and the running total.
 
-    Players who sat out still get a row, with nothing won. Production is shared by
+    Players who sat out still get a row, with nothing won, except in the final week:
+    on a playoff team they get their average week as rest credit. Production is shared by
     production score, impact by expected points added (EPA), and the winning
     prize goes to the winners by production score (to everyone in a tie)."""
     w = _stats(season)
@@ -91,7 +96,12 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
     suited = dict(zip(zip(w["week"], w["player_id"]), w["recent_team"]))
     d = _games(season)
     d = d[(d["season"] == season) & (d["game_type"] == "REG") & d["home_score"].notna()]
-    bag, who, log = {}, {}, []
+    bag, who, log, form = {}, {}, [], {}
+    every = _games(season)
+    every = every[every["season"] == season]
+    final_week = every.loc[every["game_type"] == "REG", "week"].max()
+    post = every[every["game_type"] != "REG"]
+    playoffs = set(PLAYOFFS_2015) if season == 2015 else set(post["home_team"]) | set(post["away_team"])
     for g in d.sort_values(["week", "gameday"]).itertuples():
         home, away = box.get((g.week, g.home_team)), box.get((g.week, g.away_team))
         if home is None or away is None:
@@ -117,16 +127,22 @@ def _race(season: int, weekly_mtime: float, sched_mtime: float) -> pd.DataFrame:
         for pid in rostered:
             name, pos, team, face = who[pid]
             got = [won[prize].get(pid, 0.0) for prize in PRIZES]
-            bag[pid] += sum(got)
             m, r = margin[team], played.get(pid)
+            rest = 0.0
+            if r:
+                form.setdefault(pid, []).append(sum(got))
+            elif g.week == final_week and team in playoffs and form.get(pid):
+                rest = sum(form[pid]) / len(form[pid])
+            bag[pid] += sum(got) + rest
             score = (g.home_score, g.away_score) if team == g.home_team else (g.away_score, g.home_score)
             log.append((pid, name, pos, team, face, int(g.week),
                         g.away_team if team == g.home_team else g.home_team,
                         f"{'W' if m > 0 else 'L' if m < 0 else 'T'} {int(score[0])}-{int(score[1])}",
-                        r.pts if r else None, r.epa if r else None, bag[pid] - sum(got), *got, bag[pid]))
+                        r.pts if r else None, r.epa if r else None, bag[pid] - sum(got) - rest, *got,
+                        rest, bag[pid]))
     return pd.DataFrame(log, columns=["player_id", "player", "position", "team", "face", "week",
                                       "opp", "result", "score", "epa", "start",
-                                      *PRIZES, "marbles"])
+                                      *PRIZES, "rest", "marbles"])
 
 
 def _stats(season: int) -> pd.DataFrame:
@@ -317,6 +333,10 @@ st.markdown("""<style>
 .lb-mvp { height: 20px; width: auto; }
 .lb-c .lb-mvp { position: absolute; top: -3px; right: 1px; }
 .lb-now .lb-mvp { position: static; height: 26px; }
+.lb-rest { font-style: normal; font-size: 0.95rem; line-height: 1; cursor: default; }
+.lb-c .lb-rest { position: absolute; top: -3px; left: 1px; }
+.lb-now .lb-won .lb-rest { position: static; }
+.bg-w i.rest { background: var(--mustard); }
 .lb-crown { height: 17px; width: auto; vertical-align: middle; }
 .lb-won { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: center;
   gap: 2px; text-align: center; }
@@ -492,7 +512,11 @@ great game in week 1 counts as much as one in the last week.
 | Impact | {PRIZES["impact"]:.0%} | Both teams | How much your plays helped your team score (EPA) |
 | Winning | {PRIZES["winning"]:.0%} | The winning team | Yards, touchdowns and turnovers |
 
-The better your game, the bigger your slice. A bad game, or sitting out, wins nothing.
+The better your game, the bigger your slice. A bad game, or sitting out, wins nothing, apart from the rest credit below.
+
+**{REST} Rest credit (final week only):** playoff teams often rest their stars. A player who sits
+out the last game of the regular season, on a team that made the playoffs, gets their average
+week instead. It is added once the playoff games are on the schedule.
 
 **Production points:** 1 per rushing or receiving yard, ½ per passing yard, 20 per touchdown,
 minus 45 per turnover.
@@ -537,6 +561,14 @@ pool = bags if group == "Everyone" else bags[bags.index.map(info["position"]) ==
 # week -> the ten biggest bags, in order
 board = {w: list(pool[w].nlargest(PLACES).index) for w in weeks}
 last = weeks[-1]
+# player -> (week, marbles) of their rest credit
+rested = {r.player_id: (r.week, r.rest) for r in log[log["rest"] > 0].itertuples()}
+
+
+def _rest_mark(pid: str) -> str:
+    return (f'<i class="lb-rest" title="Rest credit, +{rested[pid][1]:.0f} marbles">{REST}</i>'
+            if pid in rested else "")
+
 st.markdown('<div class="lb-key">Each face is who held that place after the week, with their '
             'marbles below. <span><b class="up">▲</b> up or <b class="down">▼</b> down from the '
             'week before.</span> <span>Hover or tap a face to follow that player.</span>'
@@ -545,7 +577,9 @@ st.markdown('<div class="lb-key">Each face is who held that place after the week
               f'alt=""> {"led" if season_over else "leads"} their position in yards, '
               f'<img class="lb-hon" src="{legend_icon("tds", 22)}" alt=""> in touchdowns.</span>'
             + (f' <span>{CROWN_ICON} is how many crowns they won, worth {CROWN} marbles each.</span>'
-               if season_over else "") + "</div>",
+               if season_over else "")
+            + (f' <span>{REST} is rest credit: sat out the final week on a playoff team, so was '
+               f'paid an average week.</span>' if rested else "") + "</div>",
             unsafe_allow_html=True)
 
 finish = list(totals[pool.index].nlargest(PLACES).index)     # crowns included
@@ -568,6 +602,7 @@ for place in range(PLACES):
         name = f'{info["player"][pid]}, {pool[w][pid]:.0f} marbles'
         cells += (f'<td><div class="lb-c {cls}">{_face(info["face"][pid], "lb-face", name)}'
                   f'{TROPHY if pid in winners else ""}'
+                  f'{_rest_mark(pid) if rested.get(pid, (0, 0))[0] == w else ""}'
                   f'<span>{pool[w][pid]:.0f}{move}</span></div></td>')
     now = ""
     if place < len(finish):
@@ -578,6 +613,8 @@ for place in range(PLACES):
         if n:
             won += (f'<div title="{n} crown{"s" if n > 1 else ""}, +{bonus[pid]} marbles">'
                     f'{CROWN_ICON}<b>{n}</b></div>')
+        if pid in rested:
+            won += f"<div>{_rest_mark(pid)}</div>"
         honors = honors_icon(0, *led[pid], px=22, cell=22) if pid in led else None
         badge = f'<img class="lb-hon" src="{honors}" alt="Led their position">' if honors else ""
         now = (f'<div class="lb-c lb-now {seen.setdefault(pid, f"f{len(seen)}")}">'
@@ -618,7 +655,9 @@ def _versus(pid: str, stats: pd.DataFrame, best: dict) -> str:
             f'<div><b>{html.escape(p["player"])}</b><span>{p["position"]} · {p["team"]}</span></div>'
             f'{TROPHY if pid in winners else helmet_img(p["team"], 34)}</div>'
             f'<div class="vs-bag"><b>{totals[pid]:.0f}</b> marbles'
-            f'<span>{bags[last][pid]:.0f} from games + {bonus[pid]} from crowns</span></div>'
+            f'<span>{bags[last][pid]:.0f} from games + {bonus[pid]} from crowns</span>'
+            + (f'<span>{REST} includes {rested[pid][1]:.0f} rest credit</span>' if pid in rested else "")
+            + '</div>'
             f'<div class="vs-won">{crown}</div><table>{rows}</table></div>')
 
 
@@ -683,6 +722,8 @@ for w in WEEKS:
         tone = "gain" if now > held else "idle"
         held = now
         label = f"{now:.0f}"
+        if games.loc[w, "rest"] > 0:
+            tone, label = "rest", f"{REST} {label}"
     elif games.index.min() < w <= last:
         tone, label = "idle", "Bye"
     else:
@@ -700,7 +741,8 @@ if bonus[who]:
     st.markdown(f"**Crowns ({CROWN} each):** {', '.join(won)}. So {bags[last][who]:.0f} after the last "
                 f"week plus {bonus[who]} in crowns makes **{totals[who]:.0f} marbles**.")
 st.markdown('<div class="lb-key"><b>Marbles after each week.</b> <span><b class="up">Green</b> weeks '
-            'added marbles; tan weeks added none.</span></div>'
+            'added marbles; tan weeks added none.'
+            + (f' {REST} Gold is rest credit.' if who in rested else "") + '</span></div>'
             f'<div class="bg-chart">{bars}</div>', unsafe_allow_html=True)
 
 week = st.selectbox("How one week was worked out", list(games.index[::-1]),
@@ -724,7 +766,11 @@ def _why(prize: str) -> str:
 
 
 steps = [("", "Started with", g["start"], "", "end")]
-steps += [("+", HEADINGS[k], g[k], _why(k), "gain") for k in PRIZES]
+if g["rest"] > 0:
+    steps += [("+", f"{REST} Rest credit", g["rest"], "Sat out the final week, paid an average week",
+               "gain")]
+else:
+    steps += [("+", HEADINGS[k], g[k], _why(k), "gain") for k in PRIZES]
 steps += [("=", "Finished with", g["marbles"], f"{g['marbles'] - g['start']:+.0f} on the week", "end")]
 st.markdown('<div class="bg-steps">' + "".join(
     f'<div class="bg-step {tone}"><small>{name}</small><b>{sign} {n:.0f}</b><span>{why}</span></div>'
@@ -735,12 +781,14 @@ st.caption(f"Every game's pot is {POT:.0f} marbles. Numbers are rounded, so a su
 st.markdown("**Every week**")
 st.dataframe(
     games.assign(net=games["marbles"] - games["start"])[
-        ["week", "opp", "result", "start", *PRIZES, "net", "marbles"]],
+        ["week", "opp", "result", "start", *PRIZES, *(["rest"] if who in rested else []),
+         "net", "marbles"]],
     hide_index=True, use_container_width=True,
     column_config={
         "week": "Week", "opp": "Opponent", "result": "Result",
         "start": st.column_config.NumberColumn("Started with", format="%.0f"),
         **{k: st.column_config.NumberColumn(HEADINGS[k], format="%+.0f") for k in PRIZES},
+        "rest": st.column_config.NumberColumn(f"{REST} Rest credit", format="%+.0f"),
         "net": st.column_config.NumberColumn("Change (End−Start)", format="%+.0f"),
         "marbles": st.column_config.NumberColumn("Finished with", format="%.0f"),
     })
