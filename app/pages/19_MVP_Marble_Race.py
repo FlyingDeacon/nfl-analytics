@@ -335,7 +335,6 @@ st.markdown("""<style>
 .lb-now .lb-mvp { position: static; height: 26px; }
 .lb-rest { font-style: normal; font-size: 0.95rem; line-height: 1; cursor: default; }
 .lb-c .lb-rest { position: absolute; top: -3px; left: 1px; }
-.lb-now .lb-won .lb-rest { position: static; }
 .bg-w i.rest { background: var(--mustard); }
 .lb-crown { height: 17px; width: auto; vertical-align: middle; }
 .lb-won { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: center;
@@ -613,8 +612,6 @@ for place in range(PLACES):
         if n:
             won += (f'<div title="{n} crown{"s" if n > 1 else ""}, +{bonus[pid]} marbles">'
                     f'{CROWN_ICON}<b>{n}</b></div>')
-        if pid in rested:
-            won += f"<div>{_rest_mark(pid)}</div>"
         honors = honors_icon(0, *led[pid], px=22, cell=22) if pid in led else None
         badge = f'<img class="lb-hon" src="{honors}" alt="Led their position">' if honors else ""
         now = (f'<div class="lb-c lb-now {seen.setdefault(pid, f"f{len(seen)}")}">'
